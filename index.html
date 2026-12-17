@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="author" content="Aman Singh" />
+  <title>EEE101 Protected Simulator Hub | Created by Aman Singh</title>
+  <style>
+    /* ===== Design Tokens & Dark Obsidian Theme ===== */
+    :root {
+      --bg: #070b14;
+      --bg-elev: #0b1120;
+      --card: #0f172a;
+      --card-2: #152038;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.14);
+      --cyan-glow: rgba(56, 189, 248, 0.35);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --amber-glow: rgba(245, 158, 11, 0.32);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.16);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(129, 140, 248, 0.16);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100%;
+      overflow-x: hidden;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 12px 96px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ===== Non-blocking Diagonal Viewer Watermark ===== */
+    #watermarkLayer {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      opacity: 0.085;
+      overflow: hidden;
+      background-repeat: repeat;
+    }
+
+    /* ===== Sticky Brand Header ===== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin: 0 -12px 12px;
+      padding: 10px 12px 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .brand { min-width: 0; }
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      flex-shrink: 0;
+    }
+    .creator-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fef3c7;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(56, 189, 248, 0.2));
+      border: 1px solid rgba(245, 158, 11, 0.78);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.28);
+      white-space: nowrap;
+      animation: badgeGlow 2.8s ease-in-out infinite;
+    }
+    @keyframes badgeGlow {
+      0%, 100% { border-color: rgba(245, 158, 11, 0.8); box-shadow: 0 0 10px rgba(245,158,11,0.28); }
+      50% { border-color: rgba(56, 189, 248, 0.88); box-shadow: 0 0 15px rgba(56,189,248,0.34); }
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .mode-pill button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mode-pill button.active { background: var(--indigo); color: #fff; }
+
+    /* Hub Switcher Pills */
+    .hub-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .hub-nav::-webkit-scrollbar { display: none; }
+    .hub-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .hub-btn.active {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      border-color: #7dd3fc;
+      color: #04121d;
+      font-weight: 800;
+    }
+    .hub-btn.admin-btn.active {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      border-color: #fde68a;
+      color: #0b0f19;
+    }
+    .pending-badge {
+      background: var(--rose);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+    .pending-badge.show { display: inline-flex; }
+
+    /* ===== Shared Cards, Buttons, Forms ===== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+    }
+    .section-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      font-family: var(--font);
+      transition: all 0.16s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8); border-color: #7dd3fc; color: #04121d; font-weight: 800; }
+    .btn-emerald { background: var(--emerald-soft); border-color: var(--emerald); color: #6ee7b7; }
+    .btn-amber { background: var(--amber-soft); border-color: var(--amber); color: #fde68a; }
+    .btn-rose { background: var(--rose-soft); border-color: var(--rose); color: #fda4af; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; }
+    .btn-full { width: 100%; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+      font-family: var(--font);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(56,189,248,0.2);
+    }
+
+    .err-banner, .ok-banner, .warn-banner {
+      display: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+    .err-banner { background: var(--rose-soft); border: 1px solid var(--rose); color: #ffe4e6; }
+    .ok-banner { background: var(--emerald-soft); border: 1px solid var(--emerald); color: #d1fae5; }
+    .warn-banner { background: var(--amber-soft); border: 1px solid var(--amber); color: #fef3c7; }
+    .err-banner.show, .ok-banner.show, .warn-banner.show { display: block; }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ===== Auth / Gate Screens ===== */
+    .hero-box { text-align: center; padding: 18px 10px 12px; }
+    .hero-icon {
+      width: 58px; height: 58px; border-radius: 18px; margin: 0 auto 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(245,158,11,0.18));
+      border: 1px solid rgba(56,189,248,0.45);
+    }
+    .hero-box h2 { margin: 0 0 4px; font-size: 19px; font-weight: 900; }
+    .hero-box p { margin: 6px auto 0; font-size: 12.5px; color: var(--muted); max-width: 400px; }
+
+    .google-btn {
+      width: 100%; background: #f8fafc; color: #0f172a; border: 0;
+      border-radius: 999px; padding: 11px 16px; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+    }
+    .divider {
+      display: flex; align-items: center; gap: 10px; margin: 14px 0;
+      font-size: 11px; color: var(--dim); font-weight: 700;
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .toggle-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 11px;
+      padding: 4px; margin-bottom: 10px;
+    }
+    .toggle-tabs.single { grid-template-columns: 1fr; }
+    .toggle-tab-btn {
+      border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 800;
+      padding: 8px 6px; border-radius: 8px; cursor: pointer;
+    }
+    .toggle-tab-btn.active { background: var(--cyan); color: #04121d; }
+
+    /* ===== Admin Panel ===== */
+    .admin-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+      padding: 4px; margin-bottom: 12px;
+    }
+    .adm-tab-btn {
+      border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 800;
+      padding: 8px 2px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+    .adm-tab-btn.active { background: var(--amber); color: #0b0f19; }
+    .adm-pane { display: none; }
+    .adm-pane.active { display: block; }
+    .item-card {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px; margin-bottom: 8px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
+    .item-title { font-size: 13.5px; font-weight: 800; }
+    .item-meta { font-size: 11px; color: var(--muted); word-break: break-word; }
+    .status-chip { font-size: 9.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
+    .st-pending { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.45); }
+    .st-approved { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(52,211,153,0.45); }
+    .st-rejected, .st-blocked, .st-revoked { background: var(--rose-soft); color: var(--rose); border: 1px solid rgba(251,113,133,0.45); }
+    .action-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .log-row {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 11.5px;
+      display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .log-row:last-child { border-bottom: 0; }
+    .uid-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg); border: 1px dashed var(--border-strong); border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: var(--cyan); word-break: break-all;
+    }
+
+    /* ===== Simulator Shared ===== */
+    .sim-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 4px; margin-bottom: 12px;
+    }
+    .sim-tab-btn {
+      border: 0; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700;
+      padding: 8px 4px; border-radius: 9px; cursor: pointer; white-space: nowrap;
+    }
+    .sim-tab-btn.active { background: var(--indigo); color: #fff; font-weight: 800; }
+    .sim-pane { display: none; }
+    .sim-pane.active { display: block; }
+
+    .plant-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+    @media (min-width: 520px) { .plant-grid { grid-template-columns: repeat(4, 1fr); } }
+    .plant-pill {
+      background: var(--card); border: 1px solid var(--border); border-radius: 999px;
+      padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      cursor: pointer; color: var(--text);
+    }
+    .plant-pill .p-name { font-size: 12px; font-weight: 700; }
+    .plant-pill .p-fam { font-size: 9px; font-weight: 700; color: var(--muted); background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 999px; }
+    .plant-pill.active { background: var(--cyan-soft); border-color: var(--cyan); box-shadow: 0 0 12px var(--cyan-glow); }
+
+    .seg-group { display: inline-flex; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+    .seg-btn { border: 0; background: transparent; color: var(--muted); font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .seg-btn.active { background: var(--cyan); color: #04121d; }
+    .seg-btn.active.ok { background: var(--emerald); color: #041b13; }
+    .seg-btn.active.warn { background: var(--amber); color: #0b0f19; }
+    .seg-btn.active.danger { background: var(--rose); color: #fff; }
+
+    .stage-card { padding: 0; overflow: hidden; }
+    .stage-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+    .stage-label { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .canvas-wrap { width: 100%; height: 235px; background: radial-gradient(circle at 50% 40%, #142038 0%, #070b14 100%); }
+    @media (min-width: 560px) { .canvas-wrap { height: 270px; } }
+    canvas { width: 100%; height: 100%; display: block; }
+    .stage-cap { padding: 7px 12px; background: #0c1322; border-top: 1px solid var(--border); font-size: 11.5px; font-weight: 700; color: var(--cyan); text-align: center; }
+
+    .step-nav { display: grid; grid-template-columns: 1fr auto 1fr; gap: 7px; align-items: center; margin-bottom: 10px; }
+    .step-counter { font-size: 11px; font-weight: 800; background: var(--card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+    .pipeline-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    @media (min-width: 500px) { .pipeline-grid { grid-template-columns: repeat(4, 1fr); } }
+    .pipe-pill { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 7px 8px; text-align: left; cursor: pointer; color: var(--muted); min-width: 0; }
+    .pipe-pill .pp-top { display: flex; justify-content: space-between; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pipe-pill .pp-loop { font-size: 8.5px; font-weight: 800; color: var(--amber); background: var(--amber-soft); padding: 1px 4px; border-radius: 999px; }
+    .pipe-pill .pp-tag { font-size: 9.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pipe-pill.active { background: var(--cyan-soft); border-color: var(--cyan); }
+
+    .slider-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .slider-label { font-size: 12.5px; font-weight: 700; }
+    .slider-val { font-size: 12.5px; font-weight: 900; color: var(--cyan); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 7px; border-radius: 999px; background: #1e293b; outline: none; margin: 4px 0 10px; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 21px; height: 21px; border-radius: 50%; background: var(--amber); border: 3px solid #fef3c7; box-shadow: 0 0 10px var(--amber-glow); cursor: pointer; }
+    input[type="range"]::-moz-range-thumb { width: 21px; height: 21px; border-radius: 50%; background: var(--amber); border: 3px solid #fef3c7; cursor: pointer; }
+
+    .split-bar { width: 100%; height: 17px; border-radius: 999px; background: #060a12; border: 1px solid var(--border); overflow: hidden; display: flex; margin-bottom: 6px; }
+    .split-useful { height: 100%; background: linear-gradient(90deg, #059669, #34d399); transition: width 0.2s ease; }
+    .split-loss { height: 100%; background: linear-gradient(90deg, #e11d48, #fb7185); transition: width 0.2s ease; }
+    .split-iron { height: 100%; background: linear-gradient(90deg, #6366f1, #818cf8); transition: width 0.2s ease; }
+    .split-cu { height: 100%; background: linear-gradient(90deg, #d97706, #fbbf24); transition: width 0.2s ease; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .stat-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 11px; padding: 9px 6px; text-align: center; min-width: 0; }
+    .stat-label { font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-val { font-size: 13.5px; font-weight: 900; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-sub { font-size: 9.5px; color: var(--dim); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .why-box { background: rgba(245,158,11,0.1); border-left: 3px solid var(--amber); border-radius: 0 10px 10px 0; padding: 8px 10px; font-size: 12px; color: #fef3c7; }
+    .formula-box { background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: #dbeafe; margin-bottom: 10px; word-break: break-word; }
+    .rev-step { display: flex; gap: 9px; padding: 10px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 11px; margin-bottom: 7px; }
+    .rev-num { width: 25px; height: 25px; border-radius: 50%; background: var(--cyan-soft); border: 1px solid var(--cyan); color: #7dd3fc; font-size: 11.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .quiz-opt { width: 100%; text-align: left; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 11px; padding: 11px; color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 7px; font-family: var(--font); }
+    .quiz-opt.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #6ee7b7; }
+    .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); color: #fda4af; }
+
+    /* Footer */
+    .creator-footer {
+      margin-top: 18px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(245,158,11,0.12), rgba(56,189,248,0.1));
+      border: 1px solid rgba(245,158,11,0.45);
+    }
+    .creator-footer p { margin: 0; font-size: 12px; font-weight: 800; color: #fde68a; }
+    .creator-footer small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <!-- Floating Translucent Viewer Watermark (shown only to unlocked non-admin viewers) -->
+  <div id="watermarkLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ===== STICKY HEADER (Always Visible) ===== -->
+    <header class="top-header">
+      <div class="header-top">
+        <div class="brand">
+          <h1><span class="brand-dot"></span> EEE101 Simulator Hub</h1>
+          <div class="creator-badge">✨ Created by Aman Singh</div>
+        </div>
+        <div class="mode-pill" id="globalLangToggle" style="display:none;" aria-label="Language toggle">
+          <button id="globalDesi" class="active" type="button">Desi</button>
+          <button id="globalExam" type="button">Exam</button>
+        </div>
+      </div>
+      <nav class="hub-nav" id="hubNav" style="display:none;">
+        <button class="hub-btn active" data-view="power" type="button">⚡ Power Plants (8-Step)</button>
+        <button class="hub-btn" data-view="tx" type="button">🔌 Transformer (1-Phase)</button>
+        <button class="hub-btn admin-btn" id="navAdminBtn" data-view="admin" type="button" style="display:none;">
+          👑 Admin Panel <span class="pending-badge" id="pendingCountBadge">0</span>
+        </button>
+        <button class="hub-btn" id="btnSignOutTop" type="button">Sign Out</button>
+      </nav>
+    </header>
+
+    <!-- Global Notifications -->
+    <div class="err-banner" id="globalErr"></div>
+    <div class="ok-banner" id="globalOk"></div>
+
+    <!-- ===== VIEW: AUTH / LOGIN ===== -->
+    <section id="view-login" class="view active">
+      <div class="card">
+        <div class="hero-box">
+          <div class="hero-icon">🔐</div>
+          <h2>EEE101 Protected Simulator Hub</h2>
+          <p>Power Plants (8-Step) aur Single-Phase Transformer ke live simulators dekhne ke liye pehle sign in karein.</p>
+        </div>
+
+        <div class="warn-banner" id="fileWarnBanner">
+          ⚠ <strong>file:// Warning:</strong> Aap file ko seedhe phone storage (<code>file://</code>) se khol rahe hain. Google Sign-In ke liye ise <strong>Firebase Hosting</strong>, <strong>Netlify Drop</strong>, ya <strong>GitHub Pages</strong> par host karke HTTPS link se kholein!
+        </div>
+
+        <button class="google-btn" id="btnGoogleSignIn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.4H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9z"/></svg>
+          Sign in with Google
+        </button>
+
+        <div id="redirectFallbackWrap" style="display:none;margin-top:8px;">
+          <button class="btn btn-amber btn-full" id="btnGoogleRedirect" type="button">Popup Block Hua? Use Redirect Login</button>
+        </div>
+
+        <div class="divider">YA EMAIL / PASSWORD SE</div>
+
+        <details id="emailAuthDetails">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:800;color:var(--cyan);margin-bottom:10px;">Email / Password Sign-In ya Sign-Up Kholen</summary>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Note: Agar Firebase mein sirf Google enabled hai, toh upar wala Google button use karein.</div>
+          <div class="toggle-tabs">
+            <button class="toggle-tab-btn active" id="authTabIn" type="button">Sign In</button>
+            <button class="toggle-tab-btn" id="authTabUp" type="button">Sign Up</button>
+          </div>
+          <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" placeholder="you@gmail.com" /></div>
+          <div class="field"><label for="authPass">Password</label><input id="authPass" type="password" placeholder="Min 6 characters" /></div>
+          <button class="btn btn-primary btn-full" id="btnEmailAuthSubmit" type="button">Sign In with Email</button>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: GATE / LOCK / REQUEST / ACCESS CODE ===== -->
+    <section id="view-gate" class="view">
+      <div class="card">
+        <div class="hero-box">
+          <div class="hero-icon" id="gateIcon">⏳</div>
+          <h2 id="gateTitle">Permission Required</h2>
+          <p id="gateDesc">Bina Aman Singh ki permission ke aap yeh simulators nahi dekh sakte.</p>
+          <div style="margin-top:8px;font-size:11.5px;color:var(--cyan);font-weight:700;" id="gateUserBadge"></div>
+        </div>
+
+        <div id="gateFormsWrap">
+          <div class="toggle-tabs" id="gateTabsBar">
+            <button class="toggle-tab-btn active" id="gTabReq" type="button">Request Permission</button>
+            <button class="toggle-tab-btn" id="gTabCode" type="button">Have an Access Code?</button>
+          </div>
+
+          <div id="gPaneReq">
+            <div class="field">
+              <label for="reqNote">Short Message (Class / Roll No. / Branch)</label>
+              <input id="reqNote" type="text" placeholder="e.g. EE 1st Sem, Roll 12" />
+            </div>
+            <button class="btn btn-primary btn-full" id="btnSubmitRequest" type="button">Request Permission</button>
+          </div>
+
+          <div id="gPaneCode" style="display:none;">
+            <div class="field">
+              <label for="redeemCodeInput">Access Code</label>
+              <input id="redeemCodeInput" type="text" placeholder="e.g. AMAN-ABCD" style="text-transform:uppercase;letter-spacing:0.08em;" />
+            </div>
+            <button class="btn btn-emerald btn-full" id="btnRedeemCode" type="button">Verify &amp; Unlock Hub</button>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+          <button class="btn btn-sm btn-rose" id="btnGateSignOut" type="button">Sign Out</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: SIMULATOR 1 — POWER PLANTS (8-STEP) ===== -->
+    <section id="view-power" class="view">
+      <div class="sim-tabs">
+        <button class="sim-tab-btn active" data-pp="sim" type="button">Sim</button>
+        <button class="sim-tab-btn" data-pp="compare" type="button">Compare</button>
+        <button class="sim-tab-btn" data-pp="all8" type="button">All 8</button>
+        <button class="sim-tab-btn" data-pp="quiz" type="button">Quiz</button>
+      </div>
+
+      <!-- PP: Sim -->
+      <div id="pp-sim" class="sim-pane active">
+        <div class="plant-grid" id="ppPlantGrid"></div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:10px;color:var(--muted);font-weight:800;">LIVE EXPERIMENT</div>
+              <div style="font-size:13px;font-weight:800;" id="ppExpState">Superheater: ON</div>
+            </div>
+            <div id="ppExpControls" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
+          </div>
+          <div class="err-banner" id="ppBanner" style="margin-top:8px;margin-bottom:0;"></div>
+        </div>
+
+        <div class="card stage-card">
+          <div class="stage-top">
+            <span class="stage-label" id="ppStageHeader">STEP 1: COAL MILL</span>
+            <span class="status-chip st-approved" id="ppStageStatus">ACTIVE</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="ppStageCanvas"></canvas></div>
+          <div class="stage-cap" id="ppStageCap">Coal Chunks → Pulverizer → Fine Powder</div>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn btn-sm" id="ppPrev" type="button">◀ Pichla</button>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <span class="step-counter" id="ppCounter">Step 1 / 8</span>
+            <button class="btn btn-sm btn-primary" id="ppAuto" type="button">▶ Auto</button>
+          </div>
+          <button class="btn btn-sm" id="ppNext" type="button">Agla ▶</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+            <h3 style="margin:0;font-size:14.5px;font-weight:800;" id="ppExpTitle"></h3>
+            <span class="status-chip st-approved" id="ppEnergyTag"></span>
+          </div>
+          <p style="margin:0 0 8px;font-size:13px;color:#dbe4f3;" id="ppExpBody"></p>
+          <div class="why-box"><strong>Kyun Zaroori Hai?</strong> <span id="ppExpWhy"></span></div>
+        </div>
+
+        <div class="card">
+          <div class="section-label"><span>Complete 8-Step Pipeline Map</span><span id="ppPipeName" style="color:var(--cyan)"></span></div>
+          <div class="pipeline-grid" id="ppPipeGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="slider-row"><span class="slider-label">Input ki Taqat</span><span class="slider-val" id="ppSliderVal">70%</span></div>
+          <input id="ppSlider" type="range" min="0" max="100" value="70" />
+          <div class="split-bar">
+            <div class="split-useful" id="ppBarUseful" style="width:27%"></div>
+            <div class="split-loss" id="ppBarLoss" style="width:43%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+            <span style="color:var(--emerald)" id="ppLegUseful">● Useful: ~27%</span>
+            <span style="color:var(--rose)" id="ppLegLoss">● Waste: ~43%</span>
+          </div>
+          <div style="background:#060a12;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:700;">
+              <span id="ppScopeLabel">Live AC 50 Hz Wave</span><span id="ppScopeStat" style="color:var(--emerald)">ACTIVE</span>
+            </div>
+            <canvas id="ppWaveCanvas" style="height:74px;"></canvas>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-label">Speed</div><div class="stat-val" style="color:var(--cyan)" id="ppStatSpeed">~2100 RPM</div></div>
+            <div class="stat-card"><div class="stat-label">Useful Bijli</div><div class="stat-val" style="color:var(--emerald)" id="ppStatUseful">~27%</div></div>
+            <div class="stat-card"><div class="stat-label">Output Type</div><div class="stat-val" style="color:var(--amber)" id="ppStatType">AC Wave</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PP: Compare -->
+      <div id="pp-compare" class="sim-pane">
+        <div class="card">
+          <div class="slider-row"><span class="slider-label">Synced Input ki Taqat</span><span class="slider-val" id="ppCmpVal">70%</span></div>
+          <input id="ppCmpSlider" type="range" min="0" max="100" value="70" />
+          <div style="font-size:11px;color:var(--amber);margin-bottom:10px;">Typical/approximate illustrative ranges. Kisi bhi row par tap karke Sim kholo!</div>
+          <div id="ppCompareList"></div>
+        </div>
+      </div>
+
+      <!-- PP: All 8 -->
+      <div id="pp-all8" class="sim-pane">
+        <div class="card">
+          <div class="section-label"><span>All 8 Revision Timeline</span><span id="ppAll8Mode" style="color:var(--cyan)"></span></div>
+          <div class="plant-grid" id="ppAll8Plants"></div>
+          <div id="ppAll8List"></div>
+        </div>
+        <div class="card">
+          <div class="section-label"><span>4 Synchronization Conditions (VVI Exam)</span></div>
+          <div class="formula-box">1. Same Voltage Magnitude &nbsp;|&nbsp; 2. Same Frequency (50 Hz)<br>3. Same Phase Angle &nbsp;|&nbsp; 4. Same Phase Sequence (R-Y-B)</div>
+          <div class="section-label"><span>Live Hydro Power Calculator (P = η·ρ·g·Q·H)</span></div>
+          <div class="grid-2">
+            <div class="field"><label for="hyEff">η (0–1)</label><input id="hyEff" type="number" step="0.01" value="0.85" /></div>
+            <div class="field"><label for="hyRho">ρ (kg/m³)</label><input id="hyRho" type="number" value="1000" /></div>
+            <div class="field"><label for="hyQ">Flow Q (m³/s)</label><input id="hyQ" type="number" value="50" /></div>
+            <div class="field"><label for="hyH">Head H (m)</label><input id="hyH" type="number" value="120" /></div>
+          </div>
+          <div class="ok-banner show" id="hyOut">Output: 50,031 kW (50.03 MW)</div>
+          <div class="section-label" style="margin-top:10px;"><span>Live Wind Power Calculator (P = 0.5·ρ·A·v³·Cp)</span></div>
+          <div class="grid-2">
+            <div class="field"><label for="wiRho">ρ (kg/m³)</label><input id="wiRho" type="number" step="0.01" value="1.225" /></div>
+            <div class="field"><label for="wiR">Radius r (m)</label><input id="wiR" type="number" value="40" /></div>
+            <div class="field"><label for="wiV">Speed v (m/s)</label><input id="wiV" type="number" step="0.5" value="12" /></div>
+            <div class="field"><label for="wiCp">Cp (≤0.593)</label><input id="wiCp" type="number" step="0.01" value="0.40" /></div>
+          </div>
+          <div class="ok-banner show" id="wiOut">Output: 2,128 kW (2.13 MW) • 2× Speed = 8× Power!</div>
+        </div>
+      </div>
+
+      <!-- PP: Quiz -->
+      <div id="pp-quiz" class="sim-pane">
+        <div class="card">
+          <div class="section-label"><span id="ppQuizProg">Sawal 1 / 8</span><span id="ppQuizScore" style="color:var(--emerald)">Score: 0 / 8</span></div>
+          <div id="ppQuizBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: SIMULATOR 2 — SINGLE-PHASE TRANSFORMER ===== -->
+    <section id="view-tx" class="view">
+      <div class="sim-tabs">
+        <button class="sim-tab-btn active" data-tx="sim" type="button">Sim</button>
+        <button class="sim-tab-btn" data-tx="losses" type="button">Losses</button>
+        <button class="sim-tab-btn" data-tx="all8" type="button">All 8</button>
+        <button class="sim-tab-btn" data-tx="quiz" type="button">Quiz</button>
+      </div>
+
+      <!-- TX: Sim -->
+      <div id="tx-sim" class="sim-pane active">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;justify-content:space-between;">
+          <div class="seg-group">
+            <button class="seg-btn active" id="txCoreBtn" type="button">Core Type</button>
+            <button class="seg-btn" id="txShellBtn" type="button">Shell Type</button>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active ok" id="txAcBtn" type="button">AC 50 Hz</button>
+            <button class="seg-btn" id="txDcBtn" type="button">DC Test! (Danger)</button>
+          </div>
+        </div>
+
+        <div class="err-banner" id="txDcAlarm">
+          ⚠ DANGER: f = 0 Hz hone se X_L = 0 Ω aur dΦ/dt = 0 ho jaata hai → E₂ = 0 V (Bulb OFF) aur high DC current Primary winding ko jala deta hai!
+        </div>
+
+        <div class="card stage-card">
+          <div class="stage-top">
+            <span class="stage-label" id="txStageHdr">STEP-DOWN • CORE TYPE</span>
+            <span class="status-chip st-approved" id="txStageBadge">50 Hz AC</span>
+          </div>
+          <div class="canvas-wrap"><canvas id="txCanvas"></canvas></div>
+          <div style="background:#060a12;border-top:1px solid var(--border);padding:7px 10px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:700;">
+              <span><span style="color:var(--cyan)">● V₁ Primary</span> &nbsp; <span style="color:var(--amber)">● V₂ Secondary</span></span>
+              <span id="txScopeNote">40 ms (2 Cycles @ 50 Hz)</span>
+            </div>
+            <canvas id="txScopeCanvas" style="height:82px;"></canvas>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom:10px;">
+          <div class="stat-card"><div class="stat-label">Ratio K (N₂/N₁)</div><div class="stat-val" style="color:var(--indigo)" id="txStatK">0.50</div><div class="stat-sub" id="txStatKind">Step-Down</div></div>
+          <div class="stat-card"><div class="stat-label">Output V₂</div><div class="stat-val" style="color:var(--amber)" id="txStatV2">115.0 V</div><div class="stat-sub" id="txStatI">I₂: 65.2 A • I₁: 32.6 A</div></div>
+          <div class="stat-card"><div class="stat-label">Flux Φm</div><div class="stat-val" style="color:var(--cyan)" id="txStatFlux">2.59 mWb</div><div class="stat-sub" id="txStatF">f = 50 Hz</div></div>
+        </div>
+
+        <div class="formula-box" id="txFormulaBox">E = 4.44 × f × N × Φm | V₂/V₁ = N₂/N₁ = I₁/I₂ = K</div>
+
+        <div class="card">
+          <div class="slider-row"><span class="slider-label">Primary Voltage V₁</span><span class="slider-val" id="txValV1">230 V</span></div>
+          <input id="txSlV1" type="range" min="110" max="440" step="5" value="230" />
+          <div class="slider-row"><span class="slider-label">Primary Turns N₁</span><span class="slider-val" id="txValN1">400</span></div>
+          <input id="txSlN1" type="range" min="100" max="800" step="10" value="400" />
+          <div class="slider-row"><span class="slider-label">Secondary Turns N₂</span><span class="slider-val" id="txValN2">200</span></div>
+          <input id="txSlN2" type="range" min="50" max="1200" step="10" value="200" />
+          <div class="slider-row"><span class="slider-label">Load (%)</span><span class="slider-val" id="txValLoad">75%</span></div>
+          <input id="txSlLoad" type="range" min="0" max="120" step="5" value="75" />
+          <div class="slider-row"><span class="slider-label">Power Factor (cos φ)</span><span class="slider-val" id="txValPf">0.85</span></div>
+          <input id="txSlPf" type="range" min="0.5" max="1.0" step="0.05" value="0.85" />
+        </div>
+      </div>
+
+      <!-- TX: Losses -->
+      <div id="tx-losses" class="sim-pane">
+        <div class="card">
+          <div class="section-label"><span>Efficiency vs Load % (10 kVA, Pᵢ=120 W, Pcu,FL=180 W)</span><span style="color:var(--emerald)" id="txEffVal">96.65%</span></div>
+          <div class="slider-row"><span class="slider-label">Load Fraction x (%)</span><span class="slider-val" id="txLossLoadVal">75%</span></div>
+          <input id="txLossSlider" type="range" min="5" max="120" step="1" value="75" />
+          <div style="background:#060a12;border:1px solid var(--border);border-radius:11px;margin-bottom:10px;overflow:hidden;">
+            <canvas id="txEffCanvas" style="height:190px;"></canvas>
+          </div>
+          <div class="split-bar">
+            <div class="split-iron" id="txBarPi" style="width:54%"></div>
+            <div class="split-cu" id="txBarPcu" style="width:46%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <span style="color:var(--indigo)" id="txLegPi">● Core Loss Pᵢ: 120.0 W</span>
+            <span style="color:var(--amber)" id="txLegPcu">● Copper Loss Pcu(x): 101.3 W</span>
+          </div>
+          <div class="ok-banner show" id="txMaxEffNote">Max Eff when Pᵢ = x²·Pcu → x_max = 81.6% load</div>
+        </div>
+
+        <div class="card">
+          <div class="section-label"><span>11 kV vs 132 kV I²R Transmission Loss Saver (10 MVA)</span><span style="color:var(--emerald)" id="txSaveRatio">144× kam!</span></div>
+          <div class="slider-row"><span class="slider-label">Line Resistance R_line (Ω)</span><span class="slider-val" id="txLineRVal">2.0 Ω</span></div>
+          <input id="txLineR" type="range" min="0.5" max="10" step="0.5" value="2" />
+          <div style="margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--rose);"><span>11 kV (I ≈ 909.1 A)</span><span id="txLoss11">1,652.9 kW</span></div>
+            <div class="split-bar"><div class="split-loss" style="width:100%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--emerald);"><span>132 kV (I ≈ 75.8 A)</span><span id="txLoss132">11.48 kW</span></div>
+            <div class="split-bar"><div class="split-useful" id="txBar132" style="width:0.7%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TX: All 8 -->
+      <div id="tx-all8" class="sim-pane">
+        <div class="card">
+          <div class="section-label"><span>Complete 8-Step Transformer Revision Sheet</span><span id="txAll8Mode" style="color:var(--cyan)"></span></div>
+          <div id="txAll8List"></div>
+        </div>
+      </div>
+
+      <!-- TX: Quiz -->
+      <div id="tx-quiz" class="sim-pane">
+        <div class="card">
+          <div class="section-label"><span id="txQuizProg">Sawal 1 / 8</span><span id="txQuizScore" style="color:var(--emerald)">Score: 0 / 8</span></div>
+          <div id="txQuizBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VIEW: ADMIN PANEL (ADMIN ONLY) ===== -->
+    <section id="view-admin" class="view">
+      <div class="card">
+        <div class="section-label">
+          <span>👑 Admin Control Panel</span>
+          <span style="color:var(--amber)">Owner: Aman Singh</span>
+        </div>
+        <div class="admin-tabs">
+          <button class="adm-tab-btn active" data-adm="requests" type="button">Requests</button>
+          <button class="adm-tab-btn" data-adm="users" type="button">Users</button>
+          <button class="adm-tab-btn" data-adm="codes" type="button">Codes</button>
+          <button class="adm-tab-btn" data-adm="control" type="button">Control</button>
+        </div>
+
+        <!-- Tab 1: Requests -->
+        <div id="adm-requests" class="adm-pane active">
+          <div id="admRequestsList"><div class="item-meta">Loading requests...</div></div>
+        </div>
+
+        <!-- Tab 2: Users -->
+        <div id="adm-users" class="adm-pane">
+          <div id="admUsersList"><div class="item-meta">Loading users...</div></div>
+        </div>
+
+        <!-- Tab 3: Codes -->
+        <div id="adm-codes" class="adm-pane">
+          <div class="card" style="background:var(--bg-elev);">
+            <div class="section-label"><span>Create Shareable Access Code</span></div>
+            <div class="grid-2">
+              <div class="field"><label for="newCodeStr">Code (blank = auto)</label><input id="newCodeStr" type="text" placeholder="AMAN-XXXX" style="text-transform:uppercase;" /></div>
+              <div class="field"><label for="newCodeMax">Max Uses (0 = ∞)</label><input id="newCodeMax" type="number" min="0" value="5" /></div>
+            </div>
+            <div class="field"><label for="newCodeLabel">Label / Note</label><input id="newCodeLabel" type="text" placeholder="e.g. EE 1st Sem Class" /></div>
+            <button class="btn btn-amber btn-full" id="btnCreateCode" type="button">Generate &amp; Save Code</button>
+          </div>
+          <div id="admCodesList"><div class="item-meta">Loading codes...</div></div>
+        </div>
+
+        <!-- Tab 4: Control & Logs -->
+        <div id="adm-control" class="adm-pane">
+          <div class="card" style="background:var(--bg-elev);">
+            <div class="section-label"><span>Your Admin UID (Rules backup ke liye)</span></div>
+            <div class="uid-box">
+              <span id="adminUidText">—</span>
+              <button class="btn btn-sm btn-primary" id="btnCopyAdminUid" type="button">Copy</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <div style="font-size:13.5px;font-weight:800;">Global Hub Lock</div>
+                <div style="font-size:11px;color:var(--muted);">ON karne par sabhi non-admin users ko Locked screen dikhegi.</div>
+              </div>
+              <button class="btn btn-rose" id="btnGlobalLock" type="button">Lock: OFF</button>
+            </div>
+            <div class="field">
+              <label for="lockNoticeInput">Custom Lock Notice</label>
+              <input id="lockNoticeInput" type="text" placeholder="e.g. Exam ke baad khulega — Aman Singh" />
+            </div>
+            <button class="btn btn-primary btn-full" id="btnSaveLockNotice" type="button">Save Lock Notice</button>
+          </div>
+          <div class="section-label">
+            <span>Activity Logs (Latest 30)</span>
+            <span style="color:var(--dim);font-size:9.5px;">Live updates via onSnapshot</span>
+          </div>
+          <div id="admLogsList" style="background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;max-height:280px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER CREDIT BANNER ===== -->
+    <footer class="creator-footer">
+      <p>Created by Aman Singh | JUT Diploma 1st Sem — EEE101 Basics of Electrical Power System</p>
+      <small>Protected Hub • Access controlled via Firebase Authentication &amp; Firestore Security Rules.</small>
+    </footer>
+  </div>
+
+  <!-- ===== EXACT FIREBASE v13.5.1 MODULAR ESM IMPORTS & CONFIG ===== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      addDoc,
+      writeBatch,
+      collection,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      serverTimestamp,
+      increment
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAP_9LSk11nWZLrf_mt36RDMMgV7T_XBa0",
+      authDomain: "eee101-simulator-hub.firebaseapp.com",
+      projectId: "eee101-simulator-hub",
+      storageBucket: "eee101-simulator-hub.firebasestorage.app",
+      messagingSenderId: "665255915727",
+      appId: "1:665255915727:web:a21e032acd8ed6519e07ba"
+    };
+
+    const ADMIN_EMAIL = "rdxkilleraman@gmail.com";
+    const ADMIN_UID = ""; // Optional: Apna UID Admin Panel -> Control se copy karke yahan daal sakte ho
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    /* ===== HELPERS ===== */
+    const safeNum = (v, fb = 0) => (Number.isFinite(v) ? v : fb);
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtTs = (ts) => {
+      if (!ts) return "—";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+    };
+    let errTimer = null, okTimer = null;
+    const showErr = (msg) => {
+      const el = document.getElementById("globalErr");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (errTimer) clearTimeout(errTimer);
+      errTimer = setTimeout(() => el.classList.remove("show"), 7500);
+    };
+    const showOk = (msg) => {
+      const el = document.getElementById("globalOk");
+      el.textContent = msg;
+      el.classList.add("show");
+      if (okTimer) clearTimeout(okTimer);
+      okTimer = setTimeout(() => el.classList.remove("show"), 4000);
+    };
+    const copyText = (txt) => {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt).then(() => showOk("Copied: " + txt)).catch(() => fallbackCopy(txt));
+        return;
+      }
+      fallbackCopy(txt);
+    };
+    const fallbackCopy = (txt) => {
+      const ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showOk("Copied: " + txt); }
+      catch { showErr("Copy failed — manually copy karein."); }
+      document.body.removeChild(ta);
+    };
+
+    if (window.location.protocol === "file:") {
+      document.getElementById("fileWarnBanner").classList.add("show");
+    }
+
+    /* ===== APP STATE ===== */
+    const S = {
+      user: null,
+      isAdmin: false,
+      isApproved: false,
+      hubLocked: false,
+      hubNotice: "",
+      myReq: null,
+      myApp: null,
+      loggedOpen: false,
+      lang: "desi",
+      view: "login",
+      authMode: "in",
+      unsubsUser: [],
+      unsubsAdmin: []
+    };
+
+    function clearUnsubs(arr) {
+      arr.forEach(fn => { try { fn(); } catch {} });
+      arr.length = 0;
+    }
+
+    function stopPPAuto() {
+      if (pp.timer) { clearInterval(pp.timer); pp.timer = null; }
+      pp.auto = false;
+      const b = document.getElementById("ppAuto");
+      if (b) b.textContent = "▶ Auto";
+    }
+
+    async function writeLog(action, detail) {
+      if (!S.user || (!S.isAdmin && !S.isApproved)) return;
+      try {
+        await addDoc(collection(db, "activityLogs"), {
+          uid: S.user.uid,
+          name: S.user.displayName || "Viewer",
+          email: S.user.email || "",
+          action,
+          detail,
+          createdAt: serverTimestamp()
+        });
+      } catch {}
+    }
+
+    function updateWatermark() {
+      const wm = document.getElementById("watermarkLayer");
+      if (S.user && !S.isAdmin && S.isApproved && !S.hubLocked && (S.view === "power" || S.view === "tx")) {
+        const label = `Created by Aman Singh • Licensed to: ${S.user.displayName || S.user.email || S.user.uid}`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="220"><text x="190" y="110" fill="#e2e8f0" font-size="13" font-weight="700" font-family="sans-serif" text-anchor="middle" transform="rotate(-24 190 110)">${esc(label)}</text></svg>`;
+        wm.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+        wm.style.display = "block";
+      } else {
+        wm.style.display = "none";
+      }
+    }
+
+    function showGateTab(mode) {
+      const reqBtn = document.getElementById("gTabReq");
+      const codeBtn = document.getElementById("gTabCode");
+      const reqPane = document.getElementById("gPaneReq");
+      const codePane = document.getElementById("gPaneCode");
+      if (mode === "code") {
+        codeBtn.classList.add("active");
+        reqBtn.classList.remove("active");
+        codePane.style.display = "block";
+        reqPane.style.display = "none";
+      } else {
+        reqBtn.classList.add("active");
+        codeBtn.classList.remove("active");
+        reqPane.style.display = "block";
+        codePane.style.display = "none";
+      }
+    }
+
+    function setView(v) {
+      if (!S.user) v = "login";
+      else if (!S.isAdmin && (S.hubLocked || !S.isApproved)) v = "gate";
+      else if (v === "admin" && !S.isAdmin) v = "power";
+
+      if (S.view === "power" && v !== "power") stopPPAuto();
+
+      S.view = v;
+      document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === `view-${v}`));
+      const unlockedNav = Boolean(S.user && (S.isAdmin || (!S.hubLocked && S.isApproved)));
+      document.getElementById("hubNav").style.display = unlockedNav ? "flex" : "none";
+      document.getElementById("globalLangToggle").style.display = unlockedNav ? "inline-flex" : "none";
+      document.getElementById("navAdminBtn").style.display = S.isAdmin ? "inline-flex" : "none";
+      document.querySelectorAll(".hub-btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
+      updateWatermark();
+      if (v === "power") { resizePPCanvases(); renderPP(); }
+      if (v === "tx") {
+        resizeTXCanvases();
+        renderTX();
+        if (document.getElementById("tx-losses").classList.contains("active")) renderTXLosses();
+      }
+    }
+
+    function evaluateGate() {
+      if (!S.user) { setView("login"); return; }
+
+      const allowed = S.isAdmin || (!S.hubLocked && S.isApproved);
+      if (allowed) {
+        if (!S.isAdmin && S.isApproved && !S.loggedOpen) {
+          S.loggedOpen = true;
+          writeLog("open_hub", "Opened EEE101 Hub");
+        }
+        if (S.view === "login" || S.view === "gate") setView("power");
+        else setView(S.view);
+        return;
+      }
+
+      // Show Gate Screen with exact status
+      const icon = document.getElementById("gateIcon");
+      const title = document.getElementById("gateTitle");
+      const desc = document.getElementById("gateDesc");
+      const badge = document.getElementById("gateUserBadge");
+      const forms = document.getElementById("gateFormsWrap");
+      const tabsBar = document.getElementById("gateTabsBar");
+      const reqTabBtn = document.getElementById("gTabReq");
+      badge.textContent = `${S.user.displayName || "User"} (${S.user.email || S.user.uid.slice(0, 8)})`;
+
+      if (S.hubLocked) {
+        icon.textContent = "🔒";
+        title.textContent = "Hub Temporarily Locked";
+        desc.textContent = S.hubNotice || "Aman Singh ne abhi sabhi viewers ke liye Hub lock kiya hua hai. Thodi der baad check karein.";
+        forms.style.display = "none";
+      } else if ((S.myApp && S.myApp.status === "blocked") || (S.myReq && S.myReq.status === "blocked")) {
+        icon.textContent = "🚫";
+        title.textContent = "Access Blocked";
+        desc.textContent = "Aapka access Aman Singh dwara block kar diya gaya hai.";
+        forms.style.display = "none";
+      } else if (S.myApp && S.myApp.status === "revoked") {
+        icon.textContent = "⛔";
+        title.textContent = "Access Revoked";
+        desc.textContent = "Aapka purana access revoke kar diya gaya hai. Dubara permission lene ke liye Aman Singh se sampark karein.";
+        forms.style.display = "none";
+      } else if (S.myReq && S.myReq.status === "pending") {
+        icon.textContent = "⏳";
+        title.textContent = "Approval ka Intezaar...";
+        desc.textContent = "Aapki permission request bhej di gayi hai. Jaise hi Aman Singh approve karenge, yeh screen apne-aap unlock ho jayegi! (Agar code hai toh neeche dalein.)";
+        forms.style.display = "block";
+        reqTabBtn.style.display = "none";
+        tabsBar.classList.add("single");
+        showGateTab("code");
+      } else if (S.myReq && S.myReq.status === "rejected") {
+        icon.textContent = "❌";
+        title.textContent = "Request Rejected";
+        desc.textContent = "Aapki pichli request reject hui thi. Agar naya Access Code hai toh neeche dalein.";
+        forms.style.display = "block";
+        reqTabBtn.style.display = "none";
+        tabsBar.classList.add("single");
+        showGateTab("code");
+      } else if (S.myReq && S.myReq.status === "approved" && !S.isApproved) {
+        icon.textContent = "⛔";
+        title.textContent = "Access Inactive";
+        desc.textContent = "Aapka access abhi active nahi hai. Aman Singh se re-approve karne ke liye kahein.";
+        forms.style.display = "none";
+      } else {
+        icon.textContent = "🔒";
+        title.textContent = "Permission Required";
+        desc.textContent = "Yeh simulators sirf Aman Singh ke approved students ke liye hain. Neeche request bhejein ya Access Code dalein.";
+        forms.style.display = "block";
+        reqTabBtn.style.display = "";
+        tabsBar.classList.remove("single");
+        showGateTab(document.getElementById("gTabCode").classList.contains("active") ? "code" : "req");
+      }
+      setView("gate");
+    }
+
+    function attachAdminListeners() {
+      clearUnsubs(S.unsubsAdmin);
+      if (!S.user || !S.isAdmin) return;
+
+      const uReq = onSnapshot(query(collection(db, "accessRequests"), orderBy("requestedAt", "desc"), limit(50)), snap => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const pend = list.filter(x => x.status === "pending").length;
+        const b = document.getElementById("pendingCountBadge");
+        b.textContent = pend; b.classList.toggle("show", pend > 0);
+        const box = document.getElementById("admRequestsList");
+        if (!list.length) { box.innerHTML = `<div class="item-meta">Koi access request nahi hai.</div>`; return; }
+        box.innerHTML = list.map(r => `
+          <div class="item-card" data-uid="${esc(r.id)}">
+            <div class="item-head">
+              <div><div class="item-title">${esc(r.name || "Unnamed")}</div><div class="item-meta">${esc(r.email)} • ${fmtTs(r.requestedAt)}</div></div>
+              <span class="status-chip st-${esc(r.status || "pending")}">${esc(r.status || "pending")}</span>
+            </div>
+            ${r.note ? `<div class="item-meta" style="color:var(--cyan);margin-bottom:4px;">Note: ${esc(r.note)}</div>` : ""}
+            <div class="action-row">
+              <button class="btn btn-sm btn-emerald act-app" type="button">Approve</button>
+              <button class="btn btn-sm btn-amber act-rej" type="button">Reject</button>
+              <button class="btn btn-sm btn-rose act-blk" type="button">Block</button>
+            </div>
+          </div>`).join("");
+        box.querySelectorAll(".item-card").forEach(card => {
+          const uid = card.dataset.uid;
+          const r = list.find(x => x.id === uid);
+          card.querySelector(".act-app").onclick = async () => {
+            try {
+              await updateDoc(doc(db, "accessRequests", uid), { status: "approved" });
+              await setDoc(doc(db, "approvedUsers", uid), {
+                uid, name: r.name || "", email: r.email || "",
+                active: true, status: "approved", method: "manual",
+                approvedAt: serverTimestamp(), approvedBy: S.user.uid
+              });
+              await writeLog("approve", `Approved ${r.email || uid}`);
+              showOk("User approved!");
+            } catch (e) { showErr(e.message); }
+          };
+          card.querySelector(".act-rej").onclick = async () => {
+            try { await updateDoc(doc(db, "accessRequests", uid), { status: "rejected" }); showOk("Request rejected."); }
+            catch (e) { showErr(e.message); }
+          };
+          card.querySelector(".act-blk").onclick = async () => {
+            try {
+              await updateDoc(doc(db, "accessRequests", uid), { status: "blocked" });
+              await setDoc(doc(db, "approvedUsers", uid), {
+                uid, name: r.name || "", email: r.email || "",
+                active: false, status: "blocked", method: "manual",
+                approvedAt: serverTimestamp(), approvedBy: S.user.uid
+              }, { merge: true });
+              await writeLog("block", `Blocked ${r.email || uid}`);
+              showOk("User blocked.");
+            } catch (e) { showErr(e.message); }
+          };
+        });
+      }, e => showErr("Requests listener: " + e.message));
+
+      const uUsers = onSnapshot(query(collection(db, "approvedUsers"), orderBy("approvedAt", "desc"), limit(100)), snap => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const box = document.getElementById("admUsersList");
+        if (!list.length) { box.innerHTML = `<div class="item-meta">Abhi koi user record nahi hai.</div>`; return; }
+        box.innerHTML = list.map(u => `
+          <div class="item-card" data-uid="${esc(u.id)}">
+            <div class="item-head">
+              <div><div class="item-title">${esc(u.name || "Unnamed")}</div><div class="item-meta">${esc(u.email)} • ${esc(u.method || "manual")}${u.code ? " (" + esc(u.code) + ")" : ""}</div></div>
+              <span class="status-chip st-${esc(u.status || (u.active ? "approved" : "revoked"))}">${esc(u.status || (u.active ? "approved" : "revoked"))}</span>
+            </div>
+            <div class="action-row">
+              <button class="btn btn-sm btn-emerald u-re" type="button">Re-Approve</button>
+              <button class="btn btn-sm btn-amber u-rev" type="button">Revoke</button>
+              <button class="btn btn-sm btn-rose u-blk" type="button">Block</button>
+              <button class="btn btn-sm u-del" type="button">Delete</button>
+            </div>
+          </div>`).join("");
+        box.querySelectorAll(".item-card").forEach(card => {
+          const uid = card.dataset.uid;
+          card.querySelector(".u-re").onclick = async () => {
+            try {
+              await updateDoc(doc(db, "approvedUsers", uid), { active: true, status: "approved" });
+              await updateDoc(doc(db, "accessRequests", uid), { status: "approved" }).catch(() => {});
+              await writeLog("reapprove", uid);
+              showOk("Re-approved!");
+            } catch (e) { showErr(e.message); }
+          };
+          card.querySelector(".u-rev").onclick = async () => {
+            try {
+              await updateDoc(doc(db, "approvedUsers", uid), { active: false, status: "revoked" });
+              await updateDoc(doc(db, "accessRequests", uid), { status: "revoked" }).catch(() => {});
+              await writeLog("revoke", uid);
+              showOk("Access revoked (cannot reuse code).");
+            } catch (e) { showErr(e.message); }
+          };
+          card.querySelector(".u-blk").onclick = async () => {
+            try {
+              await updateDoc(doc(db, "approvedUsers", uid), { active: false, status: "blocked" });
+              await updateDoc(doc(db, "accessRequests", uid), { status: "blocked" }).catch(() => {});
+              await writeLog("block", uid);
+              showOk("User blocked.");
+            } catch (e) { showErr(e.message); }
+          };
+          card.querySelector(".u-del").onclick = async () => {
+            try {
+              await deleteDoc(doc(db, "approvedUsers", uid));
+              await deleteDoc(doc(db, "accessRequests", uid)).catch(() => {});
+              showOk("User record deleted (dubara request kar sakta hai).");
+            } catch (e) { showErr(e.message); }
+          };
+        });
+      }, e => showErr("Users listener: " + e.message));
+
+      const uCodes = onSnapshot(query(collection(db, "accessCodes"), orderBy("createdAt", "desc"), limit(50)), snap => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const box = document.getElementById("admCodesList");
+        if (!list.length) { box.innerHTML = `<div class="item-meta">Koi access code nahi bana hai.</div>`; return; }
+        box.innerHTML = list.map(c => `
+          <div class="item-card" data-code="${esc(c.id)}">
+            <div class="item-head">
+              <div style="font-size:15px;font-weight:900;color:var(--amber);letter-spacing:0.06em;">${esc(c.code || c.id)}</div>
+              <span class="status-chip ${c.active ? "st-approved" : "st-revoked"}">${c.active ? "Active" : "Disabled"}</span>
+            </div>
+            <div class="item-meta">Uses: ${c.usedCount || 0} / ${c.maxUses > 0 ? c.maxUses : "∞"} • ${esc(c.label || "No label")}</div>
+            <div class="action-row">
+              <button class="btn btn-sm btn-primary c-copy" type="button">Copy</button>
+              <button class="btn btn-sm btn-amber c-tog" type="button">${c.active ? "Disable" : "Activate"}</button>
+              <button class="btn btn-sm btn-rose c-del" type="button">Delete</button>
+            </div>
+          </div>`).join("");
+        box.querySelectorAll(".item-card").forEach(card => {
+          const cid = card.dataset.code;
+          const obj = list.find(x => x.id === cid);
+          card.querySelector(".c-copy").onclick = () => copyText(cid);
+          card.querySelector(".c-tog").onclick = async () => {
+            try { await updateDoc(doc(db, "accessCodes", cid), { active: !obj.active }); }
+            catch (e) { showErr(e.message); }
+          };
+          card.querySelector(".c-del").onclick = async () => {
+            try { await deleteDoc(doc(db, "accessCodes", cid)); }
+            catch (e) { showErr(e.message); }
+          };
+        });
+      }, e => showErr("Codes listener: " + e.message));
+
+      const uLogs = onSnapshot(query(collection(db, "activityLogs"), orderBy("createdAt", "desc"), limit(30)), snap => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const box = document.getElementById("admLogsList");
+        if (!list.length) { box.innerHTML = `<div class="log-row">No activity logs yet.</div>`; return; }
+        box.innerHTML = list.map(l => `
+          <div class="log-row">
+            <span><strong>${esc(l.action)}</strong> • ${esc(l.name || l.email)} — ${esc(l.detail)}</span>
+            <span style="color:var(--dim)">${fmtTs(l.createdAt)}</span>
+          </div>`).join("");
+      }, e => showErr("Logs listener: " + e.message));
+
+      S.unsubsAdmin.push(uReq, uUsers, uCodes, uLogs);
+    }
+
+    /* ===== HANDLE REDIRECT RESULT & AUTH STATE ===== */
+    getRedirectResult(auth).catch(err => showAuthError(err));
+
+    function showAuthError(err) {
+      const code = err?.code || "";
+      if (code === "auth/popup-blocked" || code === "auth/cancelled-popup-request") {
+        document.getElementById("redirectFallbackWrap").style.display = "block";
+        showErr("Popup block/cancel hua! Neeche 'Use Redirect Login' button dabao.");
+      } else if (code === "auth/popup-closed-by-user") {
+        showErr("Login popup band ho gaya. Dobara try karein.");
+      } else if (code === "auth/unauthorized-domain") {
+        showErr("Unauthorized Domain! Firebase Console → Authentication → Settings → Authorized domains mein apna hosted domain add karo.");
+      } else if (code === "auth/operation-not-supported-in-this-environment") {
+        document.getElementById("redirectFallbackWrap").style.display = "block";
+        showErr("Yeh environment Google popup support nahi karta. HTTPS host (Netlify/GitHub Pages/Firebase Hosting) par kholein.");
+      } else if (code === "auth/operation-not-allowed") {
+        showErr("Yeh sign-in method Firebase Console mein enabled nahi hai. 'Sign in with Google' use karein!");
+      } else if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        showErr("Galat email ya password!");
+      } else if (code === "auth/email-already-in-use") {
+        showErr("Yeh email pehle se registered hai — Sign In try karein.");
+      } else {
+        showErr("Auth error: " + (err?.message || code || err));
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      clearUnsubs(S.unsubsUser);
+      clearUnsubs(S.unsubsAdmin);
+      stopPPAuto();
+      S.user = user;
+      S.isAdmin = false;
+      S.isApproved = false;
+      S.myReq = null;
+      S.myApp = null;
+      S.loggedOpen = false;
+
+      if (!user) { setView("login"); return; }
+
+      S.isAdmin = Boolean(
+        (user.email && user.email.toLowerCase() === ADMIN_EMAIL && user.emailVerified) ||
+        (ADMIN_UID && user.uid === ADMIN_UID)
+      );
+      if (S.isAdmin) {
+        document.getElementById("adminUidText").textContent = user.uid;
+      }
+
+      const uSettings = onSnapshot(doc(db, "settings", "hub"), snap => {
+        const d = snap.exists() ? snap.data() : {};
+        S.hubLocked = d.locked === true;
+        S.hubNotice = d.notice || "";
+        const btn = document.getElementById("btnGlobalLock");
+        btn.textContent = `Lock: ${S.hubLocked ? "ON" : "OFF"}`;
+        btn.className = `btn ${S.hubLocked ? "btn-emerald" : "btn-rose"}`;
+        const noticeInput = document.getElementById("lockNoticeInput");
+        if (S.isAdmin && document.activeElement !== noticeInput) noticeInput.value = S.hubNotice;
+        evaluateGate();
+      }, e => { if (S.isAdmin) showErr("settings/hub: " + e.message); });
+
+      const uReq = onSnapshot(doc(db, "accessRequests", user.uid), snap => {
+        S.myReq = snap.exists() ? snap.data() : null;
+        evaluateGate();
+      }, err => { console.warn("accessRequests listener:", err?.code || err); });
+
+      const uApp = onSnapshot(doc(db, "approvedUsers", user.uid), snap => {
+        S.myApp = snap.exists() ? snap.data() : null;
+        S.isApproved = Boolean(S.myApp && S.myApp.active === true);
+        evaluateGate();
+      }, err => { console.warn("approvedUsers listener:", err?.code || err); });
+
+      S.unsubsUser.push(uSettings, uReq, uApp);
+      if (S.isAdmin) attachAdminListeners();
+      evaluateGate();
+    });
+
+    /* ===== AUTH & GATE UI EVENTS ===== */
+    document.getElementById("btnGoogleSignIn").onclick = async () => {
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (e) { showAuthError(e); }
+    };
+    document.getElementById("btnGoogleRedirect").onclick = async () => {
+      try { await signInWithRedirect(auth, new GoogleAuthProvider()); }
+      catch (e) { showAuthError(e); }
+    };
+    document.getElementById("authTabIn").onclick = () => {
+      S.authMode = "in";
+      document.getElementById("authTabIn").classList.add("active");
+      document.getElementById("authTabUp").classList.remove("active");
+      document.getElementById("btnEmailAuthSubmit").textContent = "Sign In with Email";
+    };
+    document.getElementById("authTabUp").onclick = () => {
+      S.authMode = "up";
+      document.getElementById("authTabUp").classList.add("active");
+      document.getElementById("authTabIn").classList.remove("active");
+      document.getElementById("btnEmailAuthSubmit").textContent = "Create Account";
+    };
+    document.getElementById("btnEmailAuthSubmit").onclick = async () => {
+      const email = document.getElementById("authEmail").value.trim();
+      const pass = document.getElementById("authPass").value;
+      if (!email || pass.length < 6) return showErr("Valid email aur min 6-character password dalein.");
+      try {
+        if (S.authMode === "in") await signInWithEmailAndPassword(auth, email, pass);
+        else await createUserWithEmailAndPassword(auth, email, pass);
+      } catch (e) { showAuthError(e); }
+    };
+
+    document.getElementById("gTabReq").onclick = () => showGateTab("req");
+    document.getElementById("gTabCode").onclick = () => showGateTab("code");
+
+    document.getElementById("btnSubmitRequest").onclick = async () => {
+      if (!S.user) return;
+      if (S.myReq) {
+        return showErr("Aapki request pehle hi submit hai. Approval ka intezaar karein.");
+      }
+      const btn = document.getElementById("btnSubmitRequest");
+      btn.disabled = true;
+      try {
+        await setDoc(doc(db, "accessRequests", S.user.uid), {
+          uid: S.user.uid,
+          name: S.user.displayName || "Student",
+          email: S.user.email || "",
+          note: document.getElementById("reqNote").value.trim(),
+          status: "pending",
+          requestedAt: serverTimestamp()
+        });
+        showOk("Request Aman Singh ko bhej di gayi hai!");
+      } catch (e) {
+        showErr("Request error: " + e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("btnRedeemCode").onclick = async () => {
+      if (!S.user) return;
+      if (S.myApp && S.myApp.active !== true) {
+        return showErr("Revoked/Blocked account par code reuse nahi kar sakte.");
+      }
+      if (S.myReq && S.myReq.status === "blocked") {
+        return showErr("Blocked account par code kaam nahi karta.");
+      }
+      const codeUpper = document.getElementById("redeemCodeInput").value.trim().toUpperCase();
+      if (!codeUpper || !/^[A-Z0-9-]+$/.test(codeUpper)) return showErr("Valid Access Code dalein (e.g. AMAN-ABCD).");
+      const btn = document.getElementById("btnRedeemCode");
+      btn.disabled = true;
+      try {
+        const cRef = doc(db, "accessCodes", codeUpper);
+        const snap = await getDoc(cRef);
+        if (!snap.exists()) return showErr("Galat Access Code!");
+        const cd = snap.data();
+        if (cd.active !== true || (cd.maxUses > 0 && (cd.usedCount || 0) >= cd.maxUses)) {
+          return showErr("Yeh code disabled hai ya iski use limit poori ho chuki hai.");
+        }
+        const batch = writeBatch(db);
+        batch.set(doc(db, "approvedUsers", S.user.uid), {
+          uid: S.user.uid,
+          name: S.user.displayName || "Student",
+          email: S.user.email || "",
+          active: true,
+          status: "approved",
+          method: "code",
+          code: codeUpper,
+          approvedAt: serverTimestamp(),
+          approvedBy: "code"
+        });
+        batch.update(cRef, {
+          usedCount: increment(1),
+          lastUsedAt: serverTimestamp(),
+          lastUsedBy: S.user.uid
+        });
+        await batch.commit();
+        document.getElementById("redeemCodeInput").value = "";
+        showOk("Code verified! Hub unlock ho raha hai...");
+      } catch (e) {
+        showErr("Redeem failed: " + (e?.code === "permission-denied" ? "Permission denied — updated Firestore Rules publish karein ya Aman Singh se check karwayein." : e.message));
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    document.getElementById("btnSignOutTop").onclick = () => signOut(auth);
+    document.getElementById("btnGateSignOut").onclick = () => signOut(auth);
+    document.getElementById("btnCopyAdminUid").onclick = () => {
+      if (S.user) copyText(S.user.uid);
+    };
+
+    /* ===== ADMIN PANEL ACTIONS ===== */
+    document.querySelectorAll(".adm-tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".adm-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".adm-pane").forEach(p => p.classList.toggle("active", p.id === `adm-${btn.dataset.adm}`));
+      };
+    });
+
+    document.getElementById("btnCreateCode").onclick = async () => {
+      if (!S.isAdmin) return;
+      let code = document.getElementById("newCodeStr").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+      if (!code) {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let rnd = "";
+        for (let i = 0; i < 4; i++) rnd += chars[Math.floor(Math.random() * chars.length)];
+        code = `AMAN-${rnd}`;
+      }
+      const maxUses = Math.max(0, Math.floor(Number(document.getElementById("newCodeMax").value) || 0));
+      const label = document.getElementById("newCodeLabel").value.trim();
+      try {
+        const existing = await getDoc(doc(db, "accessCodes", code));
+        if (existing.exists()) {
+          return showErr(`Code ${code} pehle se maujood hai! Doosra code naam dalein.`);
+        }
+        await setDoc(doc(db, "accessCodes", code), {
+          code, active: true, maxUses, usedCount: 0, label,
+          createdAt: serverTimestamp(), createdBy: S.user.uid, lastUsedAt: null, lastUsedBy: ""
+        });
+        document.getElementById("newCodeStr").value = "";
+        document.getElementById("newCodeLabel").value = "";
+        showOk(`Code ${code} saved!`);
+      } catch (e) { showErr(e.message); }
+    };
+
+    document.getElementById("btnGlobalLock").onclick = async () => {
+      if (!S.isAdmin) return;
+      const nextLocked = !S.hubLocked;
+      try {
+        await setDoc(doc(db, "settings", "hub"), {
+          locked: nextLocked,
+          notice: document.getElementById("lockNoticeInput").value.trim() || S.hubNotice,
+          updatedAt: serverTimestamp(),
+          updatedBy: S.user.uid
+        }, { merge: true });
+        showOk(`Global Lock ${nextLocked ? "ON" : "OFF"}`);
+      } catch (e) { showErr(e.message); }
+    };
+
+    document.getElementById("btnSaveLockNotice").onclick = async () => {
+      if (!S.isAdmin) return;
+      try {
+        await setDoc(doc(db, "settings", "hub"), {
+          locked: S.hubLocked,
+          notice: document.getElementById("lockNoticeInput").value.trim(),
+          updatedAt: serverTimestamp(),
+          updatedBy: S.user.uid
+        }, { merge: true });
+        showOk("Lock Notice saved!");
+      } catch (e) { showErr(e.message); }
+    };
+
+    /* ===== HUB SWITCHER & LANG TOGGLE ===== */
+    document.querySelectorAll(".hub-btn[data-view]").forEach(btn => {
+      btn.onclick = () => setView(btn.dataset.view);
+    });
+    document.getElementById("globalDesi").onclick = () => {
+      S.lang = "desi";
+      document.getElementById("globalDesi").classList.add("active");
+      document.getElementById("globalExam").classList.remove("active");
+      renderPP(); renderTXAll8();
+    };
+    document.getElementById("globalExam").onclick = () => {
+      S.lang = "exam";
+      document.getElementById("globalExam").classList.add("active");
+      document.getElementById("globalDesi").classList.remove("active");
+      renderPP(); renderTXAll8();
+    };
+
+    /* =====================================================================
+       SIMULATOR 1: POWER PLANTS (7 PLANTS × 8 STEPS = 56 STEPS)
+       ===================================================================== */
+    const PP_PLANTS = [
+      { id: "thermal", short: "Thermal", fam: "Bhap", full: "Thermal (Coal)", effBase: 35, out: "AC Wave", steps: [
+        { s: "Coal Mill", t: "Coal Handling & Pulverizer", d: "Koyla crusher/pulverizer mein bareek powder ban jaata hai.", e: "Coal Storage, Conveyor & Pulverizer (Chemical Energy)", w: "Powder koyla poora aur tez jalta hai.", tag: "Solid→Powder", cap: "Coal Chunks → Pulverizer → Fine Powder", lp: "" },
+        { s: "Furnace", t: "Air Preheater, FD Fan & Boiler", d: "Garam hawa ke saath koyla bhatti mein jalkar heat banata hai.", e: "FD Fan + Air Preheater + Furnace Combustion", w: "Garam hawa fuel bachati hai.", tag: "Chem→Heat", cap: "FD Air + Preheater → Flame", lp: "" },
+        { s: "ESP/Stack", t: "Flue Gas, ESP & Ash Pond", d: "Dhuein ki raakh ESP pakad leti hai, saaf smoke chimni se upar.", e: "Electrostatic Precipitator + ID Fan + Stack + Ash Pond", w: "Fly ash pollution rokne ke liye.", tag: "Clean Stack", cap: "Flue Gas → ESP Plates → Stack", lp: "" },
+        { s: "Superheat", t: "Economiser → Boiler → Superheater", d: "Pani pre-heat hokar bhap, phir extra sukhi-garam (Superheated) banti hai.", e: "Economiser + Evaporator + Superheater (Rankine Cycle)", w: "Geeli bhap turbine blades kaat sakti hai!", tag: "Dry Steam", cap: "Economiser → Boiler → Superheater", lp: "↺6" },
+        { s: "Turbine", t: "HP / IP / LP Steam Turbine", d: "High-pressure bhap 3 stages (HP→IP→LP) ko tezi se ghumati hai.", e: "Multi-stage Steam Turbine (Heat → Mechanical)", w: "Bhap ki zyada se zyada energy nichodta hai.", tag: "Heat→Spin", cap: "Dry Steam → HP → IP → LP Rotor", lp: "" },
+        { s: "Condenser", t: "Condenser, Cooling Tower & Feed Pump", d: "Used bhap wapas pani ban kar Step 4 mein recycle hoti hai.", e: "Condenser + Cooling Tower + Boiler Feed Pump (Closed Loop)", w: "Saaf pani recycle & efficiency boost.", tag: "Water Loop", cap: "Steam → Water → Pump ↺ Step 4", lp: "↺4" },
+        { s: "Alternator", t: "Exciter & AC Alternator", d: "Magnet (DC Exciter) ke beech copper coil ghoom kar AC banati hai.", e: "2-Pole Alternator + Exciter (~11–33 kV, 50 Hz, 3000 RPM)", w: "Bina Exciter magnetic field nahi banta.", tag: "Spin→AC", cap: "Exciter + N-S Magnet + Coil", lp: "" },
+        { s: "Grid/Load", t: "Switchyard, Transmission & Bulb", d: "Voltage badha kar door bhejte hain, phir 230 V ghar ke bulb tak.", e: "Sync + CB/Isolator/CT/PT/LA + 132–765 kV → 230 V", w: "High V par I²R loss kam hota hai.", tag: "230 V Load", cap: "Switchyard → Step-Up → Bulb", lp: "" }
+      ]},
+      { id: "nuclear", short: "Nuclear", fam: "Bhap", full: "Nuclear (U-235)", effBase: 33, out: "AC Wave", steps: [
+        { s: "Fuel Core", t: "Uranium Fuel Rods", d: "Koyle ki jagah U-235 rods reactor core mein rakhte hain.", e: "Fuel Assembly (~1 kg U-235 ≈ 2,500–3,000 t coal eq.)", w: "Kam fuel se mahino heat, smoke zero.", tag: "Nuclear Fuel", cap: "U-235 Fuel Rods in Core", lp: "" },
+        { s: "Moderator", t: "Fission & Moderator (D₂O)", d: "Atom toot kar heat deta hai; Moderator neutrons slow karta hai.", e: "Controlled Fission + Moderator (Heavy Water D₂O / Graphite)", w: "Slow neutrons agle atom ko todte hain.", tag: "Slow Neutron", cap: "Fast Neutron → D₂O → Fission", lp: "" },
+        { s: "Rods/Shld", t: "Control Rods & Shielding", d: "Control Rods reaction band (SCRAM) karti hain; deewar radiation rokti hai.", e: "Boron/Cadmium Control Rods + Concrete Biological Shielding", w: "Chain reaction ko safe rakhta hai.", tag: "SCRAM Safe", cap: "Boron Rods + Concrete Shield", lp: "" },
+        { s: "Coolant", t: "Primary Coolant & Pressurizer", d: "High-pressure pani garmi uthata hai par ubalta nahi.", e: "PWR/PHWR Primary Coolant + Pressurizer", w: "Heat ko safely bahar laata hai.", tag: "Heat Transfer", cap: "High-P Coolant + Pressurizer", lp: "" },
+        { s: "Steam Gen", t: "Steam Generator (Indirect PWR)", d: "Primary pani alag pipe ke saaf pani ko bhap banata hai.", e: "Indirect Steam Generator (turbine radiation-free)", w: "Radioactive pani turbine se alag rehta hai.", tag: "Clean Steam", cap: "Primary → Heat Exchanger → Steam", lp: "↺6" },
+        { s: "Turb+Cond", t: "Turbine, Condenser & Cooling Tower", d: "Bhap turbine ghumati hai aur pani recycle hota hai.", e: "Turbine + Condenser + Cooling Tower + Feed Pump", w: "Cooling aur closed loop recycling.", tag: "Spin+Loop", cap: "Turbine → Cooling Tower ↺5", lp: "↺5" },
+        { s: "Alt+Waste", t: "Alternator & Spent Fuel Pool", d: "Alternator AC banata hai; kachra safe water pool mein jaata hai.", e: "AC Alternator (50 Hz) + Radioactive Waste Storage", w: "Spent fuel ka safe disposal zaroori hai.", tag: "AC+Waste", cap: "Alternator + Shielded Pool", lp: "" },
+        { s: "Grid/Load", t: "Switchyard, Transmission & Bulb", d: "Step-up hokar sheher aur 230 V ghar ke bulb tak.", e: "Sync + Switchyard + 132–765 kV → 230 V", w: "Long distance base-load dispatch.", tag: "230 V Load", cap: "Switchyard → Grid → Bulb", lp: "" }
+      ]},
+      { id: "hydro", short: "Hydro", fam: "Dhakka", full: "Hydro (Dam)", effBase: 85, out: "AC Wave", steps: [
+        { s: "Dam", t: "Catchment, Dam & Reservoir", d: "Nadi ka pani Dam ke peeche unchai (Head H) par jama hota hai.", e: "Reservoir Potential Energy: P = η·ρ·g·Q·H", w: "Head jitna zyada, bijli utni zyada.", tag: "Potential", cap: "Stored Water + Head (H)", lp: "" },
+        { s: "Spillway", t: "Spillway (Flood Gate)", d: "Baadh ka extra pani dam todne se pehle safely nikal jaata hai.", e: "Spillway Crest & Flood Discharge Gates", w: "Dam over-topping se bachata hai.", tag: "Flood Safe", cap: "Excess Water → Spillway", lp: "" },
+        { s: "TrashRack", t: "Trash Rack & Intake Gate", d: "Jaali kachra/lakdi rokti hai aur gate flow control karta hai.", e: "Trash Rack Screen + Intake Gate", w: "Blades ko kachre se bachata hai.", tag: "Filter", cap: "Debris Blocked → Clean Flow", lp: "" },
+        { s: "SurgeTank", t: "Pressure Tunnel & Surge Tank", d: "Gate band hone par Water Hammer jhatka yeh tank sokh leta hai.", e: "Surge Tank (Water Hammer protection)", w: "Penstock pipe phatne se bachata hai.", tag: "Shock Safe", cap: "Surge Tank Absorbs Shock", lp: "" },
+        { s: "Penstock", t: "Valve House & Penstock", d: "Mote steel pipe se tez pani power house par girta hai.", e: "Valve House + Steel/RCC Penstock", w: "Potential energy ko Kinetic jet banata hai.", tag: "Kinetic Jet", cap: "Steep Steel Penstock Pipe", lp: "" },
+        { s: "Turbine", t: "Pelton / Francis / Kaplan Turbine", d: "Head ke hisab se sahi water wheel ghoomta hai.", e: "Pelton (>~300 m), Francis (~60–300 m), Kaplan (<~60 m)", w: "Highest typical efficiency (~80–90%).", tag: "Flow→Spin", cap: "High-Speed Water Jet → Wheel", lp: "" },
+        { s: "DraftTube", t: "Draft Tube & Tail Race", d: "Kaam ke baad pani wapas nadi (Tail Race) mein laut jaata hai.", e: "Draft Tube (pressure recovery) + Tail Race", w: "Extra head recover karta hai.", tag: "Safe Exit", cap: "Draft Tube → River", lp: "" },
+        { s: "Alt+Grid", t: "Salient-Pole Alternator & Grid", d: "Multi-pole generator clean 50 Hz AC banata hai.", e: "Salient-Pole Alternator + Step-Up → Grid → 230 V", w: "Low RPM par bhi exact 50 Hz.", tag: "Clean AC", cap: "Alternator → Grid → Bulb", lp: "" }
+      ]},
+      { id: "gas", short: "Gas", fam: "Dhakka", full: "Gas / CCGT", effBase: 33, out: "AC Wave", steps: [
+        { s: "AirFilter", t: "Air Intake & Air Filter", d: "Bahar ki hawa filter hokar saaf andar aati hai.", e: "Air Intake Filter + Acoustic Silencer", w: "Dhool blades aur compressor bachati hai.", tag: "Clean Air", cap: "Outside Air → Filter", lp: "" },
+        { s: "Compressor", t: "Axial Air Compressor", d: "Turbine se juda compressor hawa ko high pressure dabata hai.", e: "Axial Compressor (~50–65% turbine power)", w: "Compressed air zyada energy deti hai.", tag: "Pressure", cap: "Air → High Pressure", lp: "" },
+        { s: "Combustor", t: "Natural Gas & Combustor", d: "High-P air mein gas jalakar tez garam gas banti hai.", e: "Brayton Cycle Combustion Chamber", w: "Pani ubalne ki zaroorat nahi.", tag: "Hot Gas", cap: "Air + Gas → Jet Flame", lp: "" },
+        { s: "GasTurb", t: "Gas Turbine Expansion", d: "Garam gas seedhe blades ko dhakka dekar ghumati hai.", e: "Gas Turbine Stages", w: "Compressor + Generator chalata hai.", tag: "Gas→Spin", cap: "Hot Gas → Turbine Shaft", lp: "" },
+        { s: "Alt #1", t: "Primary AC Alternator (#1)", d: "Turbine shaft seedhe generator ghumakar AC banati hai.", e: "High-speed Alternator (~11–33 kV, 50 Hz)", w: "Minutes mein peak load support.", tag: "AC #1", cap: "Shaft → AC Output #1", lp: "" },
+        { s: "HRSG", t: "Exhaust → HRSG Heat Recovery", d: "Waste garam gas se HRSG mein extra steam banti hai!", e: "HRSG (Simple ~30–35% vs CCGT ~50–60%)", w: "Efficiency ~+20% boost hoti hai.", tag: "Recovery", cap: "Exhaust Heat → Steam Coils", lp: "↺7" },
+        { s: "SteamLoop", t: "Steam Turbine & Alt #2 (CCGT)", d: "HRSG ki bhap ek aur turbine + generator ghumati hai.", e: "Secondary Rankine Loop + Condenser", w: "Bina extra fuel bonus bijli.", tag: "Bonus AC", cap: "Steam Turbine → Alt #2", lp: "↺6" },
+        { s: "Grid/Load", t: "Switchyard, Transmission & Bulb", d: "Dono generators grid ke zariye 230 V bulb tak.", e: "Sync + Step-Up → Grid → 230 V", w: "Phase match karke supply.", tag: "230 V Load", cap: "Alt #1+#2 → Grid → Bulb", lp: "" }
+      ]},
+      { id: "diesel", short: "Diesel", fam: "Dhakka", full: "Diesel (DG)", effBase: 40, out: "AC Wave", steps: [
+        { s: "FuelLine", t: "Tank → Strainer → Day Tank → Injector", d: "Saaf diesel bareek mist ki tarah cylinder mein spray hota hai.", e: "Fuel Tank + Filter + Injection Pump + Injector", w: "Kachre se injector block ho jata hai.", tag: "Clean Fuel", cap: "Tank → Filter → Injector", lp: "" },
+        { s: "Air+Turbo", t: "Air Filter & Turbocharger", d: "Saaf aur dense hawa cylinder mein zyada oxygen deti hai.", e: "Air Filter + Turbocharger + Intercooler", w: "Diesel poora jalkar zyada power deta hai.", tag: "Dense Air", cap: "Filter → Turbo → Cooler", lp: "" },
+        { s: "Starter", t: "Battery / Air Starter", d: "Bada engine battery motor ya air pressure se start hota hai.", e: "DC Starter Motor / Compressed Air Tank", w: "Haath se crank karna impossible hai.", tag: "Cranking", cap: "Battery → Flywheel Start", lp: "" },
+        { s: "CI Engine", t: "4-Stroke CI Engine (No Turbine!)", d: "Piston upar-neeche chal kar crankshaft ghumata hai.", e: "Compression-Ignition Engine (no spark plug)", w: "Turbine ki jagah seedhe piston drive.", tag: "Piston", cap: "4-Stroke Piston → Crank", lp: "" },
+        { s: "Cool+Lube", t: "Cooling Jacket & Lubrication", d: "Water jacket garmi aur oil pump ghisawat rokta hai.", e: "Cooling Water Circuit + Oil Lubrication", w: "Engine ko seize hone se bachata hai.", tag: "Protection", cap: "Water Jacket + Oil Loop", lp: "" },
+        { s: "Gov+Mute", t: "Governor (50 Hz) & Silencer", d: "Governor speed fix rakhta hai; Silencer shor kam karta hai.", e: "Speed Governor (50 Hz) + Exhaust Muffler", w: "Load badalne par frequency stable.", tag: "50 Hz Lock", cap: "Governor + Muffler", lp: "" },
+        { s: "Alternator", t: "Direct-Coupled Alternator", d: "Shaft seedhe 3-phase AC generator ghumati hai.", e: "Alternator (~2–50 MW typical units)", w: "Compact instant backup.", tag: "Spin→AC", cap: "Crankshaft → Alternator", lp: "" },
+        { s: "AMF/Load", t: "AMF Panel & Backup Load", d: "Light jaate hi AMF Panel automatic DG chalu karta hai.", e: "Auto Mains Failure (AMF) Changeover", w: "Hospital/bank/tower backup.", tag: "Backup", cap: "AMF Switch → Load Bulb", lp: "" }
+      ]},
+      { id: "wind", short: "Wind", fam: "Dhakka", full: "Wind Turbine", effBase: 40, out: "AC Wave", steps: [
+        { s: "Yaw/Sensor", t: "Anemometer, Vane & Yaw Drive", d: "Meter hawa ki disha dekh kar nacelle ko us taraf ghumata hai.", e: "Anemometer + Wind Vane + Yaw Motors", w: "Tirchi hawa se power loss hota hai.", tag: "Tracking", cap: "Vane → Yaw Faces Wind", lp: "" },
+        { s: "Pitch", t: "Pitch Control & Blades", d: "Aandhi mein blade angle ghuma kar safety deta hai.", e: "Airfoil Lift + Pitch (Cut-in ~3–4, Cut-out ~25 m/s)", w: "Toofan mein overspeed rokta hai.", tag: "Lift+Brake", cap: "Pitch Angle / Brake", lp: "" },
+        { s: "Hub/Shaft", t: "Rotor Hub & Main Shaft", d: "Teenon blades dheeme par zabardast torque banate hain.", e: "P = 0.5·ρ·A·v³·Cp (Betz Limit ~59.3%)", w: "Speed 2× = Power ~8×!", tag: "Wind→RPM", cap: "3 Blades → Main Shaft", lp: "" },
+        { s: "Gearbox", t: "Gearbox & Disc Brake", d: "Gearbox dheemi ghoom ko tez karta hai; Brake rokta hai.", e: "Step-up Gearbox (~10–25 → ~1500 RPM) + Brake", w: "Generator ko high RPM chahiye.", tag: "Speed Up", cap: "Slow Gear → Fast Gear", lp: "" },
+        { s: "Gen+Cool", t: "Generator & Cooler (Nacelle)", d: "Nacelle box mein generator aur cooler lage hote hain.", e: "DFIG/PMSG Generator + Oil Cooler", w: "Overheating se winding bachata hai.", tag: "Raw AC", cap: "Nacelle Gen + Cooler", lp: "" },
+        { s: "Converter", t: "AC-DC-AC Power Converter", d: "Badalti hawa ki bijli ko exact 50 Hz banata hai.", e: "Power-Electronic Grid Converter (50 Hz)", w: "Grid trip hone se bachata hai.", tag: "50 Hz Sync", cap: "Var AC → DC → 50 Hz AC", lp: "" },
+        { s: "Cable", t: "Tower Cables & Lightning Arrester", d: "Taar tower se neeche aate hain; arrester bijli se bachata hai.", e: "Drop Cables + Earthing + Lightning Protection", w: "Unche tower par safety zaroori.", tag: "Safe Drop", cap: "Tower Cables + Earthing", lp: "" },
+        { s: "BaseTx", t: "Base Step-Up Transformer & Grid", d: "Neeche transformer voltage badha kar grid mein bhejta hai.", e: "Pad-Mount Step-Up → Collector Bus → Grid", w: "Low-loss grid connection.", tag: "230 V Load", cap: "Base Tx → Grid → Bulb", lp: "" }
+      ]},
+      { id: "solar", short: "Solar", fam: "Bina Spin", full: "Solar PV", effBase: 19, out: "DC → AC", steps: [
+        { s: "Sunlight", t: "Solar Irradiance & Tilt Angle", d: "South-facing (India) panel par photons padte hain; zero noise!", e: "Irradiance (W/m²), Optimal Tilt (South)", w: "Chhaya se poori string gir sakti hai.", tag: "Photons", cap: "Sun Photons → Tilted Panel", lp: "" },
+        { s: "PV Array", t: "Cell → Module → String → Array", d: "Silicon cells mil kar seedhi DC (0 Hz) bijli banati hain.", e: "Photovoltaic Effect (Series=V, Parallel=I)", w: "1 cell sirf ~0.5–0.6 V banati hai.", tag: "0 Hz DC", cap: "Silicon Array → Flat DC", lp: "" },
+        { s: "Combiner", t: "Combiner Box (DC Fuse/MCB/SPD)", d: "Saare strings milte hain; DC protection safety deta hai.", e: "Combiner Box + DC Fuse + DC MCB + SPD", w: "DC arc AC switch se nahi rukta.", tag: "DC Safety", cap: "Combiner + Fuse/MCB/SPD", lp: "" },
+        { s: "MPPT", t: "MPPT Boost Converter", d: "Har second sabse zyada available DC power kheenchta hai.", e: "Maximum Power Point Tracking + Boost", w: "Bina MPPT ~15–30% loss hota hai.", tag: "Max Power", cap: "P-V Curve Peak Locked", lp: "" },
+        { s: "Battery", t: "Charge Controller & Battery Bank", d: "Din ki extra DC raat ke liye battery mein jama hoti hai.", e: "Charge Controller + BESS / Battery Bank", w: "Raat mein bulb jalane ka akela zariya.", tag: "Storage", cap: "Controller ↔ Battery", lp: "" },
+        { s: "Inverter", t: "DC Link & H-Bridge PWM Inverter", d: "IGBT switches seedhi DC ko AC wave mein badalte hain.", e: "DC Link + H-Bridge PWM Inverter (50 Hz)", w: "Ghar ke pankhe/TV AC par chalte hain.", tag: "DC→AC", cap: "DC → IGBT → PWM Wave", lp: "" },
+        { s: "LC/Relay", t: "LC Filter & Anti-Islanding Relay", d: "Wave smooth hoti hai; power cut mein relay grid kaat deta hai.", e: "LC Output Filter + Anti-Islanding Relay", w: "Lineman ko back-feed shock se bachata hai.", tag: "Safe AC", cap: "LC Filter → Relay Gap", lp: "" },
+        { s: "NetMeter", t: "Net Meter / Step-Up & Bulb", d: "Extra bijli grid ko becho; ghar mein 230 V bulb jale.", e: "Bidirectional Net Meter / Utility Step-Up", w: "Export/import units count karta hai.", tag: "Grid↔Load", cap: "Net Meter ↔ Grid & Bulb", lp: "" }
+      ]}
+    ];
+
+    const PP_QUIZ = [
+      { q: "Thermal plant mein moisture hatakar blades bachane wala part?", opts: ["A: Ash Pond", "B: Superheater", "C: Trash Rack", "D: Yaw Drive"], ans: 1, exp: "Superheater saturated bhap ko dry superheated banata hai." },
+      { q: "Used bhap ko wapas pani banakar recycle karne wala loop?", opts: ["A: Condenser + Feed Pump", "B: Combustor", "C: Gearbox", "D: Combiner Box"], ans: 0, exp: "Condenser + Pump closed water loop complete karte hain." },
+      { q: "Chimney se fly ash (raakh) udne se kaun rokta hai?", opts: ["A: ESP", "B: Governor", "C: MPPT", "D: Pressurizer"], ans: 0, exp: "Electrostatic Precipitator (ESP) charge se ash pakadta hai." },
+      { q: "Hydro mein Water Hammer jhatke se Penstock kaun bachata hai?", opts: ["A: Spillway", "B: Surge Tank", "C: Draft Tube", "D: Trash Rack"], ans: 1, exp: "Surge Tank pressure shock absorb karta hai." },
+      { q: "PWR Nuclear mein radioactive pani turbine tak kyun nahi jaata?", opts: ["A: ESP rokta hai", "B: Indirect Steam Generator", "C: No cooling tower", "D: DC banti hai"], ans: 1, exp: "Heat exchanger se alag clean secondary steam banti hai." },
+      { q: "Diesel DG set mein 50 Hz frequency constant kaun rakhta hai?", opts: ["A: Turbocharger", "B: Governor", "C: Silencer", "D: AMF"], ans: 1, exp: "Governor load ke hisab se fuel adjust karta hai." },
+      { q: "Wind mein aandhi (~25 m/s) par blades kaun bachata hai?", opts: ["A: Yaw Drive", "B: Pitch Control / Cut-Out", "C: Anemometer", "D: Cable"], ans: 1, exp: "Pitch angle aur disc brake safety stop dete hain." },
+      { q: "Solar mein power cut par lineman safety back-feed kaun rokta hai?", opts: ["A: MPPT", "B: Anti-Islanding Relay", "C: Controller", "D: Net Meter"], ans: 1, exp: "Grid jaate hi relay inverter ko disconnect kar deta hai." }
+    ];
+
+    const pp = {
+      pIdx: 0, sIdx: 0, a8Idx: 0, input: 70, auto: false, timer: null,
+      superheat: true, scram: false, highHead: true, hrsg: false, gridOn: false, solarTime: "din", solarBat: true,
+      qIdx: 0, qScore: 0, qAns: false, qDone: false
+    };
+
+    function ppMetrics(id, inp) {
+      const p = PP_PLANTS.find(x => x.id === id);
+      let eff = p.effBase, eIn = inp, status = "ACTIVE", cls = "st-approved", msg = "", speed = inp / 100, rpm = "";
+      if (id === "thermal") { eff = pp.superheat ? 38 : 35; rpm = inp ? `~${Math.round(3000 * (0.35 + 0.65 * speed))} RPM` : "0 RPM"; }
+      else if (id === "nuclear") {
+        if (pp.scram) { status = "SCRAM"; cls = "st-blocked"; msg = "⚠ SCRAM: Control rods core mein gir gayin — reaction & bijli 0%!"; eIn = 0; speed = 0; rpm = "SCRAM"; }
+        else rpm = inp ? `~${Math.round(3000 * (0.35 + 0.65 * speed))} RPM` : "0 RPM";
+      } else if (id === "hydro") {
+        if (!pp.highHead) { eff = 82; eIn = inp * 0.5; msg = "Low Water: Head kam — ~50% effective power (Kaplan)."; }
+        rpm = inp ? `~${Math.round(1500 * (0.4 + 0.6 * speed))} RPM` : "0 RPM";
+      } else if (id === "gas") { eff = pp.hrsg ? 55 : 33; rpm = inp ? `~${Math.round(3000 * (0.4 + 0.6 * speed))} RPM` : "0 RPM"; }
+      else if (id === "diesel") {
+        if (pp.gridOn) { status = "STANDBY"; cls = "st-pending"; msg = "Main Grid ON — DG Standby ready."; eIn = 0; speed = 0; rpm = "Standby"; }
+        else rpm = inp ? `~${Math.round(1500 * (0.45 + 0.55 * speed))} RPM` : "0 RPM";
+      } else if (id === "wind") {
+        if (inp < 15) { status = "LOW WIND"; cls = "st-blocked"; msg = "Dheemi Hawa (<15%) — Cut-in se kam, bijli 0%."; eIn = 0; speed = 0; rpm = "Stopped"; }
+        else if (inp > 90) { status = "CUT-OUT"; cls = "st-blocked"; msg = "Aandhi (>90%) — Cut-out safety brake active!"; eIn = 0; speed = 0; rpm = "Brake"; }
+        else rpm = `~${Math.round(1500 * (0.3 + 0.7 * speed))} RPM`;
+      } else if (id === "solar") {
+        rpm = "0 / No Spin";
+        if (pp.solarTime === "baadal") { eIn = inp * 0.45; status = "CLOUDY"; cls = "st-pending"; }
+        else if (pp.solarTime === "raat") {
+          if (pp.solarBat) { eIn = inp * 0.6; status = "BATTERY"; cls = "st-pending"; msg = "Raat + Battery ON: Stored DC se AC bulb chal raha hai!"; }
+          else { eIn = 0; status = "NIGHT OFF"; cls = "st-blocked"; msg = "Raat + Battery OFF: Sunlight zero — bijli 0%."; }
+        }
+      }
+      const useful = Math.round(eIn * (eff / 100));
+      const loss = Math.max(0, Math.round(eIn - useful));
+      return { eff, useful, loss, status, cls, msg, speed, rpm, out: p.out };
+    }
+
+    function renderPP() {
+      const p = PP_PLANTS[pp.pIdx];
+      const s = p.steps[pp.sIdx];
+      const m = ppMetrics(p.id, pp.input);
+
+      document.getElementById("ppPlantGrid").innerHTML = PP_PLANTS.map((x, i) => `
+        <button class="plant-pill ${i === pp.pIdx ? "active" : ""}" data-pi="${i}" type="button">
+          <span class="p-name">${x.short}</span><span class="p-fam">${x.fam}</span>
+        </button>`).join("");
+      document.querySelectorAll("#ppPlantGrid .plant-pill").forEach(b => b.onclick = () => { pp.pIdx = Number(b.dataset.pi); pp.sIdx = 0; renderPP(); });
+
+      const exS = document.getElementById("ppExpState"), exC = document.getElementById("ppExpControls");
+      if (p.id === "thermal") {
+        exS.textContent = `Superheater: ${pp.superheat ? "ON (~38%)" : "OFF (~35%)"}`;
+        exC.innerHTML = `<button class="btn btn-sm ${pp.superheat ? "btn-primary" : ""}" id="bExTh" type="button">Switch ${pp.superheat ? "OFF" : "ON"}</button>`;
+        document.getElementById("bExTh").onclick = () => { pp.superheat = !pp.superheat; renderPP(); };
+      } else if (p.id === "nuclear") {
+        exS.textContent = pp.scram ? "SCRAM (Emergency Band!)" : "Control Rods: Normal";
+        exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${!pp.scram ? "active ok" : ""}" id="bExNu0" type="button">Normal</button><button class="seg-btn ${pp.scram ? "active danger" : ""}" id="bExNu1" type="button">SCRAM</button></div>`;
+        document.getElementById("bExNu0").onclick = () => { pp.scram = false; renderPP(); };
+        document.getElementById("bExNu1").onclick = () => { pp.scram = true; renderPP(); };
+      } else if (p.id === "hydro") {
+        exS.textContent = pp.highHead ? "High Head (Pelton)" : "Low Water (Kaplan)";
+        exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${pp.highHead ? "active ok" : ""}" id="bExHy1" type="button">High Head</button><button class="seg-btn ${!pp.highHead ? "active warn" : ""}" id="bExHy0" type="button">Low Water</button></div>`;
+        document.getElementById("bExHy1").onclick = () => { pp.highHead = true; renderPP(); };
+        document.getElementById("bExHy0").onclick = () => { pp.highHead = false; renderPP(); };
+      } else if (p.id === "gas") {
+        exS.textContent = `HRSG CCGT: ${pp.hrsg ? "ON (~55%)" : "OFF (~33%)"}`;
+        exC.innerHTML = `<button class="btn btn-sm ${pp.hrsg ? "btn-emerald" : "btn-primary"}" id="bExGs" type="button">${pp.hrsg ? "HRSG ON ✓" : "Turn HRSG ON"}</button>`;
+        document.getElementById("bExGs").onclick = () => { pp.hrsg = !pp.hrsg; renderPP(); };
+      } else if (p.id === "diesel") {
+        exS.textContent = pp.gridOn ? "Grid ON (Standby)" : "Light Gayi! (Auto-Start)";
+        exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${pp.gridOn ? "active warn" : ""}" id="bExDi1" type="button">Grid ON</button><button class="seg-btn ${!pp.gridOn ? "active ok" : ""}" id="bExDi0" type="button">Light Gayi!</button></div>`;
+        document.getElementById("bExDi1").onclick = () => { pp.gridOn = true; renderPP(); };
+        document.getElementById("bExDi0").onclick = () => { pp.gridOn = false; renderPP(); };
+      } else if (p.id === "wind") {
+        exS.textContent = `Hawa: ${pp.input < 15 ? "Dheemi" : pp.input > 90 ? "Aandhi" : "Normal"}`;
+        exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${pp.input < 15 ? "active warn" : ""}" id="bExWi0" type="button">10%</button><button class="seg-btn ${pp.input >= 15 && pp.input <= 90 ? "active ok" : ""}" id="bExWi1" type="button">65%</button><button class="seg-btn ${pp.input > 90 ? "active danger" : ""}" id="bExWi2" type="button">96%</button></div>`;
+        document.getElementById("bExWi0").onclick = () => { pp.input = 10; renderPP(); };
+        document.getElementById("bExWi1").onclick = () => { pp.input = 65; renderPP(); };
+        document.getElementById("bExWi2").onclick = () => { pp.input = 96; renderPP(); };
+      } else {
+        exS.textContent = `${pp.solarTime.toUpperCase()} • Bat: ${pp.solarBat ? "ON" : "OFF"}`;
+        exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${pp.solarTime === "din" ? "active warn" : ""}" id="bExSd" type="button">Din</button><button class="seg-btn ${pp.solarTime === "baadal" ? "active" : ""}" id="bExSb" type="button">Baadal</button><button class="seg-btn ${pp.solarTime === "raat" ? "active danger" : ""}" id="bExSr" type="button">Raat</button></div><button class="btn btn-sm ${pp.solarBat ? "btn-emerald" : ""}" id="bExSbat" type="button">Bat:${pp.solarBat ? "ON" : "OFF"}</button>`;
+        document.getElementById("bExSd").onclick = () => { pp.solarTime = "din"; renderPP(); };
+        document.getElementById("bExSb").onclick = () => { pp.solarTime = "baadal"; renderPP(); };
+        document.getElementById("bExSr").onclick = () => { pp.solarTime = "raat"; renderPP(); };
+        document.getElementById("bExSbat").onclick = () => { pp.solarBat = !pp.solarBat; renderPP(); };
+      }
+
+      const ban = document.getElementById("ppBanner");
+      if (m.msg) { ban.textContent = m.msg; ban.classList.add("show"); } else ban.classList.remove("show");
+
+      document.getElementById("ppStageHeader").textContent = `STEP ${pp.sIdx + 1}: ${s.s.toUpperCase()}`;
+      const stEl = document.getElementById("ppStageStatus"); stEl.className = `status-chip ${m.cls}`; stEl.textContent = m.status;
+      document.getElementById("ppStageCap").textContent = s.cap;
+      document.getElementById("ppCounter").textContent = `Step ${pp.sIdx + 1} / 8`;
+      document.getElementById("ppExpTitle").textContent = s.t;
+      document.getElementById("ppEnergyTag").textContent = s.tag;
+      document.getElementById("ppExpBody").textContent = S.lang === "desi" ? s.d : s.e;
+      document.getElementById("ppExpWhy").textContent = s.w;
+      document.getElementById("ppPipeName").textContent = p.full;
+      document.getElementById("ppPipeGrid").innerHTML = p.steps.map((x, i) => `
+        <button class="pipe-pill ${i === pp.sIdx ? "active" : ""}" data-si="${i}" type="button">
+          <div class="pp-top"><span>${i + 1}. ${x.s}</span>${x.lp ? `<span class="pp-loop">${x.lp}</span>` : ""}</div>
+          <div class="pp-tag">${x.tag}</div>
+        </button>`).join("");
+      document.querySelectorAll("#ppPipeGrid .pipe-pill").forEach(b => b.onclick = () => { pp.sIdx = Number(b.dataset.si); renderPP(); });
+
+      document.getElementById("ppSlider").value = pp.input;
+      document.getElementById("ppSliderVal").textContent = `${pp.input}%`;
+      document.getElementById("ppCmpSlider").value = pp.input;
+      document.getElementById("ppCmpVal").textContent = `${pp.input}%`;
+      document.getElementById("ppBarUseful").style.width = `${m.useful}%`;
+      document.getElementById("ppBarLoss").style.width = `${m.loss}%`;
+      document.getElementById("ppLegUseful").textContent = `● Useful: ~${m.useful}%`;
+      document.getElementById("ppLegLoss").textContent = `● Waste: ~${m.loss}%`;
+      document.getElementById("ppScopeLabel").textContent = p.id === "solar" ? "Twin: DC (0 Hz) + AC (50 Hz)" : "Live AC 50 Hz Wave";
+      document.getElementById("ppScopeStat").textContent = m.status;
+      document.getElementById("ppStatSpeed").textContent = m.rpm;
+      document.getElementById("ppStatUseful").textContent = `~${m.useful}%`;
+      document.getElementById("ppStatType").textContent = m.out;
+
+      renderPPCompare();
+      renderPPAll8();
+    }
+
+    function renderPPCompare() {
+      const rows = [
+        { p: PP_PLANTS[0], n: "Thermal (Simple)", e: 35, r: "~30–40%" },
+        { p: PP_PLANTS[0], n: "Thermal (Superheat ON)", e: 38, r: "~35–42%", sh: true },
+        { p: PP_PLANTS[1], n: "Nuclear (U-235)", e: 33, r: "~30–35%" },
+        { p: PP_PLANTS[2], n: "Hydro (High Head)", e: 85, r: "~80–90%" },
+        { p: PP_PLANTS[3], n: "Gas (Simple)", e: 33, r: "~30–35%", hr: false },
+        { p: PP_PLANTS[3], n: "Gas CCGT (HRSG ON)", e: 55, r: "~50–60%", hr: true },
+        { p: PP_PLANTS[4], n: "Diesel (DG Set)", e: 40, r: "~35–45%" },
+        { p: PP_PLANTS[5], n: "Wind Turbine", e: 40, r: "~35–45%" },
+        { p: PP_PLANTS[6], n: "Solar PV", e: 19, r: "~15–22%" }
+      ];
+      const box = document.getElementById("ppCompareList");
+      box.innerHTML = rows.map(r => {
+        const u = Math.round(pp.input * r.e / 100), l = Math.max(0, pp.input - u);
+        return `<div class="item-card" style="cursor:pointer;" data-id="${r.p.id}" data-sh="${r.sh ?? ""}" data-hr="${r.hr ?? ""}">
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-bottom:5px;">
+            <span>${r.n}</span><span style="color:var(--emerald)">~${u}% (${r.r})</span>
+          </div>
+          <div class="split-bar" style="height:12px;margin-bottom:0;"><div class="split-useful" style="width:${u}%"></div><div class="split-loss" style="width:${l}%"></div></div>
+        </div>`;
+      }).join("");
+      box.querySelectorAll(".item-card").forEach(el => el.onclick = () => {
+        pp.pIdx = PP_PLANTS.findIndex(x => x.id === el.dataset.id);
+        if (el.dataset.sh === "true") pp.superheat = true;
+        if (el.dataset.hr === "true") pp.hrsg = true;
+        if (el.dataset.hr === "false") pp.hrsg = false;
+        document.querySelector('.sim-tab-btn[data-pp="sim"]').click();
+        renderPP();
+      });
+    }
+
+    function renderPPAll8() {
+      document.getElementById("ppAll8Mode").textContent = S.lang === "desi" ? "Desi Bhasha" : "Exam Terms";
+      document.getElementById("ppAll8Plants").innerHTML = PP_PLANTS.map((x, i) => `
+        <button class="plant-pill ${i === pp.a8Idx ? "active" : ""}" data-ai="${i}" type="button">
+          <span class="p-name">${x.short}</span><span class="p-fam">${x.fam}</span>
+        </button>`).join("");
+      document.querySelectorAll("#ppAll8Plants .plant-pill").forEach(b => b.onclick = () => { pp.a8Idx = Number(b.dataset.ai); renderPPAll8(); });
+      document.getElementById("ppAll8List").innerHTML = PP_PLANTS[pp.a8Idx].steps.map((s, i) => `
+        <div class="rev-step"><div class="rev-num">${i + 1}</div>
+        <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;">${s.t} <span style="font-size:10px;color:var(--cyan)">(${s.tag})</span></div>
+        <p style="margin:2px 0;font-size:12px;color:#cbd5e1;">${S.lang === "desi" ? s.d : s.e}</p>
+        <p style="margin:0;font-size:11px;color:#fde68a;"><strong>Kyun?</strong> ${s.w}</p></div></div>`).join("");
+    }
+
+    function updatePPCalcs() {
+      const read = (id, fb) => { const v = parseFloat(document.getElementById(id).value); return safeNum(v, fb); };
+      const pHy = (Math.max(0, Math.min(1, read("hyEff", 0.85))) * Math.max(0, read("hyRho", 1000)) * 9.81 * Math.max(0, read("hyQ", 50)) * Math.max(0, read("hyH", 120))) / 1000;
+      document.getElementById("hyOut").textContent = `Output: ${Math.round(safeNum(pHy)).toLocaleString("en-IN")} kW (${(safeNum(pHy) / 1000).toFixed(2)} MW)`;
+      const r = Math.max(0, read("wiR", 40)), area = Math.PI * r * r;
+      const pWi = (0.5 * Math.max(0, read("wiRho", 1.225)) * area * Math.pow(Math.max(0, read("wiV", 12)), 3) * Math.max(0, Math.min(0.593, read("wiCp", 0.4)))) / 1000;
+      document.getElementById("wiOut").textContent = `Output: ${Math.round(safeNum(pWi)).toLocaleString("en-IN")} kW (${(safeNum(pWi) / 1000).toFixed(2)} MW) • 2× Speed = 8× Power!`;
+    }
+
+    function renderQuizGeneric(arr, st, bodyId, progId, scoreId) {
+      document.getElementById(scoreId).textContent = `Score: ${st.qScore} / ${arr.length}`;
+      const body = document.getElementById(bodyId);
+      if (st.qDone) {
+        document.getElementById(progId).textContent = "Completed!";
+        body.innerHTML = `<div style="text-align:center;padding:18px;">
+          <div style="font-size:36px;font-weight:900;color:var(--emerald);">${st.qScore} / ${arr.length}</div>
+          <p style="font-size:13px;color:var(--muted);">Shabash! Dobara practice karne ke liye neeche tap karein.</p>
+          <button class="btn btn-primary" id="${bodyId}-rst" type="button">↺ Dobara Khelo</button></div>`;
+        document.getElementById(`${bodyId}-rst`).onclick = () => { st.qIdx = 0; st.qScore = 0; st.qAns = false; st.qDone = false; renderQuizGeneric(arr, st, bodyId, progId, scoreId); };
+        return;
+      }
+      const it = arr[st.qIdx];
+      document.getElementById(progId).textContent = `Sawal ${st.qIdx + 1} / ${arr.length}`;
+      body.innerHTML = `<p style="font-size:14px;font-weight:800;margin:0 0 10px;">${it.q}</p>` +
+        it.opts.map((o, i) => `<button class="quiz-opt" data-i="${i}" type="button">${o}</button>`).join("") +
+        `<div class="ok-banner" id="${bodyId}-exp"></div>` +
+        `<div style="text-align:right;margin-top:8px;"><button class="btn btn-sm btn-primary" id="${bodyId}-nxt" style="display:none;" type="button">Agla ▶</button></div>`;
+      body.querySelectorAll(".quiz-opt").forEach(b => b.onclick = () => {
+        if (st.qAns) return; st.qAns = true;
+        const pick = Number(b.dataset.i);
+        if (pick === it.ans) st.qScore++;
+        body.querySelectorAll(".quiz-opt").forEach((x, i) => { x.disabled = true; if (i === it.ans) x.classList.add("correct"); else if (i === pick) x.classList.add("wrong"); });
+        const ex = document.getElementById(`${bodyId}-exp`); ex.textContent = (pick === it.ans ? "✓ Sahi! " : "✗ Galat! ") + it.exp; ex.classList.add("show");
+        document.getElementById(`${bodyId}-nxt`).style.display = "inline-flex";
+        document.getElementById(scoreId).textContent = `Score: ${st.qScore} / ${arr.length}`;
+      });
+      document.getElementById(`${bodyId}-nxt`).onclick = () => { if (st.qIdx >= arr.length - 1) st.qDone = true; else st.qIdx++; st.qAns = false; renderQuizGeneric(arr, st, bodyId, progId, scoreId); };
+    }
+
+    /* =====================================================================
+       SIMULATOR 2: SINGLE-PHASE TRANSFORMER
+       ===================================================================== */
+    const TX_STEPS = [
+      { t: "Working Principle (Mutual Induction)", d: "Bina wire touch kiye badalte flux se Secondary coil mein bijli (EMF) paida hoti hai.", e: "Static electromagnetic device operating on Mutual Induction between electrically isolated windings.", w: "Yahi transformer ka base principle hai." },
+      { t: "Faraday & Lenz Law", d: "Flux jitna tez badlega utna EMF banega; Lenz Law batata hai disha virodh wali hoti hai.", e: "Faraday's Law e = -N·(dΦ/dt); negative sign represents Lenz's Law.", w: "Isi se primary mein back-EMF banta hai." },
+      { t: "EMF Equation (E = 4.44 f N Φm)", d: "Frequency (50 Hz), turns (N) aur flux (Φm) se har coil ka voltage nikalta hai.", e: "RMS Induced EMF: E₁ = 4.44 f N₁ Φm, E₂ = 4.44 f N₂ Φm (f unchanged).", w: "Exam numericals ka sabse VVI formula." },
+      { t: "Turns Ratio K (Step-Up / Step-Down)", d: "K = N₂/N₁. K>1 Step-Up, K<1 Step-Down, K=1 Isolation.", e: "V₂/V₁ = N₂/N₁ = I₁/I₂ = K. Rated in kVA/MVA (losses independent of cos φ).", w: "I²R loss kam karne ke liye Step-Up lagta hai." },
+      { t: "Core Type vs Shell Type", d: "Core Type mein windings outer limbs par (1 path); Shell Type mein beech limb par (2 paths).", e: "Core Type (HV power, 2 limbs) vs Shell Type (LV high current, 3 limbs, 2 flux paths).", w: "Application ke hisab se best magnetic path milta hai." },
+      { t: "Losses (Iron vs Copper)", d: "Iron loss (Pᵢ) hamesha constant rehta hai; Copper loss (x²·Pcu) load ke square se badhta hai.", e: "Core Loss (Hysteresis + Eddy Current) constant; Copper Loss (I²R) variable. Max η when Pᵢ = x²·Pcu.", w: "Peak efficiency exact load ratio batata hai." },
+      { t: "Cooling, Buchholz, Breather & Conservator", d: "Oil garmi nikalta hai, Conservator tel badhne ki jagah, Silica Gel nami (Blue→Pink), Buchholz internal fault.", e: "Oil tank + Conservator + Breather (Silica Gel) + Buchholz Relay (gas-actuated internal fault).", w: "Internal faults aur moisture se bachata hai." },
+      { t: "DC Supply Danger (f = 0 Hz)", d: "DC par flux static (dΦ/dt = 0) hota hai → E₂ = 0 V aur tez DC current primary jala deta hai!", e: "At f = 0 Hz, X_L = 2πfL = 0 Ω → heavy short-circuit current burns primary winding.", w: "Transformer sirf AC par hi chalta hai!" }
+    ];
+    const TX_QUIZ = [
+      { q: "Transformer ko DC supply dene par kya hoga?", opts: ["A: Double voltage", "B: Primary jal jayegi", "C: Step-up hoga", "D: Normal chalega"], ans: 1, exp: "f=0 Hz par X_L=0 aur dΦ/dt=0 hota hai; E₂=0 V." },
+      { q: "Step-Up transformer kahan loss kam karta hai?", opts: ["A: Transmission line (I²R)", "B: Bulb mein", "C: DC battery", "D: Speaker"], ans: 0, exp: "Voltage badhne se current ghatta hai → I²R loss bahut kam!" },
+      { q: "Core laminations kis loss ko kam karti hain?", opts: ["A: Copper loss", "B: Eddy Current loss", "C: Wind loss", "D: None"], ans: 1, exp: "Insulated thin sheets eddy current path resistance badhati hain." },
+      { q: "Dry Silica Gel geela hone par kaunsa rang dikhata hai?", opts: ["A: Blue → Pink", "B: Red → Green", "C: Black → Yellow", "D: White → Red"], ans: 0, exp: "Moisture absorb karne ke baad Silica Gel Pink ho jata hai." },
+      { q: "Buchholz Relay kis fault se bachata hai?", opts: ["A: External line", "B: Oil-immersed internal gas fault", "C: Lightning", "D: Overload bulb"], ans: 1, exp: "Internal spark/heat se bani gas Buchholz ko trip karti hai." },
+      { q: "Maximum efficiency kab milti hai?", opts: ["A: Zero load", "B: Iron Loss Pᵢ = Copper Loss Pcu", "C: DC input", "D: Double freq"], ans: 1, exp: "Constant aur variable losses barabar hone par η max hoti hai." },
+      { q: "Shell Type core mein kitne magnetic flux paths hote hain?", opts: ["A: 1 path", "B: 2 side paths", "C: 0 paths", "D: 4 paths"], ans: 1, exp: "3-limb shell type mein double window (2 paths) hote hain." },
+      { q: "EMF equation ka constant factor kya hai?", opts: ["A: 2.22", "B: 3.14", "C: 4.44", "D: 9.81"], ans: 2, exp: "E = 4.44 × f × N × Φm." }
+    ];
+
+    const tx = { core: "core", dc: false, v1: 230, n1: 400, n2: 200, load: 75, pf: 0.85, ratingVA: 10000, lossLoad: 75, lineR: 2, qIdx: 0, qScore: 0, qAns: false, qDone: false };
+
+    function renderTX() {
+      const K = tx.n2 / Math.max(1, tx.n1);
+      const v2 = tx.dc ? 0 : tx.v1 * K;
+      const phi = tx.dc ? 0 : (tx.v1 / (4.44 * 50 * tx.n1)) * 1000;
+      const i2 = (!tx.dc && v2 > 0) ? (tx.ratingVA * (tx.load / 100)) / v2 : 0;
+      const i1 = (!tx.dc && tx.v1 > 0) ? (tx.ratingVA * (tx.load / 100)) / tx.v1 : 0;
+      const kind = K > 1.01 ? "Step-Up" : K < 0.99 ? "Step-Down" : "Isolation";
+
+      document.getElementById("txCoreBtn").className = `seg-btn ${tx.core === "core" ? "active" : ""}`;
+      document.getElementById("txShellBtn").className = `seg-btn ${tx.core === "shell" ? "active" : ""}`;
+      document.getElementById("txAcBtn").className = `seg-btn ${!tx.dc ? "active ok" : ""}`;
+      document.getElementById("txDcBtn").className = `seg-btn ${tx.dc ? "active danger" : ""}`;
+      document.getElementById("txDcAlarm").classList.toggle("show", tx.dc);
+      document.getElementById("txStageHdr").textContent = `${tx.dc ? "DC DANGER" : kind.toUpperCase()} • ${tx.core.toUpperCase()} TYPE`;
+      const b = document.getElementById("txStageBadge");
+      b.className = `status-chip ${tx.dc ? "st-blocked" : "st-approved"}`;
+      b.textContent = tx.dc ? "DC BURN!" : "50 Hz AC";
+      document.getElementById("txStatK").textContent = K.toFixed(2);
+      document.getElementById("txStatKind").textContent = kind;
+      document.getElementById("txStatV2").textContent = tx.dc ? "0 V" : `${v2.toFixed(1)} V`;
+      document.getElementById("txStatI").textContent = tx.dc ? "Fault Current!" : `I₂: ${i2.toFixed(1)} A • I₁: ${i1.toFixed(1)} A`;
+      document.getElementById("txStatFlux").textContent = tx.dc ? "Static (0)" : `${phi.toFixed(2)} mWb`;
+      document.getElementById("txStatF").textContent = tx.dc ? "f = 0 Hz" : "f = 50 Hz";
+      document.getElementById("txFormulaBox").textContent = tx.dc
+        ? "f = 0 Hz → X_L = 0 Ω & E₂ = 4.44(0)NΦ = 0 V (Primary Burns!)"
+        : `E = 4.44·50·${tx.n1}·${phi.toFixed(2)} mWb  |  V₂/V₁ = ${tx.n2}/${tx.n1} = ${K.toFixed(2)}`;
+      document.getElementById("txValV1").textContent = `${tx.v1} V`;
+      document.getElementById("txValN1").textContent = tx.n1;
+      document.getElementById("txValN2").textContent = tx.n2;
+      document.getElementById("txValLoad").textContent = `${tx.load}%`;
+      document.getElementById("txValPf").textContent = tx.pf.toFixed(2);
+      renderTXAll8();
+    }
+
+    function renderTXAll8() {
+      document.getElementById("txAll8Mode").textContent = S.lang === "desi" ? "Desi Bhasha" : "Exam Terms";
+      document.getElementById("txAll8List").innerHTML = TX_STEPS.map((s, i) => `
+        <div class="rev-step"><div class="rev-num">${i + 1}</div>
+        <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;">${s.t}</div>
+        <p style="margin:2px 0;font-size:12px;color:#cbd5e1;">${S.lang === "desi" ? s.d : s.e}</p>
+        <p style="margin:0;font-size:11px;color:#fde68a;"><strong>Kyun?</strong> ${s.w}</p></div></div>`).join("");
+    }
+
+    function renderTXLosses() {
+      const Sva = 10000, pf = tx.pf, Pi = 120, PcuFL = 180, x = tx.lossLoad / 100;
+      const Pout = x * Sva * pf, PcuX = x * x * PcuFL;
+      const eta = (Pout / (Pout + Pi + PcuX)) * 100;
+      const xMax = Math.sqrt(Pi / PcuFL);
+      document.getElementById("txLossLoadVal").textContent = `${tx.lossLoad}%`;
+      document.getElementById("txEffVal").textContent = `${eta.toFixed(2)}%`;
+      const tot = Pi + PcuX, piPct = (Pi / tot) * 100;
+      document.getElementById("txBarPi").style.width = `${piPct}%`;
+      document.getElementById("txBarPcu").style.width = `${100 - piPct}%`;
+      document.getElementById("txLegPi").textContent = `● Core Loss Pᵢ: ${Pi.toFixed(1)} W (${Math.round(piPct)}%)`;
+      document.getElementById("txLegPcu").textContent = `● Copper Loss Pcu(x): ${PcuX.toFixed(1)} W (${Math.round(100 - piPct)}%)`;
+      document.getElementById("txMaxEffNote").textContent = `Max Eff when Pᵢ = x²·Pcu → x_max = ${(xMax * 100).toFixed(1)}% load`;
+
+      const R = tx.lineR;
+      document.getElementById("txLineRVal").textContent = `${R.toFixed(1)} Ω`;
+      const l11 = (Math.pow(1e7 / 11000, 2) * R) / 1000;
+      const l132 = (Math.pow(1e7 / 132000, 2) * R) / 1000;
+      document.getElementById("txLoss11").textContent = `${l11.toFixed(1)} kW`;
+      document.getElementById("txLoss132").textContent = `${l132.toFixed(2)} kW`;
+      document.getElementById("txBar132").style.width = `${Math.max(0.7, (l132 / l11) * 100)}%`;
+      document.getElementById("txSaveRatio").textContent = `${Math.round(l11 / l132)}× kam!`;
+
+      const c = document.getElementById("txEffCanvas"), ctx = c.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = c.parentElement.clientWidth || 320, h = 190;
+      c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const padL = 38, padR = 14, padT = 18, padB = 26, cw = w - padL - padR, ch = h - padT - padB;
+      const mx = lf => padL + (lf / 1.2) * cw, my = e => padT + ch - ((Math.max(85, Math.min(100, e)) - 85) / 15) * ch;
+
+      // Gridlines
+      ctx.strokeStyle = "rgba(148,163,184,0.18)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 10px sans-serif";
+      [85, 90, 95, 100].forEach(val => {
+        const y = my(val);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(`${val}%`, 4, y + 3);
+      });
+      ctx.setLineDash([]);
+
+      // Efficiency curve
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.beginPath();
+      for (let i = 1; i <= 120; i++) {
+        const lf = i / 100, po = lf * Sva * pf, e = (po / (po + Pi + lf * lf * PcuFL)) * 100;
+        if (i === 1) ctx.moveTo(mx(lf), my(e)); else ctx.lineTo(mx(lf), my(e));
+      }
+      ctx.stroke();
+
+      // Peak dot & Current dot
+      const eMax = ((xMax * Sva * pf) / ((xMax * Sva * pf) + 2 * Pi)) * 100;
+      ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(mx(xMax), my(eMax), 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#6ee7b7"; ctx.fillText(`Peak ${eMax.toFixed(2)}%`, Math.min(w - 86, mx(xMax) + 8), Math.max(14, my(eMax) - 7));
+
+      ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(mx(x), my(eta), 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde68a"; ctx.fillText(`${tx.lossLoad}% → ${eta.toFixed(1)}%`, Math.min(w - 82, Math.max(padL, mx(x) - 24)), Math.min(h - 28, my(eta) + 16));
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("0%", padL, h - 8);
+      ctx.fillText("60%", mx(0.6) - 10, h - 8);
+      ctx.fillText("120%", w - 34, h - 8);
+    }
+
+    /* ===== 60FPS CANVAS ENGINE & RESIZE OBSERVER ===== */
+    const ppC = document.getElementById("ppStageCanvas"), ppCtx = ppC.getContext("2d");
+    const ppW = document.getElementById("ppWaveCanvas"), ppWCtx = ppW.getContext("2d");
+    const txC = document.getElementById("txCanvas"), txCtx = txC.getContext("2d");
+    const txSc = document.getElementById("txScopeCanvas"), txScCtx = txSc.getContext("2d");
+    let animT = 0;
+
+    function fit(canvas, ctx, hFixed) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.parentElement.clientWidth || 320;
+      const h = hFixed || canvas.parentElement.clientHeight || 235;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    const resizePPCanvases = () => { fit(ppC, ppCtx, 0); fit(ppW, ppWCtx, 74); };
+    const resizeTXCanvases = () => { fit(txC, txCtx, 0); fit(txSc, txScCtx, 82); };
+
+    function drawWheel(ctx, cx, cy, r, blades, rot, col) {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.fillStyle = col;
+      for (let i = 0; i < blades; i++) { ctx.rotate((Math.PI * 2) / blades); ctx.beginPath(); ctx.ellipse(r * 0.55, 0, r * 0.45, r * 0.14, 0, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = "#0b1120"; ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+
+    function drawPPFrame() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), w = ppC.width / dpr, h = ppC.height / dpr;
+      ppCtx.clearRect(0, 0, w, h);
+      const p = PP_PLANTS[pp.pIdx], m = ppMetrics(p.id, pp.input), cy = h / 2;
+      ppCtx.textAlign = "center"; ppCtx.font = "700 11px sans-serif";
+
+      if (p.id === "solar") {
+        ppCtx.fillStyle = pp.solarTime === "raat" ? "#cbd5e1" : "#f59e0b";
+        ppCtx.beginPath(); ppCtx.arc(w * 0.22, cy - 36, pp.solarTime === "raat" ? 15 : 22, 0, Math.PI * 2); ppCtx.fill();
+        ppCtx.fillStyle = "#172554"; ppCtx.strokeStyle = "#38bdf8"; ppCtx.lineWidth = 2;
+        ppCtx.fillRect(w * 0.35, cy - 18, 92, 52); ppCtx.strokeRect(w * 0.35, cy - 18, 92, 52);
+        ppCtx.fillStyle = m.useful > 0 ? "#fde047" : "#334155";
+        ppCtx.beginPath(); ppCtx.arc(w * 0.8, cy + 4, 18, 0, Math.PI * 2); ppCtx.fill();
+        ppCtx.fillStyle = "#7dd3fc"; ppCtx.fillText(`${p.steps[pp.sIdx].s} • Useful ~${m.useful}%`, w / 2, h - 18);
+      } else if (p.id === "nuclear" && pp.scram) {
+        ppCtx.fillStyle = "#fb7185";
+        ppCtx.fillRect(w * 0.38, cy - 30, 14, 62); ppCtx.fillRect(w * 0.48, cy - 30, 14, 62); ppCtx.fillRect(w * 0.58, cy - 30, 14, 62);
+        ppCtx.fillText("SCRAM ACTIVE — RODS INSERTED (0%)", w / 2, h - 18);
+      } else {
+        const col = p.id === "hydro" ? "#38bdf8" : p.id === "gas" ? "#f97316" : p.id === "diesel" ? "#f59e0b" : "#34d399";
+        drawWheel(ppCtx, w * 0.34, cy, 40, 7, animT * 4.5 * m.speed, col);
+        const cw = Math.max(8, Math.abs(Math.cos(animT * 3 * (0.2 + m.speed))) * 34);
+        ppCtx.strokeStyle = "#f59e0b"; ppCtx.lineWidth = 4; ppCtx.strokeRect(w * 0.68 - cw, cy - 26, cw * 2, 52);
+        ppCtx.fillStyle = "#e2e8f0"; ppCtx.fillText(`${p.steps[pp.sIdx].s} • ${m.rpm}`, w / 2, h - 18);
+      }
+
+      const ww = ppW.width / dpr, wh = 74;
+      ppWCtx.clearRect(0, 0, ww, wh);
+      const amp = Math.min(20, (m.useful / 65) * 20);
+      if (p.id === "solar") {
+        ppWCtx.strokeStyle = "#f59e0b"; ppWCtx.lineWidth = 2.2;
+        ppWCtx.beginPath(); ppWCtx.moveTo(0, wh * 0.25); ppWCtx.lineTo(ww, wh * 0.25); ppWCtx.stroke();
+        ppWCtx.strokeStyle = m.useful > 0 ? "#38bdf8" : "#475569"; ppWCtx.lineWidth = 2.2; ppWCtx.beginPath();
+        for (let x = 0; x < ww; x++) {
+          const y = wh * 0.68 + Math.sin(x * 0.045 - animT * 6) * (amp * 0.7);
+          if (x === 0) ppWCtx.moveTo(x, y); else ppWCtx.lineTo(x, y);
+        }
+        ppWCtx.stroke();
+      } else {
+        ppWCtx.strokeStyle = m.useful > 0 ? "#38bdf8" : "#475569"; ppWCtx.lineWidth = 2.4; ppWCtx.beginPath();
+        for (let x = 0; x < ww; x++) {
+          const y = wh / 2 + Math.sin(x * 0.045 - animT * 6) * amp;
+          if (x === 0) ppWCtx.moveTo(x, y); else ppWCtx.lineTo(x, y);
+        }
+        ppWCtx.stroke();
+      }
+    }
+
+    function drawTXFrame() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2), w = txC.width / dpr, h = txC.height / dpr;
+      txCtx.clearRect(0, 0, w, h);
+      const cy = h / 2, cw = Math.min(w * 0.5, 210), ch = 126, cx = w * 0.44 - cw / 2, cTop = cy - ch / 2;
+      txCtx.fillStyle = "#334155"; txCtx.strokeStyle = "#64748b"; txCtx.lineWidth = 2;
+      txCtx.fillRect(cx, cTop, cw, ch); txCtx.strokeRect(cx, cTop, cw, ch);
+
+      const pTurns = Math.max(3, Math.round(tx.n1 / 120)), sTurns = Math.max(3, Math.round(tx.n2 / 120));
+
+      if (tx.core === "core") {
+        // Core Type: 1 window, 1 flux path, windings on outer limbs
+        txCtx.fillStyle = "#0b1120";
+        txCtx.fillRect(cx + 26, cTop + 22, cw - 52, ch - 44);
+        txCtx.strokeStyle = tx.dc ? "#475569" : "#38bdf8"; txCtx.lineWidth = 2; txCtx.setLineDash([6, 6]);
+        if (!tx.dc) txCtx.lineDashOffset = -animT * 34;
+        txCtx.strokeRect(cx + 13, cTop + 11, cw - 26, ch - 22);
+        txCtx.setLineDash([]);
+
+        txCtx.strokeStyle = tx.dc ? "#fb7185" : "#38bdf8"; txCtx.lineWidth = 4;
+        for (let i = 0; i < pTurns; i++) { const y = cTop + 28 + i * ((ch - 56) / pTurns); txCtx.beginPath(); txCtx.moveTo(cx - 3, y); txCtx.lineTo(cx + 29, y); txCtx.stroke(); }
+        txCtx.strokeStyle = "#f59e0b";
+        for (let i = 0; i < sTurns; i++) { const y = cTop + 28 + i * ((ch - 56) / sTurns); txCtx.beginPath(); txCtx.moveTo(cx + cw - 29, y); txCtx.lineTo(cx + cw + 3, y); txCtx.stroke(); }
+      } else {
+        // Shell Type: 2 windows, 2 side flux paths, BOTH windings on central limb!
+        const winW = (cw - 60) / 2;
+        txCtx.fillStyle = "#0b1120";
+        txCtx.fillRect(cx + 14, cTop + 22, winW, ch - 44);
+        txCtx.fillRect(cx + cw - 14 - winW, cTop + 22, winW, ch - 44);
+
+        // Two symmetric dashed flux loops splitting from center limb
+        txCtx.strokeStyle = tx.dc ? "#475569" : "#38bdf8"; txCtx.lineWidth = 1.8; txCtx.setLineDash([5, 5]);
+        if (!tx.dc) txCtx.lineDashOffset = -animT * 28;
+        txCtx.strokeRect(cx + 7, cTop + 11, (cw / 2) - 7, ch - 22);
+        if (!tx.dc) txCtx.lineDashOffset = animT * 28;
+        txCtx.strokeRect(cx + (cw / 2), cTop + 11, (cw / 2) - 7, ch - 22);
+        txCtx.setLineDash([]);
+
+        // Both coils wrapped around central limb
+        const midL = cx + 14 + winW - 3, midR = cx + cw - 14 - winW + 3;
+        txCtx.strokeStyle = tx.dc ? "#fb7185" : "#38bdf8"; txCtx.lineWidth = 3.5;
+        for (let i = 0; i < Math.min(5, pTurns); i++) { const y = cTop + 26 + i * ((ch / 2 - 30) / Math.max(1, Math.min(5, pTurns))); txCtx.beginPath(); txCtx.moveTo(midL, y); txCtx.lineTo(midR, y); txCtx.stroke(); }
+        txCtx.strokeStyle = "#f59e0b";
+        for (let i = 0; i < Math.min(5, sTurns); i++) { const y = cy + 6 + i * ((ch / 2 - 30) / Math.max(1, Math.min(5, sTurns))); txCtx.beginPath(); txCtx.moveTo(midL, y); txCtx.lineTo(midR, y); txCtx.stroke(); }
+      }
+
+      // Bulb indicator
+      const bx = Math.min(w - 38, cx + cw + 64);
+      txCtx.fillStyle = tx.dc || tx.load === 0 ? "#1e293b" : "#fde047";
+      txCtx.beginPath(); txCtx.arc(bx, cy, 18, 0, Math.PI * 2); txCtx.fill();
+      txCtx.fillStyle = "#94a3b8"; txCtx.font = "700 10px sans-serif"; txCtx.textAlign = "center";
+      txCtx.fillText(tx.dc || tx.load === 0 ? "OFF" : "LOAD", bx, cy + 32);
+
+      // Flux path label
+      txCtx.fillStyle = "#7dd3fc"; txCtx.font = "700 10.5px sans-serif";
+      txCtx.fillText(tx.core === "core" ? "1 Flux Path (Coils on Outer Limbs)" : "2 Flux Paths (Both Coils on Center Limb)", w / 2, h - 12);
+
+      if (tx.dc) { txCtx.fillStyle = "#fb7185"; txCtx.font = "800 12px sans-serif"; txCtx.textAlign = "center"; txCtx.fillText("DC BURN ALARM!", w / 2, 22); }
+
+      const sw = txSc.width / dpr, sh = 82, K = tx.n2 / Math.max(1, tx.n1), v2 = tx.dc ? 0 : tx.v1 * K, mxV = Math.max(tx.v1, v2, 1);
+      txScCtx.clearRect(0, 0, sw, sh);
+      txScCtx.strokeStyle = tx.dc ? "#fb7185" : "#38bdf8"; txScCtx.lineWidth = 2.2; txScCtx.beginPath();
+      for (let x = 0; x < sw; x++) {
+        const y = tx.dc ? sh * 0.25 : sh / 2 - Math.sin((x / sw) * Math.PI * 4 - animT * 4.5) * Math.max(7, (tx.v1 / mxV) * 30);
+        if (x === 0) txScCtx.moveTo(x, y); else txScCtx.lineTo(x, y);
+      }
+      txScCtx.stroke();
+      txScCtx.strokeStyle = tx.dc ? "#475569" : "#f59e0b"; txScCtx.lineWidth = 2.2; txScCtx.beginPath();
+      for (let x = 0; x < sw; x++) {
+        const y = tx.dc ? sh / 2 : sh / 2 - Math.sin((x / sw) * Math.PI * 4 - animT * 4.5) * Math.max(5, (v2 / mxV) * 30);
+        if (x === 0) txScCtx.moveTo(x, y); else txScCtx.lineTo(x, y);
+      }
+      txScCtx.stroke();
+    }
+
+    function animate() {
+      animT += 0.016;
+      if (S.view === "power") drawPPFrame();
+      if (S.view === "tx") drawTXFrame();
+      requestAnimationFrame(animate);
+    }
+
+    /* ===== WIRE SIMULATOR CONTROLS ===== */
+    document.querySelectorAll(".sim-tab-btn[data-pp]").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".sim-tab-btn[data-pp]").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("#view-power .sim-pane").forEach(x => x.classList.toggle("active", x.id === `pp-${b.dataset.pp}`));
+      if (b.dataset.pp === "sim") resizePPCanvases();
+      else stopPPAuto();
+    });
+    document.querySelectorAll(".sim-tab-btn[data-tx]").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".sim-tab-btn[data-tx]").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("#view-tx .sim-pane").forEach(x => x.classList.toggle("active", x.id === `tx-${b.dataset.tx}`));
+      if (b.dataset.tx === "sim") resizeTXCanvases();
+      if (b.dataset.tx === "losses") renderTXLosses();
+    });
+
+    document.getElementById("ppPrev").onclick = () => { pp.sIdx = (pp.sIdx + 7) % 8; renderPP(); };
+    document.getElementById("ppNext").onclick = () => { pp.sIdx = (pp.sIdx + 1) % 8; renderPP(); };
+    document.getElementById("ppAuto").onclick = () => {
+      if (pp.auto) { stopPPAuto(); return; }
+      pp.auto = true;
+      document.getElementById("ppAuto").textContent = "⏸ Stop";
+      pp.timer = setInterval(() => { pp.sIdx = (pp.sIdx + 1) % 8; renderPP(); }, 3200);
+    };
+    document.getElementById("ppSlider").oninput = e => { pp.input = Number(e.target.value); renderPP(); };
+    document.getElementById("ppCmpSlider").oninput = e => { pp.input = Number(e.target.value); renderPP(); };
+    ["hyEff", "hyRho", "hyQ", "hyH", "wiRho", "wiR", "wiV", "wiCp"].forEach(id => document.getElementById(id).oninput = updatePPCalcs);
+
+    document.getElementById("txCoreBtn").onclick = () => { tx.core = "core"; renderTX(); };
+    document.getElementById("txShellBtn").onclick = () => { tx.core = "shell"; renderTX(); };
+    document.getElementById("txAcBtn").onclick = () => { tx.dc = false; renderTX(); };
+    document.getElementById("txDcBtn").onclick = () => { tx.dc = true; renderTX(); };
+    document.getElementById("txSlV1").oninput = e => { tx.v1 = Number(e.target.value); renderTX(); };
+    document.getElementById("txSlN1").oninput = e => { tx.n1 = Number(e.target.value); renderTX(); };
+    document.getElementById("txSlN2").oninput = e => { tx.n2 = Number(e.target.value); renderTX(); };
+    document.getElementById("txSlLoad").oninput = e => { tx.load = Number(e.target.value); renderTX(); };
+    document.getElementById("txSlPf").oninput = e => { tx.pf = Number(e.target.value); renderTX(); renderTXLosses(); };
+    document.getElementById("txLossSlider").oninput = e => { tx.lossLoad = Number(e.target.value); renderTXLosses(); };
+    document.getElementById("txLineR").oninput = e => { tx.lineR = Number(e.target.value); renderTXLosses(); };
+
+    window.addEventListener("resize", () => {
+      resizePPCanvases();
+      resizeTXCanvases();
+      if (S.view === "tx" && document.getElementById("tx-losses").classList.contains("active")) renderTXLosses();
+    });
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => { resizePPCanvases(); resizeTXCanvases(); });
+      if (ppC.parentElement) ro.observe(ppC.parentElement);
+      if (txC.parentElement) ro.observe(txC.parentElement);
+    }
+
+    window.addEventListener("load", () => {
+      resizePPCanvases(); resizeTXCanvases();
+      renderPP(); updatePPCalcs(); renderTX(); renderTXLosses();
+      renderQuizGeneric(PP_QUIZ, pp, "ppQuizBody", "ppQuizProg", "ppQuizScore");
+      renderQuizGeneric(TX_QUIZ, tx, "txQuizBody", "txQuizProg", "txQuizScore");
+      animate();
+    });
+  </script>
+</body>
+</html>
