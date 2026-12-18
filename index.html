@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="author" content="Aman Singh" />
+  <meta name="hub-build" content="v3-exact-56step" />
   <title>EEE101 Protected Simulator Hub | Created by Aman Singh</title>
   <style>
     /* ===== Design Tokens & Dark Obsidian Theme ===== */
@@ -391,8 +392,8 @@
     .stage-card { padding: 0; overflow: hidden; }
     .stage-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
     .stage-label { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .canvas-wrap { width: 100%; height: 235px; background: radial-gradient(circle at 50% 40%, #142038 0%, #070b14 100%); }
-    @media (min-width: 560px) { .canvas-wrap { height: 270px; } }
+    .canvas-wrap { width: 100%; height: 250px; background: radial-gradient(circle at 50% 35%, #162238 0%, #0b101d 100%); }
+    @media (min-width: 560px) { .canvas-wrap { height: 290px; } }
     canvas { width: 100%; height: 100%; display: block; }
     .stage-cap { padding: 7px 12px; background: #0c1322; border-top: 1px solid var(--border); font-size: 11.5px; font-weight: 700; color: var(--cyan); text-align: center; }
 
@@ -620,7 +621,7 @@
             <span style="color:var(--emerald)" id="ppLegUseful">● Useful: ~27%</span>
             <span style="color:var(--rose)" id="ppLegLoss">● Waste: ~43%</span>
           </div>
-          <div style="background:#060a12;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-bottom:10px;">
+          <div style="background:#080c15;border:1px solid var(--border);border-radius:10px;padding:6px 10px;margin-bottom:10px;">
             <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:700;">
               <span id="ppScopeLabel">Live AC 50 Hz Wave</span><span id="ppScopeStat" style="color:var(--emerald)">ACTIVE</span>
             </div>
@@ -1049,7 +1050,7 @@
       document.getElementById("navAdminBtn").style.display = S.isAdmin ? "inline-flex" : "none";
       document.querySelectorAll(".hub-btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
       updateWatermark();
-      if (v === "power") { resizePPCanvases(); renderPP(); }
+      if (v === "power") { resizePPCanvases(); renderPP(); drawPPFrame(); drawWaveScope(); }
       if (v === "tx") {
         resizeTXCanvases();
         renderTX();
@@ -1645,40 +1646,40 @@
 
     function ppMetrics(id, inp) {
       const p = PP_PLANTS.find(x => x.id === id);
-      let eff = p.effBase, eIn = inp, status = "ACTIVE", cls = "st-approved", msg = "", speed = inp / 100, rpm = "";
+      let eff = p.effBase, eIn = inp, status = "ACTIVE", cls = "st-approved", msg = "", speedFactor = inp / 100, rpm = "";
       if (id === "thermal") {
         eff = pp.superheat ? 38 : 35;
         if (inp === 0) { status = "IDLE"; cls = "st-pending"; }
-        rpm = inp ? `~${Math.round(3000 * (0.35 + 0.65 * speed))} RPM` : "0 RPM";
+        rpm = inp ? `~${Math.round(3000 * (0.35 + 0.65 * speedFactor))} RPM` : "0 RPM";
       } else if (id === "nuclear") {
-        if (pp.scram) { status = "SCRAM"; cls = "st-blocked"; msg = "⚠ SCRAM: Control rods core mein gir gayin — reaction & bijli 0%!"; eIn = 0; speed = 0; rpm = "SCRAM"; }
-        else { if (inp === 0) { status = "IDLE"; cls = "st-pending"; } rpm = inp ? `~${Math.round(3000 * (0.35 + 0.65 * speed))} RPM` : "0 RPM"; }
+        if (pp.scram) { status = "SCRAM"; cls = "st-blocked"; msg = "⚠ SCRAM: Control rods core mein gir gayin — reaction & bijli 0%!"; eIn = 0; speedFactor = 0; rpm = "SCRAM"; }
+        else { if (inp === 0) { status = "IDLE"; cls = "st-pending"; } rpm = inp ? `~${Math.round(3000 * (0.35 + 0.65 * speedFactor))} RPM` : "0 RPM"; }
       } else if (id === "hydro") {
-        if (!pp.highHead) { eff = 82; eIn = inp * 0.5; speed = (inp / 100) * 0.55; msg = "Low Water: Head kam — ~50% effective power (Kaplan)."; }
+        if (!pp.highHead) { eff = 82; eIn = inp * 0.5; msg = "Low Water: Head kam — ~50% effective power (Kaplan)."; }
         if (inp === 0) { status = "IDLE"; cls = "st-pending"; }
-        rpm = inp ? `~${Math.round(1500 * (0.4 + 0.6 * speed))} RPM` : "0 RPM";
+        rpm = inp ? `~${Math.round((pp.highHead ? 1500 : 1500 * 0.55) * (0.4 + 0.6 * speedFactor))} RPM` : "0 RPM";
       } else if (id === "gas") {
         eff = pp.hrsg ? 55 : 33;
         if (inp === 0) { status = "IDLE"; cls = "st-pending"; }
-        rpm = inp ? `~${Math.round(3000 * (0.4 + 0.6 * speed))} RPM` : "0 RPM";
+        rpm = inp ? `~${Math.round(3000 * (0.4 + 0.6 * speedFactor))} RPM` : "0 RPM";
       } else if (id === "diesel") {
-        if (pp.gridOn) { status = "STANDBY"; cls = "st-pending"; msg = "Main Grid ON — DG Standby ready."; eIn = 0; speed = 0; rpm = "Standby"; }
-        else { if (inp === 0) { status = "IDLE"; cls = "st-pending"; } rpm = inp ? `~${Math.round(1500 * (0.45 + 0.55 * speed))} RPM` : "0 RPM"; }
+        if (pp.gridOn) { status = "STANDBY"; cls = "st-pending"; msg = "Main Grid ON — DG Standby ready."; eIn = 0; speedFactor = 0; rpm = "Standby"; }
+        else { if (inp === 0) { status = "IDLE"; cls = "st-pending"; } rpm = inp ? `~${Math.round(1500 * (0.45 + 0.55 * speedFactor))} RPM` : "0 RPM"; }
       } else if (id === "wind") {
-        if (inp < 15) { status = "LOW WIND"; cls = "st-blocked"; msg = "Dheemi Hawa (<15%) — Cut-in se kam, bijli 0%."; eIn = 0; speed = 0; rpm = "Stopped"; }
-        else if (inp > 90) { status = "CUT-OUT"; cls = "st-blocked"; msg = "Aandhi (>90%) — Cut-out safety brake active!"; eIn = 0; speed = 0; rpm = "Brake"; }
-        else rpm = `~${Math.round(1500 * (0.3 + 0.7 * speed))} RPM`;
+        if (inp < 15) { status = "LOW WIND"; cls = "st-blocked"; msg = "Dheemi Hawa (<15%) — Cut-in se kam, bijli 0%."; eIn = 0; speedFactor = 0; rpm = "Stopped"; }
+        else if (inp > 90) { status = "CUT-OUT"; cls = "st-blocked"; msg = "Aandhi (>90%) — Cut-out safety brake active!"; eIn = 0; speedFactor = 0; rpm = "Brake"; }
+        else rpm = `~${Math.round(1500 * (0.3 + 0.7 * speedFactor))} RPM`;
       } else if (id === "solar") {
         rpm = "0 / No Spin";
-        if (pp.solarTime === "baadal") { eIn = inp * 0.45; speed = (inp / 100) * 0.45; status = "CLOUDY"; cls = "st-pending"; }
+        if (pp.solarTime === "baadal") { eIn = inp * 0.45; status = "CLOUDY"; cls = "st-pending"; }
         else if (pp.solarTime === "raat") {
-          if (pp.solarBat) { eIn = inp * 0.6; speed = (inp / 100) * 0.6; status = "BATTERY"; cls = "st-pending"; msg = "Raat + Battery ON: Stored DC se AC bulb chal raha hai!"; }
-          else { eIn = 0; speed = 0; status = "NIGHT OFF"; cls = "st-blocked"; msg = "Raat + Battery OFF: Sunlight zero — bijli 0%."; }
+          if (pp.solarBat) { eIn = inp * 0.6; status = "BATTERY"; cls = "st-pending"; msg = "Raat + Battery ON: Stored DC se AC bulb chal raha hai!"; }
+          else { eIn = 0; speedFactor = 0; status = "NIGHT OFF"; cls = "st-blocked"; msg = "Raat + Battery OFF: Sunlight zero — bijli 0%."; }
         }
       }
       const useful = Math.round(eIn * (eff / 100));
       const loss = Math.max(0, Math.round(eIn - useful));
-      return { eff, useful, loss, status, cls, msg, speed, speedFactor: speed, rpm, out: p.out };
+      return { eff, useful, loss, status, cls, msg, speed: speedFactor, speedFactor, rpm, out: p.out };
     }
 
     function renderPP() {
@@ -1995,19 +1996,18 @@
     const txSc = document.getElementById("txScopeCanvas"), txScCtx = txSc.getContext("2d");
     let animT = 0;
 
-    /* Safe roundRect polyfill for older Android WebViews */
-    function rr(ctx, x, y, w, h, r) {
-      const rad = Math.min(r, w / 2, h / 2);
-      if (typeof ctx.roundRect === "function") {
-        ctx.roundRect(x, y, w, h, rad);
-      } else {
-        ctx.moveTo(x + rad, y);
-        ctx.arcTo(x + w, y, x + w, y + h, rad);
-        ctx.arcTo(x + w, y + h, x, y + h, rad);
-        ctx.arcTo(x, y + h, x, y, rad);
-        ctx.arcTo(x, y, x + w, y, rad);
-        ctx.closePath();
-      }
+    /* Polyfill roundRect only on older browsers/WebViews */
+    if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), Math.abs(w) / 2, Math.abs(h) / 2);
+        this.moveTo(x + rad, y);
+        this.arcTo(x + w, y, x + w, y + h, rad);
+        this.arcTo(x + w, y + h, x, y + h, rad);
+        this.arcTo(x, y + h, x, y, rad);
+        this.arcTo(x, y, x + w, y, rad);
+        this.closePath();
+        return this;
+      };
     }
 
     function fit(canvas, ctx, hFixed) {
@@ -2025,7 +2025,7 @@
 
     function drawLabel(ctx, txt, x, y, color = '#94a3b8', size = 10) {
       ctx.save();
-      ctx.font = `700 ${size}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.font = `700 ${size}px Inter, system-ui, sans-serif`;
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
       ctx.fillText(txt, x, y);
@@ -2035,7 +2035,7 @@
     function drawGear(ctx, cx, cy, r, teeth, rot, fill, stroke) {
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(Number.isFinite(rot) ? rot : 0);
+      ctx.rotate(rot);
       ctx.beginPath();
       for (let i = 0; i < teeth * 2; i++) {
         const a = (i * Math.PI) / teeth;
@@ -2047,30 +2047,27 @@
       ctx.fillStyle = fill;
       ctx.fill();
       ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
       ctx.fillStyle = '#0b0f19';
       ctx.fill();
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
       ctx.restore();
     }
 
     function drawTurbineWheel(ctx, cx, cy, r, blades, rot, color) {
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(Number.isFinite(rot) ? rot : 0);
+      ctx.rotate(rot);
       for (let i = 0; i < blades; i++) {
         ctx.save();
         ctx.rotate((i * Math.PI * 2) / blades);
         ctx.beginPath();
-        ctx.moveTo(0, -r * 0.14);
-        ctx.quadraticCurveTo(r * 0.45, -r * 0.34, r, -r * 0.08);
+        ctx.moveTo(0, -r * 0.15);
+        ctx.quadraticCurveTo(r * 0.45, -r * 0.35, r, -r * 0.08);
         ctx.lineTo(r * 0.92, r * 0.16);
-        ctx.quadraticCurveTo(r * 0.45, r * 0.05, 0, r * 0.14);
+        ctx.quadraticCurveTo(r * 0.45, r * 0.05, 0, r * 0.15);
         ctx.closePath();
         ctx.fillStyle = color;
         ctx.fill();
@@ -2086,60 +2083,31 @@
       ctx.restore();
     }
 
-    function drawFlowDots(ctx, pts, count, rate, color, radius = 3) {
-      if (rate <= 0 || pts.length < 2) return;
-      const segs = [];
-      let total = 0;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1];
-        const len = Math.hypot(dx, dy);
-        segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len });
-        total += len;
-      }
-      if (total <= 0) return;
-      ctx.save();
-      ctx.fillStyle = color;
-      for (let k = 0; k < count; k++) {
-        let d = ((animT * rate + k / count) % 1) * total;
-        for (const s of segs) {
-          if (d <= s.len || s === segs[segs.length - 1]) {
-            const f = s.len > 0 ? Math.min(1, d / s.len) : 0;
-            ctx.beginPath();
-            ctx.arc(s.x1 + s.dx * f, s.y1 + s.dy * f, radius, 0, Math.PI * 2);
-            ctx.fill();
-            break;
-          }
-          d -= s.len;
-        }
-      }
-      ctx.restore();
-    }
-
     function drawAlternatorScene(ctx, w, h, spd, extraLabel) {
-      const cy = h * 0.48;
-      const gap = Math.min(w * 0.22, 88);
-      const rotSpd = spd > 0 ? (0.35 + 1.2 * spd) : 0;
-
+      const cy = h * 0.5;
+      const gap = Math.min(w * 0.22, 95);
       // Red N-Pole Left
-      const gradN = ctx.createLinearGradient(w/2 - gap - 42, cy - 42, w/2 - gap, cy + 42);
+      const gradN = ctx.createLinearGradient(w/2 - gap - 44, cy - 42, w/2 - gap, cy + 42);
       gradN.addColorStop(0, '#991b1b'); gradN.addColorStop(1, '#ef4444');
       ctx.fillStyle = gradN;
-      ctx.beginPath(); rr(ctx, w/2 - gap - 42, cy - 42, 42, 84, 8); ctx.fill();
-      drawLabel(ctx, 'N', w/2 - gap - 21, cy + 6, '#fff', 18);
+      ctx.beginPath();
+      ctx.roundRect(w/2 - gap - 44, cy - 42, 44, 84, 8);
+      ctx.fill();
+      drawLabel(ctx, 'N', w/2 - gap - 22, cy + 6, '#fff', 18);
 
       // Blue S-Pole Right
-      const gradS = ctx.createLinearGradient(w/2 + gap, cy - 42, w/2 + gap + 42, cy + 42);
+      const gradS = ctx.createLinearGradient(w/2 + gap, cy - 42, w/2 + gap + 44, cy + 42);
       gradS.addColorStop(0, '#2563eb'); gradS.addColorStop(1, '#1e3a8a');
       ctx.fillStyle = gradS;
-      ctx.beginPath(); rr(ctx, w/2 + gap, cy - 42, 42, 84, 8); ctx.fill();
-      drawLabel(ctx, 'S', w/2 + gap + 21, cy + 6, '#fff', 18);
+      ctx.beginPath();
+      ctx.roundRect(w/2 + gap, cy - 42, 44, 84, 8);
+      ctx.fill();
+      drawLabel(ctx, 'S', w/2 + gap + 22, cy + 6, '#fff', 18);
 
-      // Animated Magnetic Flux lines
-      ctx.save();
-      ctx.strokeStyle = spd > 0 ? 'rgba(34,211,238,0.38)' : 'rgba(148,163,184,0.18)';
-      ctx.lineWidth = 1.6;
+      // Magnetic Flux lines
+      ctx.strokeStyle = 'rgba(34,211,238,0.28)';
+      ctx.lineWidth = 1.5;
       ctx.setLineDash([5, 5]);
-      ctx.lineDashOffset = spd > 0 ? -animT * 26 * (0.4 + spd) : 0;
       for (let i = -2; i <= 2; i++) {
         ctx.beginPath();
         ctx.moveTo(w/2 - gap + 2, cy + i * 14);
@@ -2147,106 +2115,121 @@
         ctx.stroke();
       }
       ctx.setLineDash([]);
-      ctx.restore();
 
       // Spinning Copper Coil
-      const coilAngle = rotSpd > 0 ? animT * 3.0 * rotSpd : 0.4;
-      const coilW = Math.max(7, Math.abs(Math.cos(coilAngle)) * 42);
+      const coilW = Math.max(8, Math.abs(Math.cos(animT * 2.8 * (0.2 + spd))) * 46);
       ctx.save();
-      ctx.strokeStyle = spd > 0 ? '#f59e0b' : '#64748b';
+      ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 5;
       ctx.shadowColor = '#f59e0b';
       ctx.shadowBlur = spd > 0 ? 14 : 0;
-      ctx.beginPath(); rr(ctx, w/2 - coilW, cy - 30, coilW * 2, 60, 8); ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(w/2 - coilW, cy - 30, coilW * 2, 60, 8);
+      ctx.stroke();
       ctx.restore();
 
       // Center shaft
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(w/2, cy - 52); ctx.lineTo(w/2, cy + 52); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(w/2, cy - 52);
+      ctx.lineTo(w/2, cy + 52);
+      ctx.stroke();
 
       // Exciter / Slip ring pill
-      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); rr(ctx, w/2 - 38, cy + 52, 76, 20, 6); ctx.fill(); ctx.stroke();
-      drawLabel(ctx, extraLabel || 'DC Exciter', w/2, cy + 65.5, '#fde68a', 9.5);
-      drawLabel(ctx, spd > 0 ? '50 Hz AC Coil Rotating' : 'Rotor Stopped / Idle', w/2, cy - 60, spd > 0 ? '#6ee7b7' : '#94a3b8', 11);
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(w/2 - 36, cy + 52, 72, 20, 6);
+      ctx.fill();
+      ctx.stroke();
+      drawLabel(ctx, extraLabel || 'DC Exciter', w/2, cy + 66, '#fde68a', 10);
+      drawLabel(ctx, '50 Hz AC Coil Rotation', w/2, cy - 60, '#6ee7b7', 11);
     }
 
     function drawGridBulbScene(ctx, w, h, m) {
       const cy = h * 0.52;
-      const x1 = w * 0.13, x2 = w * 0.33, x3 = w * 0.53, x4 = w * 0.72, x5 = w * 0.88;
+      const x1 = w * 0.14, x2 = w * 0.34, x3 = w * 0.54, x4 = w * 0.72, x5 = w * 0.87;
       // Connecting lines
       ctx.strokeStyle = m.useful > 0 ? '#22d3ee' : '#334155';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(x1, cy); ctx.lineTo(x2 - 17, cy);
-      ctx.moveTo(x2 + 17, cy); ctx.lineTo(x3, cy - 22);
-      ctx.lineTo(x4 - 16, cy);
-      ctx.moveTo(x4 + 16, cy); ctx.lineTo(x5 - 17, cy);
+      ctx.moveTo(x1, cy); ctx.lineTo(x2 - 18, cy);
+      ctx.moveTo(x2 + 18, cy); ctx.lineTo(x3, cy - 22);
+      ctx.lineTo(x4 - 18, cy);
+      ctx.moveTo(x4 + 18, cy); ctx.lineTo(x5 - 18, cy);
       ctx.stroke();
 
       // Switchyard CB box
-      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 2;
-      ctx.beginPath(); rr(ctx, x1 - 17, cy - 16, 34, 32, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(x1 - 18, cy - 16, 36, 32, 6); ctx.fill(); ctx.stroke();
       drawLabel(ctx, 'CB', x1, cy + 4, '#93c5fd', 10);
-      drawLabel(ctx, 'Switchyard', x1, cy + 34, '#94a3b8', 9);
+      drawLabel(ctx, 'Switchyard', x1, cy + 32, '#94a3b8', 9);
 
       // Step-Up Transformer coils
       ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b';
-      ctx.beginPath(); rr(ctx, x2 - 17, cy - 21, 34, 42, 6); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(x2 - 18, cy - 22, 36, 44, 6); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x2 - 5, cy, 7, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x2 + 5, cy, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x2 - 6, cy, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x2 + 6, cy, 8, 0, Math.PI * 2); ctx.stroke();
       drawLabel(ctx, 'Step-Up', x2, cy + 36, '#fde68a', 9);
 
       // HV Tower
       ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(x3, cy - 40); ctx.lineTo(x3 - 12, cy + 20);
-      ctx.moveTo(x3, cy - 40); ctx.lineTo(x3 + 12, cy + 20);
+      ctx.moveTo(x3, cy - 38); ctx.lineTo(x3 - 12, cy + 20);
+      ctx.moveTo(x3, cy - 38); ctx.lineTo(x3 + 12, cy + 20);
       ctx.moveTo(x3 - 14, cy - 22); ctx.lineTo(x3 + 14, cy - 22);
-      ctx.moveTo(x3 - 10, cy - 6); ctx.lineTo(x3 + 10, cy - 6);
       ctx.stroke();
       drawLabel(ctx, '132–765 kV', x3, cy + 36, '#22d3ee', 9);
 
       // Step-Down Transformer
       ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#10b981';
-      ctx.beginPath(); rr(ctx, x4 - 16, cy - 20, 32, 40, 6); ctx.fill(); ctx.stroke();
-      drawLabel(ctx, '230V', x4, cy + 4, '#6ee7b7', 8.5);
+      ctx.beginPath(); ctx.roundRect(x4 - 16, cy - 20, 32, 40, 6); ctx.fill(); ctx.stroke();
+      drawLabel(ctx, '230V', x4, cy + 4, '#6ee7b7', 9);
       drawLabel(ctx, 'Step-Down', x4, cy + 36, '#94a3b8', 9);
 
       // Glowing Bulb scaled by useful %
       const glow = Math.min(1, m.useful / 45);
-      const bGrad = ctx.createRadialGradient(x5, cy - 6, 4, x5, cy - 6, 20 + glow * 32);
-      bGrad.addColorStop(0, `rgba(253, 224, 71, ${0.22 + glow * 0.78})`);
+      const bGrad = ctx.createRadialGradient(x5, cy - 6, 4, x5, cy - 6, 22 + glow * 34);
+      bGrad.addColorStop(0, `rgba(253, 224, 71, ${0.25 + glow * 0.75})`);
       bGrad.addColorStop(1, 'rgba(245, 158, 11, 0)');
       ctx.fillStyle = bGrad;
-      ctx.beginPath(); ctx.arc(x5, cy - 6, 20 + glow * 32, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x5, cy - 6, 22 + glow * 34, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = glow > 0.05 ? `rgba(254, 240, 138, ${0.35 + glow * 0.65})` : '#1e293b';
       ctx.strokeStyle = glow > 0.05 ? '#f59e0b' : '#475569';
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x5, cy - 6, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#64748b'; ctx.fillRect(x5 - 6, cy + 10, 12, 8);
+      ctx.beginPath(); ctx.arc(x5, cy - 6, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(x5 - 7, cy + 11, 14, 9);
       drawLabel(ctx, `~${m.useful}%`, x5, cy + 36, '#fde68a', 10);
 
+      // Animated current pulses
       if (m.useful > 0) {
-        drawFlowDots(ctx, [[x1, cy], [x2, cy], [x3, cy - 22], [x4, cy], [x5 - 16, cy]], 6, 0.45 + 0.4 * (m.useful / 60), '#34d399', 3.2);
+        for (let i = 0; i < 4; i++) {
+          const p = ((animT * 0.55 + i * 0.25) % 1);
+          const px = x1 + (x5 - x1) * p;
+          ctx.fillStyle = '#34d399';
+          ctx.beginPath(); ctx.arc(px, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
       }
     }
 
     function drawPPFrame() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = ppC.width / dpr;
-      const h = ppC.height / dpr;
+      const w = ppC.width / (Math.min(window.devicePixelRatio || 1, 2));
+      const h = ppC.height / (Math.min(window.devicePixelRatio || 1, 2));
       if (w < 10 || h < 10) return;
       ppCtx.clearRect(0, 0, w, h);
 
       const p = PP_PLANTS[pp.pIdx];
       const st = pp.sIdx + 1;
       const m = ppMetrics(p.id, pp.input);
-      const spd = Number.isFinite(m.speedFactor) ? m.speedFactor : (Number.isFinite(m.speed) ? m.speed : 0);
-      const cy = h * 0.49;
+      const spd = m.speedFactor;
+      const cy = h * 0.5;
 
       // Subtle background grid
       ppCtx.strokeStyle = 'rgba(148,163,184,0.06)';
@@ -2254,123 +2237,137 @@
       for (let gx = 0; gx < w; gx += 32) { ppCtx.beginPath(); ppCtx.moveTo(gx, 0); ppCtx.lineTo(gx, h); ppCtx.stroke(); }
       for (let gy = 0; gy < h; gy += 32) { ppCtx.beginPath(); ppCtx.moveTo(0, gy); ppCtx.lineTo(w, gy); ppCtx.stroke(); }
 
-      // Common Step 8 Grid/Load for non-solar plants (NO early return so bottom scope updates too!)
-      if (st === 8) {
+      // Common Step 8 Grid/Load for most plants
+      if (st === 8 && p.id !== 'solar') {
         drawGridBulbScene(ppCtx, w, h, m);
+        return;
       }
 
       /* ---------- THERMAL ---------- */
-      else if (p.id === 'thermal') {
+      if (p.id === 'thermal') {
         if (st === 1) { // Coal Mill
+          // Conveyor belt
           ppCtx.fillStyle = '#334155';
           ppCtx.fillRect(w * 0.08, cy + 16, w * 0.28, 10);
           for (let i = 0; i < 4; i++) {
-            const x = w * 0.1 + ((animT * (18 + 50 * spd) + i * 24) % (w * 0.24));
-            ppCtx.fillStyle = '#0f172a'; ppCtx.strokeStyle = '#64748b'; ppCtx.lineWidth = 1.4;
-            ppCtx.beginPath(); rr(ppCtx, x, cy + 4, 15, 11, 3); ppCtx.fill(); ppCtx.stroke();
+            const x = w * 0.1 + ((animT * 48 * spd + i * 26) % (w * 0.24));
+            ppCtx.fillStyle = '#0f172a'; ppCtx.strokeStyle = '#64748b';
+            ppCtx.beginPath(); ppCtx.roundRect(x, cy + 4, 15, 11, 3); ppCtx.fill(); ppCtx.stroke();
           }
-          drawGear(ppCtx, w * 0.49, cy, 38, 8, animT * 2.6 * spd, '#1e293b', '#38bdf8');
+          // Crusher drum
+          drawGear(ppCtx, w * 0.48, cy, 40, 8, animT * 2.2 * spd, '#1e293b', '#38bdf8');
+          // Fine powder spray
           for (let i = 0; i < 16; i++) {
-            const prog = (animT * (0.25 + 0.9 * spd) + i * 0.062) % 1;
-            const px = w * 0.59 + prog * w * 0.30;
+            const prog = (animT * 0.9 * (0.2 + spd) + i * 0.062) % 1;
+            const px = w * 0.58 + prog * w * 0.30;
             const py = cy + Math.sin(i * 1.9 + animT * 4) * 18 * prog;
-            ppCtx.fillStyle = `rgba(148,163,184,${0.9 - prog * 0.5})`;
-            ppCtx.beginPath(); ppCtx.arc(px, py, 2.3, 0, Math.PI * 2); ppCtx.fill();
+            ppCtx.fillStyle = '#94a3b8';
+            ppCtx.beginPath(); ppCtx.arc(px, py, 2.2, 0, Math.PI * 2); ppCtx.fill();
           }
-          drawLabel(ppCtx, 'Coal Chunks', w * 0.22, cy + 46, '#94a3b8');
-          drawLabel(ppCtx, 'Pulverizer', w * 0.49, cy + 56, '#38bdf8');
-          drawLabel(ppCtx, 'Fine Powder', w * 0.78, cy + 46, '#cbd5e1');
+          drawLabel(ppCtx, 'Coal Chunks', w * 0.22, cy + 44, '#94a3b8');
+          drawLabel(ppCtx, 'Pulverizer', w * 0.48, cy + 58, '#38bdf8');
+          drawLabel(ppCtx, 'Fine Powder', w * 0.78, cy + 44, '#cbd5e1');
         } else if (st === 2) { // Furnace
-          drawTurbineWheel(ppCtx, w * 0.18, cy + 8, 26, 6, animT * 5.2 * spd, '#22d3ee');
+          // FD Fan
+          drawTurbineWheel(ppCtx, w * 0.2, cy + 10, 28, 6, animT * 5 * spd, '#22d3ee');
+          // Air preheater coils
           ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 3;
           ppCtx.beginPath();
-          for (let i = 0; i < 4; i++) { ppCtx.moveTo(w * 0.31 + i * 8, cy - 18); ppCtx.lineTo(w * 0.31 + i * 8, cy + 32); }
+          for (let i = 0; i < 4; i++) { ppCtx.moveTo(w * 0.32 + i * 9, cy - 18); ppCtx.lineTo(w * 0.32 + i * 9, cy + 32); }
           ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.25, cy + 8], [w * 0.46, cy + 8]], 4, spd > 0 ? 0.8 + spd : 0, '#fde047', 2.6);
+          // Furnace box + layered flames
           ppCtx.fillStyle = '#1f172a'; ppCtx.strokeStyle = '#f97316'; ppCtx.lineWidth = 2.5;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.47, cy - 50, w * 0.40, 96, 12); ppCtx.fill(); ppCtx.stroke();
+          ppCtx.beginPath(); ppCtx.roundRect(w * 0.48, cy - 52, w * 0.38, 100, 12); ppCtx.fill(); ppCtx.stroke();
           for (let i = 0; i < 5; i++) {
-            const fx = w * 0.53 + i * (w * 0.07);
-            const fh = (28 + Math.sin(animT * 10 + i * 1.4) * 11) * (0.25 + 0.75 * spd);
-            const fg = ppCtx.createLinearGradient(fx, cy + 40, fx, cy + 40 - fh);
+            const fx = w * 0.54 + i * (w * 0.068);
+            const fh = (32 + Math.sin(animT * 9 + i) * 12) * (0.3 + 0.7 * spd);
+            const fg = ppCtx.createLinearGradient(fx, cy + 42, fx, cy + 42 - fh);
             fg.addColorStop(0, '#ef4444'); fg.addColorStop(0.55, '#f59e0b'); fg.addColorStop(1, '#fef08a');
             ppCtx.fillStyle = fg;
             ppCtx.beginPath();
-            ppCtx.moveTo(fx - 12, cy + 40);
-            ppCtx.quadraticCurveTo(fx, cy + 40 - fh * 1.35, fx + 12, cy + 40);
+            ppCtx.moveTo(fx - 13, cy + 42);
+            ppCtx.quadraticCurveTo(fx, cy + 42 - fh * 1.3, fx + 13, cy + 42);
             ppCtx.fill();
           }
-          drawLabel(ppCtx, 'FD Fan', w * 0.18, cy + 54, '#22d3ee');
-          drawLabel(ppCtx, 'Preheater', w * 0.35, cy + 54, '#fbbf24');
+          drawLabel(ppCtx, 'FD Fan', w * 0.2, cy + 56, '#22d3ee');
+          drawLabel(ppCtx, 'Air Preheater', w * 0.38, cy + 56, '#fbbf24');
           drawLabel(ppCtx, 'Boiler Furnace Flame', w * 0.67, cy + 66, '#fb923c');
         } else if (st === 3) { // ESP / Chimney
+          // ESP chamber
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.18, cy - 42, w * 0.36, 70, 10); ppCtx.fill(); ppCtx.stroke();
+          ppCtx.beginPath(); ppCtx.roundRect(w * 0.22, cy - 44, w * 0.34, 72, 10); ppCtx.fill(); ppCtx.stroke();
+          // Charged plates
           for (let i = 0; i < 3; i++) {
             ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 3;
-            ppCtx.beginPath(); ppCtx.moveTo(w * 0.25 + i * (w * 0.11), cy - 34); ppCtx.lineTo(w * 0.25 + i * (w * 0.11), cy + 18); ppCtx.stroke();
+            ppCtx.beginPath(); ppCtx.moveTo(w * 0.29 + i * 24, cy - 36); ppCtx.lineTo(w * 0.29 + i * 24, cy + 18); ppCtx.stroke();
           }
+          // Falling ash particles
           for (let i = 0; i < 12; i++) {
-            const prog = (animT * (0.2 + 0.7 * spd) + i * 0.083) % 1;
+            const prog = (animT * 0.6 * (0.2 + spd) + i * 0.08) % 1;
             ppCtx.fillStyle = '#94a3b8';
-            ppCtx.beginPath(); ppCtx.arc(w * 0.23 + (i % 5) * (w * 0.06), cy - 12 + prog * 56, 2.5, 0, Math.PI * 2); ppCtx.fill();
+            ppCtx.beginPath(); ppCtx.arc(w * 0.28 + (i % 5) * 14, cy - 10 + prog * 54, 2.5, 0, Math.PI * 2); ppCtx.fill();
           }
-          ppCtx.fillStyle = '#475569'; ppCtx.fillRect(w * 0.22, cy + 42, w * 0.28, 16);
-          ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 4;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.54, cy - 6); ppCtx.lineTo(w * 0.70, cy - 6); ppCtx.stroke();
+          // Ash pond pit
+          ppCtx.fillStyle = '#475569';
+          ppCtx.fillRect(w * 0.26, cy + 44, w * 0.26, 16);
+          // Chimney stack
           ppCtx.fillStyle = '#334155';
           ppCtx.beginPath();
-          ppCtx.moveTo(w * 0.68, cy + 54); ppCtx.lineTo(w * 0.72, cy - 54);
-          ppCtx.lineTo(w * 0.79, cy - 54); ppCtx.lineTo(w * 0.83, cy + 54);
+          ppCtx.moveTo(w * 0.68, cy + 52); ppCtx.lineTo(w * 0.72, cy - 58);
+          ppCtx.lineTo(w * 0.78, cy - 58); ppCtx.lineTo(w * 0.82, cy + 52);
           ppCtx.fill();
+          // Clean vapor puffs
           for (let i = 0; i < 5; i++) {
-            const p1 = (animT * (0.25 + 0.45 * spd) + i * 0.2) % 1;
-            ppCtx.fillStyle = `rgba(226,232,240,${0.48 * (1 - p1)})`;
-            ppCtx.beginPath(); ppCtx.arc(w * 0.755 + p1 * 18, cy - 60 - p1 * 32, 6 + p1 * 12, 0, Math.PI * 2); ppCtx.fill();
+            const p1 = (animT * 0.45 * (0.2 + spd) + i * 0.2) % 1;
+            ppCtx.fillStyle = `rgba(226,232,240,${0.45 * (1 - p1)})`;
+            ppCtx.beginPath(); ppCtx.arc(w * 0.75 + p1 * 18, cy - 64 - p1 * 32, 7 + p1 * 12, 0, Math.PI * 2); ppCtx.fill();
           }
-          drawLabel(ppCtx, 'ESP Charged Plates', w * 0.36, cy - 50, '#fbbf24');
-          drawLabel(ppCtx, 'Ash Pond', w * 0.36, cy + 72, '#cbd5e1');
-          drawLabel(ppCtx, 'Clean Stack', w * 0.755, cy + 72, '#e2e8f0');
+          drawLabel(ppCtx, 'ESP Charged Plates', w * 0.39, cy - 52, '#fbbf24');
+          drawLabel(ppCtx, 'Ash Pond', w * 0.39, cy + 74, '#cbd5e1');
+          drawLabel(ppCtx, 'Clean Stack', w * 0.75, cy + 70, '#e2e8f0');
         } else if (st === 4) { // Superheat
-          const pg = ppCtx.createLinearGradient(w * 0.10, cy, w * 0.88, cy);
+          // Economiser -> Evaporator -> Superheater gradient pipe
+          const pg = ppCtx.createLinearGradient(w * 0.12, cy, w * 0.86, cy);
           pg.addColorStop(0, '#0ea5e9'); pg.addColorStop(0.5, '#f59e0b');
           pg.addColorStop(1, pp.superheat ? '#ef4444' : '#38bdf8');
           ppCtx.strokeStyle = pg; ppCtx.lineWidth = 14; ppCtx.lineCap = 'round';
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.10, cy); ppCtx.lineTo(w * 0.88, cy); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.10, cy], [w * 0.88, cy]], 9, spd > 0 ? 0.5 + 0.7 * spd : 0, pp.superheat ? '#fef08a' : '#bae6fd', 3);
-          for (let i = 0; i < 8; i++) {
-            const bx = w * 0.38 + (i % 4) * 18;
-            const by = cy - 4 - ((animT * (20 + 30 * spd) + i * 7) % 26);
-            ppCtx.fillStyle = 'rgba(255,255,255,0.65)';
-            ppCtx.beginPath(); ppCtx.arc(bx, by, 2.8, 0, Math.PI * 2); ppCtx.fill();
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.12, cy); ppCtx.lineTo(w * 0.86, cy); ppCtx.stroke();
+          // Bubbles in middle evaporator
+          for (let i = 0; i < 10; i++) {
+            const bx = w * 0.36 + (i % 5) * 18;
+            const by = cy + 6 - ((animT * 36 * spd + i * 7) % 24);
+            ppCtx.fillStyle = 'rgba(255,255,255,0.7)';
+            ppCtx.beginPath(); ppCtx.arc(bx, by, 3, 0, Math.PI * 2); ppCtx.fill();
           }
+          // Moisture drops if Superheater OFF
           if (!pp.superheat) {
             for (let i = 0; i < 6; i++) {
               ppCtx.fillStyle = '#38bdf8';
-              ppCtx.beginPath(); ppCtx.arc(w * 0.72 + i * 9, cy + Math.sin(animT * 6 + i) * 14, 3.5, 0, Math.PI * 2); ppCtx.fill();
+              ppCtx.beginPath(); ppCtx.arc(w * 0.74 + i * 8, cy + Math.sin(animT * 5 + i) * 14, 3.5, 0, Math.PI * 2); ppCtx.fill();
             }
           }
-          drawLabel(ppCtx, 'Economiser', w * 0.18, cy + 36, '#38bdf8');
+          drawLabel(ppCtx, 'Economiser', w * 0.2, cy + 36, '#38bdf8');
           drawLabel(ppCtx, 'Boiler Drum', w * 0.48, cy + 36, '#fbbf24');
           drawLabel(ppCtx, pp.superheat ? 'Dry Superheated ✓' : 'Wet Steam (Moisture!)', w * 0.78, cy + 36, pp.superheat ? '#fb7185' : '#38bdf8');
         } else if (st === 5) { // 3-stage HP/IP/LP Turbine
           ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 6;
           ppCtx.beginPath(); ppCtx.moveTo(w * 0.12, cy); ppCtx.lineTo(w * 0.88, cy); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.12, cy - 16], [w * 0.88, cy - 16]], 7, spd > 0 ? 0.6 + spd : 0, pp.superheat ? '#fbbf24' : '#7dd3fc', 2.6);
-          drawTurbineWheel(ppCtx, w * 0.27, cy, 25, 6, animT * 5.2 * spd, '#ef4444');
-          drawTurbineWheel(ppCtx, w * 0.50, cy, 35, 7, animT * 5.2 * spd, '#f59e0b');
-          drawTurbineWheel(ppCtx, w * 0.75, cy, 44, 8, animT * 5.2 * spd, '#22d3ee');
-          drawLabel(ppCtx, 'HP Stage', w * 0.27, cy + 60, '#fca5a5');
+          drawTurbineWheel(ppCtx, w * 0.28, cy, 26, 6, animT * 5 * spd, '#ef4444');
+          drawTurbineWheel(ppCtx, w * 0.50, cy, 36, 7, animT * 5 * spd, '#f59e0b');
+          drawTurbineWheel(ppCtx, w * 0.74, cy, 46, 8, animT * 5 * spd, '#22d3ee');
+          drawLabel(ppCtx, 'HP Stage', w * 0.28, cy + 60, '#fca5a5');
           drawLabel(ppCtx, 'IP Stage', w * 0.50, cy + 60, '#fde68a');
-          drawLabel(ppCtx, 'LP Stage', w * 0.75, cy + 60, '#67e8f9');
+          drawLabel(ppCtx, 'LP Stage', w * 0.74, cy + 60, '#67e8f9');
         } else if (st === 6) { // Condenser + Cooling Tower + Pump Loop
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#22d3ee'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.14, cy - 30, w * 0.28, 60, 10); ppCtx.fill(); ppCtx.stroke();
+          ppCtx.beginPath(); ppCtx.roundRect(w * 0.14, cy - 30, w * 0.28, 60, 10); ppCtx.fill(); ppCtx.stroke();
+          // Water droplets condensing
           for (let i = 0; i < 8; i++) {
             ppCtx.fillStyle = '#38bdf8';
-            const dy = cy - 18 + ((animT * (14 + 32 * spd) + i * 10) % 36);
-            ppCtx.beginPath(); ppCtx.arc(w * 0.19 + (i % 4) * (w * 0.06), dy, 3, 0, Math.PI * 2); ppCtx.fill();
+            const dy = cy - 18 + ((animT * 32 * spd + i * 10) % 36);
+            ppCtx.beginPath(); ppCtx.arc(w * 0.18 + (i % 4) * 20, dy, 3, 0, Math.PI * 2); ppCtx.fill();
           }
+          // Hyperbolic Cooling Tower
           ppCtx.fillStyle = '#334155';
           ppCtx.beginPath();
           ppCtx.moveTo(w * 0.54, cy + 48);
@@ -2378,14 +2375,15 @@
           ppCtx.lineTo(w * 0.74, cy - 52);
           ppCtx.quadraticCurveTo(w * 0.70, cy - 10, w * 0.78, cy + 48);
           ppCtx.fill();
+          // Mist puff
           for (let i = 0; i < 4; i++) {
-            const p1 = (animT * (0.2 + 0.4 * spd) + i * 0.25) % 1;
-            ppCtx.fillStyle = `rgba(255,255,255,${0.44 * (1 - p1)})`;
+            const p1 = (animT * 0.4 + i * 0.25) % 1;
+            ppCtx.fillStyle = `rgba(255,255,255,${0.4 * (1 - p1)})`;
             ppCtx.beginPath(); ppCtx.arc(w * 0.66, cy - 58 - p1 * 28, 8 + p1 * 12, 0, Math.PI * 2); ppCtx.fill();
           }
+          // Return loop arrow
           ppCtx.strokeStyle = '#10b981'; ppCtx.lineWidth = 3;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.28, cy + 32); ppCtx.lineTo(w * 0.28, cy + 56); ppCtx.lineTo(w * 0.08, cy + 56); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.28, cy + 32], [w * 0.28, cy + 56], [w * 0.08, cy + 56]], 4, spd > 0 ? 0.5 + 0.6 * spd : 0, '#6ee7b7', 3);
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.28, cy + 32); ppCtx.lineTo(w * 0.28, cy + 58); ppCtx.lineTo(w * 0.08, cy + 58); ppCtx.stroke();
           drawLabel(ppCtx, 'Condenser', w * 0.28, cy - 38, '#22d3ee');
           drawLabel(ppCtx, 'Cooling Tower', w * 0.66, cy + 66, '#e2e8f0');
           drawLabel(ppCtx, '↺ Pump to Step 4', w * 0.24, cy + 74, '#34d399');
@@ -2398,74 +2396,62 @@
       else if (p.id === 'nuclear') {
         if (st === 1) { // Fuel Core
           ppCtx.fillStyle = '#0f292e'; ppCtx.strokeStyle = '#10b981'; ppCtx.lineWidth = 2.5;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.28, cy - 48, w * 0.44, 96, 16); ppCtx.fill(); ppCtx.stroke();
+          ppCtx.beginPath(); ppCtx.roundRect(w * 0.30, cy - 50, w * 0.40, 100, 16); ppCtx.fill(); ppCtx.stroke();
           for (let i = 0; i < 5; i++) {
             const glow = 0.5 + 0.5 * Math.sin(animT * 4 + i);
-            ppCtx.fillStyle = pp.scram ? '#334155' : `rgba(52, 211, 153, ${0.42 + glow * 0.55})`;
-            ppCtx.fillRect(w * 0.34 + i * (w * 0.075), cy - 32, 10, 64);
+            ppCtx.fillStyle = pp.scram ? '#334155' : `rgba(52, 211, 153, ${0.45 + glow * 0.5})`;
+            ppCtx.fillRect(w * 0.36 + i * 24, cy - 34, 10, 68);
           }
-          drawLabel(ppCtx, 'U-235 Fuel Rod Array', w * 0.5, cy + 66, '#6ee7b7');
+          drawLabel(ppCtx, 'U-235 Fuel Rod Array', w * 0.5, cy + 68, '#6ee7b7');
         } else if (st === 2) { // Moderator D2O
           ppCtx.fillStyle = 'rgba(34,211,238,0.14)'; ppCtx.strokeStyle = '#22d3ee'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.14, cy - 46, w * 0.72, 92, 14); ppCtx.fill(); ppCtx.stroke();
+          ppCtx.beginPath(); ppCtx.roundRect(w * 0.16, cy - 48, w * 0.68, 96, 14); ppCtx.fill(); ppCtx.stroke();
+          // Fast red neutron left -> slow teal neutron right
           for (let i = 0; i < 6; i++) {
-            const x = w * 0.19 + ((animT * (24 + 86 * spd) + i * 38) % (w * 0.62));
+            const x = w * 0.22 + ((animT * 90 * (0.2 + spd) + i * 38) % (w * 0.56));
             const isSlow = x > w * 0.5;
             ppCtx.fillStyle = isSlow ? '#2dd4bf' : '#f43f5e';
-            ppCtx.beginPath(); ppCtx.arc(x, cy + Math.sin(i * 2 + animT * 3) * 24, isSlow ? 6 : 4, 0, Math.PI * 2); ppCtx.fill();
+            ppCtx.beginPath(); ppCtx.arc(x, cy + Math.sin(i * 2 + animT * 3) * 26, isSlow ? 6 : 4, 0, Math.PI * 2); ppCtx.fill();
           }
-          drawLabel(ppCtx, 'Fast Red Neutrons', w * 0.28, cy + 64, '#fb7185');
-          drawLabel(ppCtx, 'D₂O Slows Neutrons', w * 0.72, cy + 64, '#2dd4bf');
+          drawLabel(ppCtx, 'Fast Red Neutrons', w * 0.30, cy + 64, '#fb7185');
+          drawLabel(ppCtx, 'D₂O Slows Neutrons', w * 0.70, cy + 64, '#2dd4bf');
         } else if (st === 3) { // Control Rods & Shielding
+          // Concrete shield dome
           ppCtx.strokeStyle = '#64748b'; ppCtx.lineWidth = 10;
-          ppCtx.beginPath(); ppCtx.arc(w * 0.5, cy + 28, 70, Math.PI, 0); ppCtx.stroke();
+          ppCtx.beginPath(); ppCtx.arc(w * 0.5, cy + 28, 72, Math.PI, 0); ppCtx.stroke();
+          // Core
           ppCtx.fillStyle = pp.scram ? '#1e293b' : 'rgba(16,185,129,0.28)';
-          ppCtx.fillRect(w * 0.35, cy - 12, w * 0.30, 56);
-          const rodY = pp.scram ? cy - 8 : cy - 52 + Math.sin(animT * 2.2) * 3;
+          ppCtx.fillRect(w * 0.36, cy - 12, w * 0.28, 56);
+          // Boron control rods sliding down on SCRAM
+          const rodY = pp.scram ? cy - 8 : cy - 52;
           ppCtx.fillStyle = pp.scram ? '#f43f5e' : '#94a3b8';
-          for (let i = 0; i < 3; i++) ppCtx.fillRect(w * 0.41 + i * (w * 0.08), rodY, 9, 50);
+          for (let i = 0; i < 3; i++) ppCtx.fillRect(w * 0.42 + i * 24, rodY, 8, 50);
           drawLabel(ppCtx, pp.scram ? 'SCRAM: Rods Inserted!' : 'Control Rods Raised', w * 0.5, cy + 68, pp.scram ? '#fb7185' : '#6ee7b7');
         } else if (st === 4) { // Coolant + Pressurizer
-          const loopPts = [[w * 0.18, cy - 30], [w * 0.64, cy - 30], [w * 0.64, cy + 30], [w * 0.18, cy + 30], [w * 0.18, cy - 30]];
           ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 10;
-          ppCtx.strokeRect(w * 0.18, cy - 30, w * 0.46, 60);
-          drawFlowDots(ppCtx, loopPts, 8, pp.scram ? 0 : (0.35 + 0.7 * spd), '#fef08a', 3);
+          ppCtx.strokeRect(w * 0.22, cy - 30, w * 0.46, 60);
+          // Pressurizer vertical cylinder
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#f97316'; ppCtx.lineWidth = 2.5;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.73, cy - 50, 34, 92, 10); ppCtx.fill(); ppCtx.stroke();
-          const lvl = 46 + (pp.scram ? 0 : Math.sin(animT * 3) * 4);
-          ppCtx.fillStyle = '#f97316'; ppCtx.fillRect(w * 0.73 + 3, cy + 39 - lvl, 28, lvl);
-          drawLabel(ppCtx, 'Primary High-P Coolant', w * 0.41, cy + 56, '#fbbf24');
+          ppCtx.beginPath(); ppCtx.roundRect(w * 0.72, cy - 50, 32, 92, 10); ppCtx.fill(); ppCtx.stroke();
+          ppCtx.fillStyle = '#f97316'; ppCtx.fillRect(w * 0.73, cy - 10, 28, 48);
+          drawLabel(ppCtx, 'Primary High-P Coolant', w * 0.45, cy + 54, '#fbbf24');
           drawLabel(ppCtx, 'Pressurizer', w * 0.78, cy + 60, '#fb923c');
         } else if (st === 5) { // Indirect Steam Generator
+          // Orange primary left loop
           ppCtx.strokeStyle = '#f97316'; ppCtx.lineWidth = 7;
-          ppCtx.beginPath(); ppCtx.arc(w * 0.34, cy, 34, -Math.PI/2, Math.PI/2); ppCtx.stroke();
-          if (!pp.scram && spd > 0) {
-            for (let k = 0; k < 5; k++) {
-              const ang = -Math.PI/2 + ((animT * 1.1 + k * 0.2) % 1) * Math.PI;
-              ppCtx.fillStyle = '#fef08a';
-              ppCtx.beginPath(); ppCtx.arc(w * 0.34 + Math.cos(ang) * 34, cy + Math.sin(ang) * 34, 3, 0, Math.PI * 2); ppCtx.fill();
-            }
-          }
+          ppCtx.beginPath(); ppCtx.arc(w * 0.36, cy, 34, -Math.PI/2, Math.PI/2); ppCtx.stroke();
+          // Blue secondary clean steam right
           ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 7;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.56, cy + 36); ppCtx.lineTo(w * 0.56, cy - 36); ppCtx.lineTo(w * 0.84, cy - 36); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.56, cy + 36], [w * 0.56, cy - 36], [w * 0.84, cy - 36]], 6, pp.scram ? 0 : (0.4 + 0.6 * spd), '#e0f2fe', 3);
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.56, cy + 36); ppCtx.lineTo(w * 0.56, cy - 36); ppCtx.lineTo(w * 0.80, cy - 36); ppCtx.stroke();
           ppCtx.strokeStyle = '#64748b'; ppCtx.lineWidth = 2; ppCtx.setLineDash([4,4]);
           ppCtx.beginPath(); ppCtx.moveTo(w * 0.48, cy - 54); ppCtx.lineTo(w * 0.48, cy + 54); ppCtx.stroke();
           ppCtx.setLineDash([]);
-          drawLabel(ppCtx, 'Primary (Rad)', w * 0.28, cy + 58, '#fb923c');
-          drawLabel(ppCtx, 'Clean Steam (Free)', w * 0.70, cy + 58, '#38bdf8');
+          drawLabel(ppCtx, 'Primary (Rad)', w * 0.30, cy + 56, '#fb923c');
+          drawLabel(ppCtx, 'Clean Steam (Free)', w * 0.68, cy + 56, '#38bdf8');
         } else if (st === 6) {
           drawTurbineWheel(ppCtx, w * 0.32, cy, 38, 7, animT * 5 * spd, '#22d3ee');
-          ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 4;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.44, cy); ppCtx.lineTo(w * 0.62, cy); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.44, cy], [w * 0.62, cy]], 3, spd > 0 ? 0.8 * spd : 0, '#7dd3fc', 2.8);
           ppCtx.fillStyle = '#334155';
           ppCtx.beginPath(); ppCtx.moveTo(w * 0.62, cy + 44); ppCtx.lineTo(w * 0.67, cy - 44); ppCtx.lineTo(w * 0.77, cy - 44); ppCtx.lineTo(w * 0.82, cy + 44); ppCtx.fill();
-          for (let i = 0; i < 4; i++) {
-            const p1 = (animT * (0.2 + 0.4 * spd) + i * 0.25) % 1;
-            ppCtx.fillStyle = `rgba(255,255,255,${0.42 * (1 - p1)})`;
-            ppCtx.beginPath(); ppCtx.arc(w * 0.72, cy - 50 - p1 * 26, 7 + p1 * 11, 0, Math.PI * 2); ppCtx.fill();
-          }
           drawLabel(ppCtx, 'Steam Turbine', w * 0.32, cy + 62, '#67e8f9');
           drawLabel(ppCtx, 'Cooling Tower ↺', w * 0.72, cy + 62, '#34d399');
         } else if (st === 7) {
@@ -2479,68 +2465,53 @@
         if (st === 1) { // Dam & Reservoir
           ppCtx.fillStyle = '#0ea5e9';
           ppCtx.fillRect(w * 0.08, levelY, w * 0.44, cy + 50 - levelY);
-          // Ripples on water surface
-          ppCtx.strokeStyle = 'rgba(224,242,254,0.55)'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath();
-          for (let x = w * 0.08; x <= w * 0.52; x += 6) {
-            const ry = levelY + Math.sin(x * 0.08 - animT * 4) * 2.5;
-            if (x === w * 0.08) ppCtx.moveTo(x, ry); else ppCtx.lineTo(x, ry);
-          }
-          ppCtx.stroke();
           // Dam concrete wall
           ppCtx.fillStyle = '#64748b';
           ppCtx.beginPath();
           ppCtx.moveTo(w * 0.52, cy - 58); ppCtx.lineTo(w * 0.62, cy - 58);
-          ppCtx.lineTo(w * 0.72, cy + 50); ppCtx.lineTo(w * 0.52, cy + 50);
+          ppCtx.lineTo(w * 0.70, cy + 50); ppCtx.lineTo(w * 0.52, cy + 50);
           ppCtx.fill();
-          // Head arrow H
-          ppCtx.strokeStyle = '#fde047'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.78, levelY); ppCtx.lineTo(w * 0.78, cy + 50); ppCtx.stroke();
-          drawLabel(ppCtx, 'Head H', w * 0.85, (levelY + cy + 50) / 2, '#fde047', 10);
           drawLabel(ppCtx, pp.highHead ? 'High Head (H)' : 'Low Water', w * 0.30, cy - 58, '#38bdf8');
           drawLabel(ppCtx, 'Dam Wall', w * 0.60, cy + 68, '#cbd5e1');
         } else if (st === 2) { // Spillway
-          ppCtx.fillStyle = '#475569'; ppCtx.fillRect(w * 0.22, cy - 36, w * 0.20, 86);
+          ppCtx.fillStyle = '#475569'; ppCtx.fillRect(w * 0.24, cy - 36, w * 0.2, 86);
           for (let i = 0; i < 12; i++) {
-            const p1 = (animT * (0.35 + 0.75 * spd) + i * 0.083) % 1;
+            const p1 = (animT * 0.8 * (0.2 + spd) + i * 0.08) % 1;
             ppCtx.fillStyle = i % 2 === 0 ? '#38bdf8' : '#e0f2fe';
-            ppCtx.beginPath(); ppCtx.arc(w * 0.42 + p1 * (w * 0.34), cy - 14 + p1 * p1 * 64, 5, 0, Math.PI * 2); ppCtx.fill();
+            ppCtx.beginPath(); ppCtx.arc(w * 0.44 + p1 * 120, cy - 12 + p1 * p1 * 62, 5, 0, Math.PI * 2); ppCtx.fill();
           }
-          drawLabel(ppCtx, 'Flood Spillway Waterfall', w * 0.54, cy + 68, '#7dd3fc');
+          drawLabel(ppCtx, 'Flood Spillway Waterfall', w * 0.55, cy + 68, '#7dd3fc');
         } else if (st === 3) { // Trash Rack
           ppCtx.fillStyle = 'rgba(56,189,248,0.22)'; ppCtx.fillRect(w * 0.14, cy - 30, w * 0.72, 60);
-          drawFlowDots(ppCtx, [[w * 0.50, cy - 10], [w * 0.84, cy - 10]], 5, spd > 0 ? 0.6 + spd : 0, '#7dd3fc', 3);
-          drawFlowDots(ppCtx, [[w * 0.50, cy + 12], [w * 0.84, cy + 12]], 5, spd > 0 ? 0.5 + spd : 0, '#bae6fd', 2.8);
           ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 4;
           ppCtx.beginPath(); ppCtx.moveTo(w * 0.54, cy - 42); ppCtx.lineTo(w * 0.46, cy + 42); ppCtx.stroke();
+          // Debris trapped on left
           ppCtx.fillStyle = '#92400e';
-          ppCtx.fillRect(w * 0.36, cy - 14, 16, 7);
-          ppCtx.fillRect(w * 0.33, cy + 8, 18, 6);
-          drawLabel(ppCtx, 'Debris Blocked', w * 0.34, cy + 54, '#fde68a');
+          ppCtx.fillRect(w * 0.38, cy - 14, 16, 7);
+          ppCtx.fillRect(w * 0.34, cy + 8, 18, 6);
+          drawLabel(ppCtx, 'Debris Blocked', w * 0.36, cy + 54, '#fde68a');
           drawLabel(ppCtx, 'Clean Water →', w * 0.70, cy + 54, '#38bdf8');
         } else if (st === 4) { // Surge Tank
           ppCtx.strokeStyle = '#0ea5e9'; ppCtx.lineWidth = 14;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.12, cy + 28); ppCtx.lineTo(w * 0.88, cy + 28); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.12, cy + 28], [w * 0.88, cy + 28]], 6, spd > 0 ? 0.6 + spd : 0, '#e0f2fe', 3);
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.14, cy + 28); ppCtx.lineTo(w * 0.86, cy + 28); ppCtx.stroke();
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#64748b'; ppCtx.lineWidth = 3;
-          ppCtx.fillRect(w * 0.45, cy - 58, 36, 86); ppCtx.strokeRect(w * 0.45, cy - 58, 36, 86);
+          ppCtx.fillRect(w * 0.46, cy - 58, 36, 86); ppCtx.strokeRect(w * 0.46, cy - 58, 36, 86);
           const surgeH = 26 + Math.sin(animT * 3.5) * 18 * (0.2 + spd);
           ppCtx.fillStyle = '#38bdf8';
-          ppCtx.fillRect(w * 0.45 + 2, cy + 28 - surgeH, 32, surgeH);
+          ppCtx.fillRect(w * 0.48, cy + 28 - surgeH, 32, surgeH);
           drawLabel(ppCtx, 'Surge Tank Absorbs Shock', w * 0.5, cy + 62, '#38bdf8');
         } else if (st === 5) { // Penstock
           ppCtx.strokeStyle = '#475569'; ppCtx.lineWidth = 22;
           ppCtx.beginPath(); ppCtx.moveTo(w * 0.18, cy - 42); ppCtx.lineTo(w * 0.82, cy + 40); ppCtx.stroke();
           for (let i = 0; i < 8; i++) {
-            const p1 = (animT * (0.3 + 0.9 * spd) + i * 0.125) % 1;
+            const p1 = (animT * 0.85 * (0.2 + spd) + i * 0.125) % 1;
             ppCtx.fillStyle = '#22d3ee';
             ppCtx.beginPath(); ppCtx.arc(w * 0.18 + p1 * w * 0.64, cy - 42 + p1 * 82, 5, 0, Math.PI * 2); ppCtx.fill();
           }
           drawLabel(ppCtx, 'Steel Penstock Jet', w * 0.5, cy + 68, '#22d3ee');
         } else if (st === 6) { // Pelton vs Kaplan Turbine
           const color = pp.highHead ? '#22d3ee' : '#10b981';
-          if (spd > 0) drawFlowDots(ppCtx, [[w * 0.14, cy + 16], [w * 0.44, cy + 16]], 5, 0.9 + spd, '#7dd3fc', 3.5);
-          drawTurbineWheel(ppCtx, w * 0.54, cy, 42, pp.highHead ? 10 : 4, animT * 4.8 * spd, color);
+          drawTurbineWheel(ppCtx, w * 0.52, cy, 42, pp.highHead ? 10 : 4, animT * 4.5 * spd, color);
           drawLabel(ppCtx, pp.highHead ? 'Pelton Wheel (High Head)' : 'Kaplan Wheel (Low Head)', w * 0.52, cy + 66, color);
         } else if (st === 7) { // Draft Tube + Tail Race
           ppCtx.fillStyle = 'rgba(34,211,238,0.32)';
@@ -2549,8 +2520,7 @@
           ppCtx.lineTo(w * 0.64, cy + 36); ppCtx.lineTo(w * 0.20, cy + 36);
           ppCtx.fill();
           ppCtx.fillStyle = '#0ea5e9';
-          ppCtx.fillRect(w * 0.10, cy + 34, w * 0.80, 18);
-          drawFlowDots(ppCtx, [[w * 0.36, cy - 34], [w * 0.42, cy + 43], [w * 0.88, cy + 43]], 7, spd > 0 ? 0.5 + 0.7 * spd : 0, '#e0f2fe', 3);
+          ppCtx.fillRect(w * 0.12, cy + 34, w * 0.76, 18);
           drawLabel(ppCtx, 'Draft Tube → Tail Race River', w * 0.5, cy + 68, '#7dd3fc');
         }
       }
@@ -2558,57 +2528,41 @@
       /* ---------- GAS / CCGT ---------- */
       else if (p.id === 'gas') {
         if (st === 1) {
-          ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 5;
+          ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 4;
           ppCtx.strokeRect(w * 0.45, cy - 38, 18, 76);
-          for (let i = 0; i < 8; i++) {
-            const p1 = (animT * (0.28 + 0.7 * spd) + i * 0.125) % 1;
+          for (let i = 0; i < 6; i++) {
+            const p1 = (animT * 0.7 * (0.2 + spd) + i * 0.16) % 1;
             ppCtx.fillStyle = p1 < 0.45 ? '#94a3b8' : '#22d3ee';
-            ppCtx.beginPath(); ppCtx.arc(w * 0.15 + p1 * w * 0.70, cy - 24 + (i % 3) * 24, 4, 0, Math.PI * 2); ppCtx.fill();
+            ppCtx.beginPath(); ppCtx.arc(w * 0.18 + p1 * w * 0.64, cy - 22 + (i % 3) * 22, 4, 0, Math.PI * 2); ppCtx.fill();
           }
           drawLabel(ppCtx, 'Dust Stopped → Clean Air', w * 0.5, cy + 62, '#22d3ee');
         } else if (st === 2) {
           for (let i = 0; i < 5; i++) {
             ppCtx.fillStyle = i < 3 ? '#38bdf8' : '#f59e0b';
             const h1 = 44 - i * 6;
-            const pulse = spd > 0 ? Math.sin(animT * 6 - i * 0.8) * 3 : 0;
-            ppCtx.fillRect(w * 0.20 + i * (w * 0.12), cy - h1 + pulse, 16, (h1 - pulse) * 2);
+            ppCtx.fillRect(w * 0.22 + i * (w * 0.11), cy - h1, 16, h1 * 2);
           }
-          drawFlowDots(ppCtx, [[w * 0.12, cy], [w * 0.84, cy]], 8, spd > 0 ? 0.6 + spd : 0, '#fef08a', 2.8);
           drawLabel(ppCtx, 'Axial Air Compressor (~50–65% power)', w * 0.5, cy + 64, '#38bdf8');
         } else if (st === 3) {
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#f97316'; ppCtx.lineWidth = 2.5;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.22, cy - 38, w * 0.56, 76, 38); ppCtx.fill(); ppCtx.stroke();
-          const rad = (24 + Math.sin(animT * 14) * 5) * (0.45 + 0.55 * spd);
-          const fg = ppCtx.createRadialGradient(w * 0.5, cy, 4, w * 0.5, cy, Math.max(8, rad * 1.4));
+          ppCtx.beginPath(); ppCtx.roundRect(w * 0.24, cy - 38, w * 0.52, 76, 38); ppCtx.fill(); ppCtx.stroke();
+          const fg = ppCtx.createRadialGradient(w * 0.5, cy, 4, w * 0.5, cy, 38);
           fg.addColorStop(0, '#fef08a'); fg.addColorStop(0.5, '#f97316'); fg.addColorStop(1, 'rgba(239,68,68,0)');
-          ppCtx.fillStyle = fg; ppCtx.beginPath(); ppCtx.arc(w * 0.5, cy, Math.max(8, rad * 1.4), 0, Math.PI * 2); ppCtx.fill();
-          drawFlowDots(ppCtx, [[w * 0.26, cy], [w * 0.78, cy]], 6, spd > 0 ? 0.8 + spd : 0, '#fde047', 2.6);
+          ppCtx.fillStyle = fg; ppCtx.beginPath(); ppCtx.arc(w * 0.5, cy, 38 * (0.4 + 0.6 * spd), 0, Math.PI * 2); ppCtx.fill();
           drawLabel(ppCtx, 'Natural Gas Combustor Jet', w * 0.5, cy + 62, '#fb923c');
         } else if (st === 4) {
-          if (spd > 0) drawFlowDots(ppCtx, [[w * 0.14, cy], [w * 0.44, cy]], 5, 0.9 + spd, '#fb923c', 3);
-          drawTurbineWheel(ppCtx, w * 0.54, cy, 44, 8, animT * 6 * spd, '#f97316');
-          drawLabel(ppCtx, 'Hot Gas Turbine Expansion', w * 0.52, cy + 68, '#fbbf24');
+          drawTurbineWheel(ppCtx, w * 0.5, cy, 44, 8, animT * 6 * spd, '#f97316');
+          drawLabel(ppCtx, 'Hot Gas Turbine Expansion', w * 0.5, cy + 68, '#fbbf24');
         } else if (st === 5) {
           drawAlternatorScene(ppCtx, w, h, spd, 'Alt #1');
         } else if (st === 6) {
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = pp.hrsg ? '#10b981' : '#f43f5e'; ppCtx.lineWidth = 2.5;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.26, cy - 40, w * 0.48, 80, 12); ppCtx.fill(); ppCtx.stroke();
+          ppCtx.beginPath(); ppCtx.roundRect(w * 0.26, cy - 42, w * 0.48, 84, 12); ppCtx.fill(); ppCtx.stroke();
           ppCtx.strokeStyle = pp.hrsg ? '#38bdf8' : '#475569'; ppCtx.lineWidth = 5;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.34, cy - 22); ppCtx.lineTo(w * 0.66, cy - 22); ppCtx.moveTo(w * 0.34, cy); ppCtx.lineTo(w * 0.66, cy); ppCtx.moveTo(w * 0.34, cy + 22); ppCtx.lineTo(w * 0.66, cy + 22); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.10, cy], [w * 0.26, cy]], 4, spd > 0 ? 0.8 + spd : 0, '#f97316', 3);
-          if (pp.hrsg) {
-            drawFlowDots(ppCtx, [[w * 0.34, cy - 22], [w * 0.66, cy - 22]], 4, spd > 0 ? 0.7 + spd : 0, '#e0f2fe', 2.8);
-            drawFlowDots(ppCtx, [[w * 0.74, cy - 22], [w * 0.86, cy - 22]], 3, spd > 0 ? 0.9 : 0, '#34d399', 3);
-          } else {
-            for (let i = 0; i < 4; i++) {
-              const p1 = (animT * 0.5 + i * 0.25) % 1;
-              ppCtx.fillStyle = `rgba(251,113,133,${0.6 * (1 - p1)})`;
-              ppCtx.beginPath(); ppCtx.arc(w * 0.5, cy - 44 - p1 * 30, 6 + p1 * 8, 0, Math.PI * 2); ppCtx.fill();
-            }
-          }
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.34, cy - 26); ppCtx.lineTo(w * 0.66, cy - 26); ppCtx.moveTo(w * 0.34, cy); ppCtx.lineTo(w * 0.66, cy); ppCtx.moveTo(w * 0.34, cy + 26); ppCtx.lineTo(w * 0.66, cy + 26); ppCtx.stroke();
           drawLabel(ppCtx, pp.hrsg ? 'HRSG ON: Steam Recovery (~55%)' : 'HRSG OFF: Exhaust Vented (~33%)', w * 0.5, cy + 64, pp.hrsg ? '#34d399' : '#fb7185');
         } else if (st === 7) {
-          drawTurbineWheel(ppCtx, w * 0.5, cy, 40, 7, pp.hrsg ? animT * 4.8 * spd : 0, pp.hrsg ? '#10b981' : '#334155');
+          drawTurbineWheel(ppCtx, w * 0.5, cy, 40, 7, pp.hrsg ? animT * 4.5 * spd : 0, pp.hrsg ? '#10b981' : '#334155');
           drawLabel(ppCtx, pp.hrsg ? 'Bonus Steam Turbine #2 ACTIVE!' : 'Idle (Turn HRSG ON!)', w * 0.5, cy + 66, pp.hrsg ? '#6ee7b7' : '#94a3b8');
         }
       }
@@ -2618,94 +2572,44 @@
         if (st === 1) {
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 2;
           ppCtx.fillRect(w * 0.14, cy - 28, 56, 56); ppCtx.strokeRect(w * 0.14, cy - 28, 56, 56);
-          ppCtx.fillStyle = '#f59e0b'; ppCtx.fillRect(w * 0.14 + 2, cy - 6, 52, 32);
-          ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 3;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.14 + 56, cy); ppCtx.lineTo(w * 0.48, cy); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.14 + 56, cy], [w * 0.48, cy]], 4, spd > 0 ? 0.7 + spd : 0, '#fbbf24', 2.8);
-          for (let i = 0; i < 8; i++) {
-            const p1 = (animT * (0.25 + 0.85 * spd) + i * 0.125) % 1;
-            ppCtx.fillStyle = `rgba(253,230,138,${1 - p1 * 0.6})`;
-            ppCtx.beginPath(); ppCtx.arc(w * 0.48 + p1 * (w * 0.34), cy + Math.sin(i * 2.5) * 18 * p1, 3, 0, Math.PI * 2); ppCtx.fill();
+          ppCtx.fillStyle = '#f59e0b'; ppCtx.fillRect(w * 0.16, cy - 6, 52, 32);
+          for (let i = 0; i < 6; i++) {
+            const p1 = (animT * 0.8 * (0.2 + spd) + i * 0.16) % 1;
+            ppCtx.fillStyle = '#fde68a'; ppCtx.beginPath(); ppCtx.arc(w * 0.48 + p1 * 90, cy + Math.sin(i * 3) * 12, 3, 0, Math.PI * 2); ppCtx.fill();
           }
           drawLabel(ppCtx, 'Diesel Tank → Fine Mist Injector', w * 0.5, cy + 56, '#fde68a');
         } else if (st === 2) {
-          drawTurbineWheel(ppCtx, w * 0.33, cy, 32, 6, animT * 5.2 * spd, '#38bdf8');
-          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#22d3ee'; ppCtx.lineWidth = 2;
-          ppCtx.fillRect(w * 0.56, cy - 28, 68, 56); ppCtx.strokeRect(w * 0.56, cy - 28, 68, 56);
-          for (let f = 0; f < 4; f++) {
-            ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 2;
-            ppCtx.beginPath(); ppCtx.moveTo(w * 0.56 + 14 + f * 13, cy - 20); ppCtx.lineTo(w * 0.56 + 14 + f * 13, cy + 20); ppCtx.stroke();
-          }
-          drawFlowDots(ppCtx, [[w * 0.43, cy], [w * 0.56, cy]], 3, spd > 0 ? 0.8 * spd : 0, '#7dd3fc', 3);
+          drawTurbineWheel(ppCtx, w * 0.36, cy, 32, 6, animT * 5 * spd, '#38bdf8');
+          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#22d3ee'; ppCtx.fillRect(w * 0.56, cy - 28, 60, 56); ppCtx.strokeRect(w * 0.56, cy - 28, 60, 56);
           drawLabel(ppCtx, 'Turbocharger + Intercooler', w * 0.5, cy + 58, '#22d3ee');
         } else if (st === 3) {
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#10b981'; ppCtx.lineWidth = 2.5;
-          ppCtx.fillRect(w * 0.18, cy - 26, 68, 52); ppCtx.strokeRect(w * 0.18, cy - 26, 68, 52);
-          drawLabel(ppCtx, '12/24V', w * 0.18 + 34, cy + 5, '#6ee7b7', 11);
-          ppCtx.strokeStyle = spd > 0 ? '#34d399' : '#475569'; ppCtx.lineWidth = 3;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.18 + 68, cy); ppCtx.lineTo(w * 0.54, cy); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.18 + 68, cy], [w * 0.54, cy]], 4, spd > 0 ? 0.8 + spd : 0, '#6ee7b7', 2.8);
-          drawGear(ppCtx, w * 0.67, cy, 38, 12, animT * 2.8 * spd, '#1e293b', '#94a3b8');
+          ppCtx.fillRect(w * 0.22, cy - 26, 62, 52); ppCtx.strokeRect(w * 0.22, cy - 26, 62, 52);
+          drawLabel(ppCtx, '12/24V', w * 0.30, cy + 5, '#6ee7b7', 12);
+          drawGear(ppCtx, w * 0.66, cy, 38, 12, animT * 2.5 * spd, '#1e293b', '#94a3b8');
           drawLabel(ppCtx, 'Battery Starter → Flywheel', w * 0.5, cy + 62, '#6ee7b7');
-        } else if (st === 4) { // Reciprocating Piston + Connecting Rod + Crankshaft!
-          const cylX = w * 0.36, cylW = 58, cylTop = cy - 60, cylH = 82;
-          const phase = animT * (spd > 0 ? (3.5 + 7.5 * spd) : 0);
-          const stroke = Math.sin(phase) * 16;
-          const pTop = cylTop + 26 + stroke;
-          const crankX = w * 0.36, crankY = cy + 44;
-          const pinX = crankX + Math.cos(phase - Math.PI / 2) * 15;
-          const pinY = crankY + Math.sin(phase - Math.PI / 2) * 15;
-
-          ppCtx.strokeStyle = '#64748b'; ppCtx.lineWidth = 3.5; ppCtx.fillStyle = '#0f172a';
-          ppCtx.fillRect(cylX - cylW / 2, cylTop, cylW, cylH);
-          ppCtx.strokeRect(cylX - cylW / 2, cylTop, cylW, cylH);
-
-          // Ignition flash at Top Dead Center
-          if (spd > 0 && Math.sin(phase) < -0.68) {
-            ppCtx.fillStyle = 'rgba(251, 146, 60, 0.7)';
-            ppCtx.fillRect(cylX - cylW / 2 + 3, cylTop + 3, cylW - 6, Math.max(6, pTop - cylTop - 4));
-            ppCtx.fillStyle = '#fef08a';
-            ppCtx.beginPath(); ppCtx.arc(cylX, cylTop + 12, 10, 0, Math.PI * 2); ppCtx.fill();
+        } else if (st === 4) { // Reciprocating Piston
+          const py = cy + Math.sin(animT * 7 * (0.2 + spd)) * 22;
+          ppCtx.strokeStyle = '#64748b'; ppCtx.lineWidth = 4;
+          ppCtx.strokeRect(w * 0.38, cy - 52, w * 0.24, 96);
+          ppCtx.fillStyle = '#94a3b8';
+          ppCtx.fillRect(w * 0.40, py - 14, w * 0.20, 22);
+          // Combustion spark at top dead center
+          if (Math.sin(animT * 7 * (0.2 + spd)) < -0.75 && spd > 0) {
+            ppCtx.fillStyle = '#fb923c';
+            ppCtx.beginPath(); ppCtx.arc(w * 0.5, cy - 36, 18, 0, Math.PI * 2); ppCtx.fill();
           }
-
-          // Piston crown
-          ppCtx.fillStyle = '#f59e0b';
-          ppCtx.fillRect(cylX - cylW / 2 + 4, pTop, cylW - 8, 20);
-          ppCtx.strokeStyle = '#fef3c7'; ppCtx.lineWidth = 1.2;
-          ppCtx.beginPath(); ppCtx.moveTo(cylX - cylW / 2 + 5, pTop + 6); ppCtx.lineTo(cylX + cylW / 2 - 5, pTop + 6); ppCtx.stroke();
-
-          // Connecting rod
-          ppCtx.strokeStyle = '#cbd5e1'; ppCtx.lineWidth = 4;
-          ppCtx.beginPath(); ppCtx.moveTo(cylX, pTop + 20); ppCtx.lineTo(pinX, pinY); ppCtx.stroke();
-
-          // Crank flywheel beside it
-          drawGear(ppCtx, w * 0.68, cy + 4, 34, 10, phase, '#1e293b', '#f59e0b');
-          ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 4;
-          ppCtx.beginPath(); ppCtx.moveTo(crankX, crankY); ppCtx.lineTo(w * 0.68, cy + 4); ppCtx.stroke();
-
-          // Crank circle
-          ppCtx.fillStyle = '#334155'; ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); ppCtx.arc(crankX, crankY, 19, 0, Math.PI * 2); ppCtx.fill(); ppCtx.stroke();
-          ppCtx.fillStyle = '#f59e0b'; ppCtx.beginPath(); ppCtx.arc(pinX, pinY, 4.5, 0, Math.PI * 2); ppCtx.fill();
-
-          drawLabel(ppCtx, '4-Stroke CI Piston', cylX, cy + 82, '#fbbf24');
-          drawLabel(ppCtx, 'Crank → Shaft', w * 0.68, cy + 56, '#fde68a');
+          drawLabel(ppCtx, '4-Stroke CI Piston (No Turbine!)', w * 0.5, cy + 68, '#fbbf24');
         } else if (st === 5) {
-          const leftBox = [[w * 0.20, cy - 34], [w * 0.20 + 82, cy - 34], [w * 0.20 + 82, cy + 34], [w * 0.20, cy + 34], [w * 0.20, cy - 34]];
-          const rightBox = [[w * 0.54, cy - 34], [w * 0.54 + 82, cy - 34], [w * 0.54 + 82, cy + 34], [w * 0.54, cy + 34], [w * 0.54, cy - 34]];
-          ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 6; ppCtx.strokeRect(w * 0.20, cy - 34, 82, 68);
-          ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 6; ppCtx.strokeRect(w * 0.54, cy - 34, 82, 68);
-          drawFlowDots(ppCtx, leftBox, 6, spd > 0 ? 0.45 + 0.55 * spd : 0, '#e0f2fe', 3);
-          drawFlowDots(ppCtx, rightBox, 6, spd > 0 ? 0.45 + 0.55 * spd : 0, '#fef08a', 3);
-          drawLabel(ppCtx, 'Water Jacket', w * 0.20 + 41, cy + 56, '#38bdf8');
-          drawLabel(ppCtx, 'Oil Lube Loop', w * 0.54 + 41, cy + 56, '#fbbf24');
+          ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 6; ppCtx.strokeRect(w * 0.24, cy - 34, 80, 68);
+          ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 6; ppCtx.strokeRect(w * 0.54, cy - 34, 80, 68);
+          drawLabel(ppCtx, 'Water Jacket', w * 0.34, cy + 56, '#38bdf8');
+          drawLabel(ppCtx, 'Oil Lube Loop', w * 0.64, cy + 56, '#fbbf24');
         } else if (st === 6) {
-          drawGear(ppCtx, w * 0.34, cy, 30, 8, animT * 4.2 * spd, '#1e293b', '#10b981');
-          ppCtx.fillStyle = '#334155'; ppCtx.strokeStyle = '#64748b'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.54, cy - 22, 86, 44, 18); ppCtx.fill(); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.46, cy], [w * 0.88, cy]], 5, spd > 0 ? 0.65 + spd : 0, '#cbd5e1', 3);
-          drawLabel(ppCtx, 'Governor (50 Hz)', w * 0.34, cy + 56, '#6ee7b7');
-          drawLabel(ppCtx, 'Exhaust Silencer', w * 0.54 + 43, cy + 56, '#cbd5e1');
+          drawGear(ppCtx, w * 0.36, cy, 30, 8, animT * 4 * spd, '#1e293b', '#10b981');
+          ppCtx.fillStyle = '#334155'; ppCtx.beginPath(); ppCtx.roundRect(w * 0.56, cy - 22, 82, 44, 18); ppCtx.fill();
+          drawLabel(ppCtx, 'Governor (50 Hz)', w * 0.36, cy + 56, '#6ee7b7');
+          drawLabel(ppCtx, 'Exhaust Silencer', w * 0.66, cy + 56, '#cbd5e1');
         } else if (st === 7) {
           drawAlternatorScene(ppCtx, w, h, spd, 'Direct Gen');
         }
@@ -2713,274 +2617,165 @@
 
       /* ---------- WIND ---------- */
       else if (p.id === 'wind') {
-        if (st === 1) { // Upgraded Anemometer + Wind Vane + Yaw Drive!
-          const windRate = Math.max(0.15, pp.input / 100);
-          // Animated wind streaks across entire stage
-          for (let s = 0; s < 7; s++) {
-            const prog = (animT * (0.45 + 1.15 * windRate) + s / 7) % 1;
-            const wx = prog * (w + 30) - 30;
-            const wy = cy - 58 + s * 19;
-            ppCtx.strokeStyle = pp.input > 90 ? 'rgba(251,113,133,0.45)' : 'rgba(56,189,248,0.34)';
-            ppCtx.lineWidth = 1.8;
-            ppCtx.beginPath(); ppCtx.moveTo(wx, wy); ppCtx.lineTo(wx + 24, wy); ppCtx.stroke();
-          }
-          // Tower mast + rotating yaw ring
-          const cx = w * 0.54, baseY = cy + 62, nacY = cy - 2;
-          ppCtx.fillStyle = '#334155';
-          ppCtx.beginPath();
-          ppCtx.moveTo(cx - 8, nacY + 12); ppCtx.lineTo(cx + 8, nacY + 12);
-          ppCtx.lineTo(cx + 18, baseY); ppCtx.lineTo(cx - 18, baseY);
-          ppCtx.closePath(); ppCtx.fill();
-
-          // Yaw Drive Ring + oscillating rotation indicator
-          ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 3;
-          ppCtx.beginPath(); ppCtx.ellipse(cx, nacY + 12, 22, 6, 0, 0, Math.PI * 2); ppCtx.stroke();
-          const yawAng = Math.sin(animT * 1.4) * 0.14;
-          ppCtx.save();
-          ppCtx.translate(cx, nacY);
-          ppCtx.rotate(yawAng);
-
-          // Nacelle housing
-          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); rr(ppCtx, -32, -16, 68, 28, 12); ppCtx.fill(); ppCtx.stroke();
-
-          // Rotor nose & blades on left edge
-          ppCtx.fillStyle = '#38bdf8';
-          ppCtx.beginPath(); ppCtx.arc(-32, -2, 8, 0, Math.PI * 2); ppCtx.fill();
-
-          // Spinning 3-cup Anemometer on top
-          ppCtx.strokeStyle = '#94a3b8'; ppCtx.lineWidth = 2.5;
-          ppCtx.beginPath(); ppCtx.moveTo(12, -16); ppCtx.lineTo(12, -38); ppCtx.stroke();
-          const anRot = animT * (2 + 6 * windRate);
-          for (let c = 0; c < 3; c++) {
-            const ca = anRot + (c * Math.PI * 2) / 3;
-            const cupX = 12 + Math.cos(ca) * 14;
-            ppCtx.strokeStyle = '#cbd5e1'; ppCtx.lineWidth = 1.6;
-            ppCtx.beginPath(); ppCtx.moveTo(12, -38); ppCtx.lineTo(cupX, -38); ppCtx.stroke();
-            ppCtx.fillStyle = c === 0 ? '#22d3ee' : '#e2e8f0';
-            ppCtx.beginPath(); ppCtx.arc(cupX, -38, 4, 0, Math.PI * 2); ppCtx.fill();
-          }
-
-          // Oscillating Wind Vane tail arrow behind nacelle
-          const vaneWave = Math.sin(animT * 2.2) * 0.12;
-          ppCtx.save();
-          ppCtx.translate(28, -16);
-          ppCtx.rotate(vaneWave);
-          ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 2.8;
-          ppCtx.beginPath(); ppCtx.moveTo(0, 0); ppCtx.lineTo(0, -18); ppCtx.moveTo(-14, -18); ppCtx.lineTo(18, -18); ppCtx.stroke();
-          ppCtx.fillStyle = '#f59e0b';
-          ppCtx.beginPath(); ppCtx.moveTo(22, -18); ppCtx.lineTo(13, -24); ppCtx.lineTo(13, -12); ppCtx.closePath(); ppCtx.fill();
-          ppCtx.restore();
-          ppCtx.restore();
-
-          // Small legend badge left
-          drawLabel(ppCtx, 'WIND →', w * 0.18, cy - 8, '#38bdf8', 11);
-          drawLabel(ppCtx, `Speed: ${pp.input}%`, w * 0.18, cy + 8, '#fde68a', 9.5);
-          drawLabel(ppCtx, 'Anemometer • Vane • Yaw Drive', w * 0.5, cy + 80, '#22d3ee', 10);
-        } else if (st === 2) { // Pitch Control & Airfoil Blades
-          const windRate = Math.max(0.15, pp.input / 100);
-          for (let s = 0; s < 5; s++) {
-            const prog = (animT * (0.5 + windRate) + s / 5) % 1;
-            const wx = prog * (w + 20) - 20, wy = cy - 42 + s * 21;
-            ppCtx.strokeStyle = pp.input > 90 ? 'rgba(244,63,94,0.45)' : 'rgba(56,189,248,0.38)';
-            ppCtx.lineWidth = 1.8;
-            ppCtx.beginPath(); ppCtx.moveTo(wx, wy); ppCtx.lineTo(wx + 28, wy); ppCtx.stroke();
-          }
-          const targetRot = pp.input > 90 ? Math.PI / 2.25 : -0.22 + Math.sin(animT * 1.5) * 0.05;
+        if (st === 1) {
+          drawTurbineWheel(ppCtx, w * 0.36, cy, 24, 3, animT * 5 * spd, '#22d3ee');
+          ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 4;
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.56, cy); ppCtx.lineTo(w * 0.78, cy); ppCtx.stroke();
+          drawLabel(ppCtx, 'Anemometer & Yaw Drive', w * 0.5, cy + 56, '#22d3ee');
+        } else if (st === 2) {
           ppCtx.save();
           ppCtx.translate(w * 0.5, cy);
-          ppCtx.rotate(targetRot);
+          ppCtx.rotate(pp.input > 90 ? Math.PI / 2.2 : -0.25);
           ppCtx.fillStyle = pp.input > 90 ? '#f43f5e' : '#38bdf8';
-          ppCtx.beginPath();
-          ppCtx.moveTo(-56, 4); ppCtx.quadraticCurveTo(-15, -24, 58, 0); ppCtx.quadraticCurveTo(-10, 14, -56, 4);
-          ppCtx.closePath(); ppCtx.fill();
+          ppCtx.beginPath(); ppCtx.ellipse(0, 0, 56, 16, 0, 0, Math.PI * 2); ppCtx.fill();
           ppCtx.restore();
-          drawLabel(ppCtx, pp.input > 90 ? 'Pitch Feathering (Aandhi Brake!)' : 'Airfoil Lift Angle', w * 0.5, cy + 62, pp.input > 90 ? '#fb7185' : '#38bdf8');
-        } else if (st === 3) { // 3-Blade Spinning Rotor + Tower
-          const hubX = w * 0.5, hubY = cy - 10;
-          ppCtx.fillStyle = '#334155';
-          ppCtx.beginPath(); ppCtx.moveTo(hubX - 6, hubY); ppCtx.lineTo(hubX + 6, hubY); ppCtx.lineTo(hubX + 14, cy + 56); ppCtx.lineTo(hubX - 14, cy + 56); ppCtx.closePath(); ppCtx.fill();
-          for (let s = 0; s < 6; s++) {
-            const prog = (animT * (0.4 + pp.input / 100) + s / 6) % 1;
-            const wx = prog * w;
-            ppCtx.strokeStyle = pp.input > 90 ? 'rgba(244,63,94,0.38)' : 'rgba(56,189,248,0.28)';
-            ppCtx.lineWidth = 1.6;
-            ppCtx.beginPath(); ppCtx.moveTo(wx, cy - 48 + s * 18); ppCtx.lineTo(wx + 24, cy - 48 + s * 18); ppCtx.stroke();
-          }
-          drawTurbineWheel(ppCtx, hubX, hubY, 54, 3, animT * (spd > 0 ? 3.2 * spd : 0), pp.input > 90 ? '#fb7185' : '#e2e8f0');
-          drawLabel(ppCtx, pp.input > 90 ? 'Cut-Out Brake Active!' : pp.input < 15 ? 'Below Cut-In Wind (<15%)' : '3-Blade Rotor (Power ∝ v³)', w * 0.5, cy + 72, pp.input > 90 ? '#fb7185' : '#22d3ee');
-        } else if (st === 4) { // Gearbox + Disc Brake
-          drawGear(ppCtx, w * 0.37, cy, 42, 12, animT * 1.6 * spd, '#1e293b', '#38bdf8');
-          drawGear(ppCtx, w * 0.63, cy, 22, 6, -animT * 3.2 * spd, '#1e293b', '#10b981');
-          if (pp.input > 90) {
-            ppCtx.fillStyle = 'rgba(244,63,94,0.85)';
-            ppCtx.fillRect(w * 0.37 - 48, cy - 10, 12, 20);
-            drawLabel(ppCtx, 'BRAKE ON!', w * 0.20, cy + 4, '#fda4af', 10);
-          }
+          drawLabel(ppCtx, pp.input > 90 ? 'Pitch Feathering (Aandhi Brake!)' : 'Airfoil Lift Angle', w * 0.5, cy + 60, pp.input > 90 ? '#fb7185' : '#38bdf8');
+        } else if (st === 3) {
+          drawTurbineWheel(ppCtx, w * 0.5, cy - 6, 52, 3, animT * 2.4 * spd, '#e2e8f0');
+          drawLabel(ppCtx, '3-Blade Rotor (Power ∝ v³)', w * 0.5, cy + 68, '#22d3ee');
+        } else if (st === 4) {
+          drawGear(ppCtx, w * 0.38, cy, 42, 12, animT * 1.4 * spd, '#1e293b', '#38bdf8');
+          drawGear(ppCtx, w * 0.62, cy, 22, 6, -animT * 2.8 * spd, '#1e293b', '#10b981');
           drawLabel(ppCtx, 'Slow → Fast Gearbox + Brake', w * 0.5, cy + 64, '#6ee7b7');
         } else if (st === 5) {
           drawAlternatorScene(ppCtx, w, h, spd, 'Nacelle');
         } else if (st === 6) {
           ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 2.5;
           ppCtx.beginPath();
-          for (let x = 0; x < 72; x++) {
-            const y = cy + Math.sin(x * 0.25 - animT * (spd > 0 ? 5.5 : 0)) * (8 + Math.sin(x * 0.1) * 12) * (spd > 0 ? 1 : 0.2);
-            if (x === 0) ppCtx.moveTo(w * 0.12 + x, y); else ppCtx.lineTo(w * 0.12 + x, y);
+          for (let x = 0; x < 70; x++) {
+            const y = cy + Math.sin(x * 0.25 + animT * 5) * (10 + Math.sin(x * 0.1) * 12);
+            if (x === 0) ppCtx.moveTo(w * 0.16 + x, y); else ppCtx.lineTo(w * 0.16 + x, y);
           }
           ppCtx.stroke();
-          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#3b82f6'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.42, cy - 24, 58, 48, 8); ppCtx.fill(); ppCtx.stroke();
-          drawLabel(ppCtx, 'DC', w * 0.42 + 29, cy + 4, '#93c5fd', 11);
+          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#3b82f6'; ppCtx.fillRect(w * 0.42, cy - 24, 52, 48); ppCtx.strokeRect(w * 0.42, cy - 24, 52, 48);
           ppCtx.strokeStyle = '#10b981'; ppCtx.lineWidth = 2.5;
           ppCtx.beginPath();
-          for (let x = 0; x < 72; x++) {
-            const y = cy + Math.sin(x * 0.22 - animT * (spd > 0 ? 6 : 0)) * (spd > 0 ? 18 : 0);
-            if (x === 0) ppCtx.moveTo(w * 0.65 + x, y); else ppCtx.lineTo(w * 0.65 + x, y);
+          for (let x = 0; x < 70; x++) {
+            const y = cy + Math.sin(x * 0.2 + animT * 6) * 18;
+            if (x === 0) ppCtx.moveTo(w * 0.62 + x, y); else ppCtx.lineTo(w * 0.62 + x, y);
           }
           ppCtx.stroke();
           drawLabel(ppCtx, 'AC → DC → Clean 50 Hz AC', w * 0.5, cy + 56, '#34d399');
         } else if (st === 7) {
-          // Tapered tower + animated power drop pulses + lightning arrester
-          ppCtx.fillStyle = '#334155';
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.46, cy - 48); ppCtx.lineTo(w * 0.54, cy - 48); ppCtx.lineTo(w * 0.58, cy + 48); ppCtx.lineTo(w * 0.42, cy + 48); ppCtx.closePath(); ppCtx.fill();
+          ppCtx.fillStyle = '#334155'; ppCtx.fillRect(w * 0.46, cy - 48, 28, 96);
           ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 3;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.5, cy - 46); ppCtx.lineTo(w * 0.5, cy + 48); ppCtx.stroke();
-          drawFlowDots(ppCtx, [[w * 0.5, cy - 46], [w * 0.5, cy + 48]], 5, spd > 0 ? 0.8 + spd : 0, '#fde047', 3);
-          // Flashing lightning bolt left side to earthing
-          if (Math.sin(animT * 6) > 0.72) {
-            ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 2.5;
-            ppCtx.beginPath(); ppCtx.moveTo(w * 0.34, cy - 64); ppCtx.lineTo(w * 0.42, cy - 46); ppCtx.lineTo(w * 0.38, cy - 44); ppCtx.lineTo(w * 0.46, cy - 30); ppCtx.stroke();
-          }
-          // Ground symbol
-          ppCtx.strokeStyle = '#34d399'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.43, cy + 54); ppCtx.lineTo(w * 0.57, cy + 54); ppCtx.moveTo(w * 0.46, cy + 59); ppCtx.lineTo(w * 0.54, cy + 59); ppCtx.stroke();
-          drawLabel(ppCtx, 'Tower Drop Cables + Lightning Safety', w * 0.5, cy + 74, '#fde68a');
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.5, cy - 48); ppCtx.lineTo(w * 0.5, cy + 48); ppCtx.stroke();
+          drawLabel(ppCtx, 'Tower Drop Cables + Lightning Safety', w * 0.5, cy + 68, '#fde68a');
         }
       }
 
       /* ---------- SOLAR ---------- */
       else if (p.id === 'solar') {
-        if (st === 1) {
+        if (st === 1) { // Sunlight / Cloud / Night
           if (pp.solarTime === 'din') {
             ppCtx.fillStyle = '#f59e0b'; ppCtx.beginPath(); ppCtx.arc(w * 0.24, cy - 42, 26, 0, Math.PI * 2); ppCtx.fill();
-            for (let i = 0; i < 6; i++) {
-              const p1 = (animT * 0.85 + i * 0.166) % 1;
-              ppCtx.fillStyle = '#fde047'; ppCtx.beginPath(); ppCtx.arc(w * 0.28 + p1 * (w * 0.36), cy - 34 + p1 * 62, 4, 0, Math.PI * 2); ppCtx.fill();
+            for (let i = 0; i < 5; i++) {
+              const p1 = (animT * 0.7 + i * 0.2) % 1;
+              ppCtx.fillStyle = '#fde047'; ppCtx.beginPath(); ppCtx.arc(w * 0.28 + p1 * 120, cy - 34 + p1 * 62, 4, 0, Math.PI * 2); ppCtx.fill();
             }
           } else if (pp.solarTime === 'baadal') {
             ppCtx.fillStyle = '#f59e0b'; ppCtx.beginPath(); ppCtx.arc(w * 0.24, cy - 42, 20, 0, Math.PI * 2); ppCtx.fill();
-            const drift = Math.sin(animT * 1.2) * 8;
-            ppCtx.fillStyle = '#64748b'; ppCtx.beginPath(); ppCtx.arc(w * 0.30 + drift, cy - 34, 24, 0, Math.PI * 2); ppCtx.arc(w * 0.36 + drift, cy - 30, 18, 0, Math.PI * 2); ppCtx.fill();
-            for (let i = 0; i < 3; i++) {
-              const p1 = (animT * 0.55 + i * 0.33) % 1;
-              ppCtx.fillStyle = '#fde68a'; ppCtx.beginPath(); ppCtx.arc(w * 0.34 + p1 * (w * 0.3), cy - 22 + p1 * 50, 3, 0, Math.PI * 2); ppCtx.fill();
-            }
+            ppCtx.fillStyle = '#64748b'; ppCtx.beginPath(); ppCtx.arc(w * 0.30, cy - 34, 24, 0, Math.PI * 2); ppCtx.arc(w * 0.36, cy - 30, 18, 0, Math.PI * 2); ppCtx.fill();
           } else {
             ppCtx.fillStyle = '#e2e8f0'; ppCtx.beginPath(); ppCtx.arc(w * 0.24, cy - 42, 18, 0, Math.PI * 2); ppCtx.fill();
           }
+          // Tilted solar panel
           ppCtx.fillStyle = '#1e3a8a'; ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 2.5;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.48, cy + 30); ppCtx.lineTo(w * 0.78, cy + 8); ppCtx.lineTo(w * 0.82, cy + 20); ppCtx.lineTo(w * 0.52, cy + 42); ppCtx.closePath(); ppCtx.fill(); ppCtx.stroke();
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.48, cy + 30); ppCtx.lineTo(w * 0.76, cy + 8); ppCtx.lineTo(w * 0.80, cy + 20); ppCtx.lineTo(w * 0.52, cy + 42); ppCtx.closePath(); ppCtx.fill(); ppCtx.stroke();
           drawLabel(ppCtx, `Mode: ${pp.solarTime.toUpperCase()}`, w * 0.5, cy + 68, '#fde68a');
-        } else if (st === 2) {
+        } else if (st === 2) { // PV Array Silicon Grid
           ppCtx.fillStyle = '#172554'; ppCtx.strokeStyle = '#3b82f6'; ppCtx.lineWidth = 2;
-          ppCtx.fillRect(w * 0.20, cy - 44, w * 0.60, 84); ppCtx.strokeRect(w * 0.20, cy - 44, w * 0.60, 84);
-          for (let i = 1; i < 4; i++) { ppCtx.beginPath(); ppCtx.moveTo(w * 0.20 + i * (w * 0.15), cy - 44); ppCtx.lineTo(w * 0.20 + i * (w * 0.15), cy + 40); ppCtx.stroke(); }
-          for (let j = 1; j < 3; j++) { ppCtx.beginPath(); ppCtx.moveTo(w * 0.20, cy - 44 + j * 28); ppCtx.lineTo(w * 0.80, cy - 44 + j * 28); ppCtx.stroke(); }
-          if (spd > 0) drawFlowDots(ppCtx, [[w * 0.20, cy + 40], [w * 0.88, cy + 40]], 5, 0.7 + spd, '#fde047', 3);
-          drawLabel(ppCtx, 'Silicon PV Array → 0 Hz DC', w * 0.5, cy + 64, '#60a5fa');
-        } else if (st === 3) {
-          // 3 incoming strings -> Combiner Box -> DC output
-          for (let s = -1; s <= 1; s++) {
-            const sy = cy + s * 20;
-            ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 2.5;
-            ppCtx.beginPath(); ppCtx.moveTo(w * 0.10, sy); ppCtx.lineTo(w * 0.35, sy); ppCtx.stroke();
-            if (spd > 0) drawFlowDots(ppCtx, [[w * 0.10, sy], [w * 0.35, sy]], 2, 0.8 + spd, '#fde047', 2.8);
-          }
+          ppCtx.fillRect(w * 0.22, cy - 44, w * 0.56, 84); ppCtx.strokeRect(w * 0.22, cy - 44, w * 0.56, 84);
+          for (let i = 1; i < 4; i++) { ppCtx.beginPath(); ppCtx.moveTo(w * 0.22 + i * (w * 0.14), cy - 44); ppCtx.lineTo(w * 0.22 + i * (w * 0.14), cy + 40); ppCtx.stroke(); }
+          for (let j = 1; j < 3; j++) { ppCtx.beginPath(); ppCtx.moveTo(w * 0.22, cy - 44 + j * 28); ppCtx.lineTo(w * 0.78, cy - 44 + j * 28); ppCtx.stroke(); }
+          drawLabel(ppCtx, 'Silicon PV Array → 0 Hz DC', w * 0.5, cy + 62, '#60a5fa');
+        } else if (st === 3) { // Combiner Box
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#f59e0b'; ppCtx.lineWidth = 2.5;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.35, cy - 36, w * 0.30, 72, 10); ppCtx.fill(); ppCtx.stroke();
-          drawLabel(ppCtx, 'DC Fuse / MCB', w * 0.5, cy - 6, '#fde68a', 10);
-          drawLabel(ppCtx, 'SPD Surge', w * 0.5, cy + 12, '#34d399', 9.5);
-          ppCtx.strokeStyle = '#10b981'; ppCtx.lineWidth = 3;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.65, cy); ppCtx.lineTo(w * 0.90, cy); ppCtx.stroke();
-          if (spd > 0) drawFlowDots(ppCtx, [[w * 0.65, cy], [w * 0.90, cy]], 3, 0.9 + spd, '#6ee7b7', 3);
-          drawLabel(ppCtx, 'Combiner Box + DC Protection', w * 0.5, cy + 56, '#fbbf24');
-        } else if (st === 4) {
+          ppCtx.fillRect(w * 0.36, cy - 36, w * 0.28, 72); ppCtx.strokeRect(w * 0.36, cy - 36, w * 0.28, 72);
+          drawLabel(ppCtx, 'DC Fuse/MCB', w * 0.5, cy + 4, '#fde68a', 11);
+          drawLabel(ppCtx, 'Combiner Box + SPD', w * 0.5, cy + 56, '#fbbf24');
+        } else if (st === 4) { // MPPT P-V curve
           ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 3;
           ppCtx.beginPath();
           for (let i = 0; i <= 80; i++) {
             const nx = i / 80;
-            const y = cy + 36 - Math.sin(nx * Math.PI) * 76 * (0.25 + 0.75 * spd);
+            const y = cy + 36 - Math.sin(nx * Math.PI) * 76 * (0.3 + 0.7 * spd);
             if (i === 0) ppCtx.moveTo(w * 0.16 + nx * w * 0.68, y); else ppCtx.lineTo(w * 0.16 + nx * w * 0.68, y);
           }
           ppCtx.stroke();
-          const pulseR = 6 + (spd > 0 ? Math.sin(animT * 6) * 2.5 : 0);
-          const peakY = cy + 36 - 76 * (0.25 + 0.75 * spd);
-          ppCtx.fillStyle = '#10b981'; ppCtx.beginPath(); ppCtx.arc(w * 0.5, peakY, pulseR, 0, Math.PI * 2); ppCtx.fill();
+          ppCtx.fillStyle = '#10b981'; ppCtx.beginPath(); ppCtx.arc(w * 0.5, cy + 36 - 76 * (0.3 + 0.7 * spd), 7, 0, Math.PI * 2); ppCtx.fill();
           drawLabel(ppCtx, 'MPPT Locked at Peak Power!', w * 0.5, cy + 62, '#34d399');
-        } else if (st === 5) {
+        } else if (st === 5) { // Battery Bank
           ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = pp.solarBat ? '#10b981' : '#475569'; ppCtx.lineWidth = 3;
-          ppCtx.fillRect(w * 0.30, cy - 34, w * 0.40, 68); ppCtx.strokeRect(w * 0.30, cy - 34, w * 0.40, 68);
+          ppCtx.fillRect(w * 0.32, cy - 34, w * 0.36, 68); ppCtx.strokeRect(w * 0.32, cy - 34, w * 0.36, 68);
           if (pp.solarBat) {
-            const fillW = (w * 0.36) * (0.4 + 0.5 * (0.5 + 0.5 * Math.sin(animT * 2)));
+            const fillW = (w * 0.32) * (0.4 + 0.5 * (0.5 + 0.5 * Math.sin(animT * 2)));
             ppCtx.fillStyle = pp.solarTime === 'raat' ? '#f59e0b' : '#10b981';
-            ppCtx.fillRect(w * 0.32, cy - 26, fillW, 52);
+            ppCtx.fillRect(w * 0.34, cy - 26, fillW, 52);
           }
           drawLabel(ppCtx, pp.solarBat ? (pp.solarTime === 'raat' ? 'Battery Discharging!' : 'Battery Charging') : 'Battery OFF', w * 0.5, cy + 56, '#6ee7b7');
-        } else if (st === 6) {
+        } else if (st === 6) { // H-Bridge Inverter
           ppCtx.strokeStyle = '#38bdf8'; ppCtx.lineWidth = 3;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.10, cy); ppCtx.lineTo(w * 0.36, cy); ppCtx.stroke();
-          if (spd > 0) drawFlowDots(ppCtx, [[w * 0.10, cy], [w * 0.36, cy]], 3, 0.9 + spd, '#fde047', 3);
-          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#3b82f6'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.38, cy - 28, 62, 56, 8); ppCtx.fill(); ppCtx.stroke();
-          drawLabel(ppCtx, 'IGBT', w * 0.38 + 31, cy + 4, '#93c5fd', 11);
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.14, cy); ppCtx.lineTo(w * 0.38, cy); ppCtx.stroke();
+          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#3b82f6'; ppCtx.fillRect(w * 0.40, cy - 28, 60, 56); ppCtx.strokeRect(w * 0.40, cy - 28, 60, 56);
+          drawLabel(ppCtx, 'IGBT', w * 0.40 + 30, cy + 4, '#93c5fd', 11);
           ppCtx.strokeStyle = '#10b981'; ppCtx.lineWidth = 3;
           ppCtx.beginPath();
-          for (let x = 0; x < 72; x++) {
-            const y = cy + Math.sin(x * 0.25 - animT * (spd > 0 ? 6 : 0)) * (spd > 0 ? 20 : 0);
+          for (let x = 0; x < 70; x++) {
+            const y = cy + Math.sin(x * 0.25 + animT * 6) * 20;
             if (x === 0) ppCtx.moveTo(w * 0.62 + x, y); else ppCtx.lineTo(w * 0.62 + x, y);
           }
           ppCtx.stroke();
           drawLabel(ppCtx, 'DC (0 Hz) → PWM AC (50 Hz)', w * 0.5, cy + 58, '#34d399');
-        } else if (st === 7) {
-          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#22d3ee'; ppCtx.lineWidth = 2;
-          ppCtx.beginPath(); rr(ppCtx, w * 0.16, cy - 22, 74, 44, 8); ppCtx.fill(); ppCtx.stroke();
-          drawLabel(ppCtx, 'LC Filter', w * 0.16 + 37, cy + 4, '#67e8f9', 10);
-          const relayOpen = pp.solarTime === 'raat' && !pp.solarBat;
-          ppCtx.strokeStyle = relayOpen ? '#f43f5e' : '#10b981'; ppCtx.lineWidth = 4;
-          ppCtx.beginPath(); ppCtx.moveTo(w * 0.56, cy); ppCtx.lineTo(w * 0.74, cy - (relayOpen ? 24 : 0)); ppCtx.stroke();
-          ppCtx.fillStyle = '#e2e8f0';
-          ppCtx.beginPath(); ppCtx.arc(w * 0.56, cy, 4, 0, Math.PI * 2); ppCtx.arc(w * 0.74, cy, 4, 0, Math.PI * 2); ppCtx.fill();
-          if (!relayOpen && spd > 0) drawFlowDots(ppCtx, [[w * 0.44, cy], [w * 0.88, cy]], 5, 0.8 + spd, '#6ee7b7', 3);
-          drawLabel(ppCtx, relayOpen ? 'Relay OPEN (Safe)' : 'Anti-Islanding Relay CLOSED', w * 0.65, cy + 46, relayOpen ? '#fda4af' : '#34d399');
-        }
-      }
-
-      // Bottom / Scope waveform (ALWAYS updates on ALL 56 steps including Step 8!)
-      const ww = ppW.width / dpr, wh = 74;
-      if (ww > 10) {
-        ppWCtx.clearRect(0, 0, ww, wh);
-        ppWCtx.strokeStyle = 'rgba(148,163,184,0.16)'; ppWCtx.lineWidth = 1;
-        ppWCtx.beginPath(); ppWCtx.moveTo(0, wh / 2); ppWCtx.lineTo(ww, wh / 2); ppWCtx.stroke();
-        const amp = Math.min(24, (m.useful / 65) * 24);
-        if (p.id === "solar") {
-          ppWCtx.strokeStyle = "#f59e0b"; ppWCtx.lineWidth = 2.2;
-          ppWCtx.beginPath(); ppWCtx.moveTo(0, wh * 0.25); ppWCtx.lineTo(ww, wh * 0.25); ppWCtx.stroke();
-          ppWCtx.strokeStyle = m.useful > 0 ? "#38bdf8" : "#475569"; ppWCtx.lineWidth = 2.2; ppWCtx.beginPath();
-          for (let x = 0; x < ww; x++) {
-            const y = wh * 0.68 + Math.sin(x * 0.045 - animT * 6) * (amp * 0.72);
-            if (x === 0) ppWCtx.moveTo(x, y); else ppWCtx.lineTo(x, y);
-          }
-          ppWCtx.stroke();
-        } else {
-          ppWCtx.strokeStyle = m.useful > 0 ? "#38bdf8" : "#475569"; ppWCtx.lineWidth = 2.5; ppWCtx.beginPath();
-          for (let x = 0; x < ww; x++) {
-            const y = wh / 2 + Math.sin(x * 0.045 - animT * 6.5) * amp;
-            if (x === 0) ppWCtx.moveTo(x, y); else ppWCtx.lineTo(x, y);
-          }
-          ppWCtx.stroke();
+        } else if (st === 7) { // LC Filter + Anti-Islanding Relay
+          ppCtx.fillStyle = '#1e293b'; ppCtx.strokeStyle = '#22d3ee'; ppCtx.fillRect(w * 0.20, cy - 22, 70, 44); ppCtx.strokeRect(w * 0.20, cy - 22, 70, 44);
+          drawLabel(ppCtx, 'LC Filter', w * 0.20 + 35, cy + 4, '#67e8f9', 10);
+          ppCtx.strokeStyle = '#10b981'; ppCtx.lineWidth = 4;
+          ppCtx.beginPath(); ppCtx.moveTo(w * 0.58, cy); ppCtx.lineTo(w * 0.74, cy - (pp.solarTime === 'raat' && !pp.solarBat ? 22 : 0)); ppCtx.stroke();
+          drawLabel(ppCtx, 'Anti-Islanding Relay', w * 0.66, cy + 46, '#34d399');
+        } else if (st === 8) {
+          drawGridBulbScene(ppCtx, w, h, m);
         }
       }
     }
+
+    function drawWaveScope() {
+      const w = ppW.width / (Math.min(window.devicePixelRatio || 1, 2));
+      const h = 74;
+      if (w < 10) return;
+      ppWCtx.clearRect(0, 0, w, h);
+
+      const p = PP_PLANTS[pp.pIdx];
+      const m = ppMetrics(p.id, pp.input);
+      const amp = Math.min(26, Math.max(0, (m.useful / 65) * 26));
+
+      if (p.id === 'solar') {
+        // DC straight trace top
+        ppWCtx.strokeStyle = '#3b82f6'; ppWCtx.lineWidth = 2.5;
+        ppWCtx.beginPath();
+        const dcY = 20 - (amp > 0 ? 6 : 0);
+        ppWCtx.moveTo(0, dcY); ppWCtx.lineTo(w, dcY); ppWCtx.stroke();
+        // AC sine trace bottom
+        ppWCtx.strokeStyle = '#10b981'; ppWCtx.lineWidth = 2.5;
+        ppWCtx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const y = 52 + Math.sin(x * 0.045 - animT * 6) * (amp * 0.62);
+          if (x === 0) ppWCtx.moveTo(x, y); else ppWCtx.lineTo(x, y);
+        }
+        ppWCtx.stroke();
+      } else {
+        ppWCtx.strokeStyle = m.useful > 0 ? '#22d3ee' : '#475569';
+        ppWCtx.lineWidth = 2.8;
+        ppWCtx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const y = h / 2 + Math.sin(x * 0.042 - animT * 6.5) * amp;
+          if (x === 0) ppWCtx.moveTo(x, y); else ppWCtx.lineTo(x, y);
+        }
+        ppWCtx.stroke();
+      }
+    }
+
+
 
     function drawTXFrame() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2), w = txC.width / dpr, h = txC.height / dpr;
@@ -3059,7 +2854,7 @@
 
     function animate() {
       animT += 0.016;
-      if (S.view === "power") drawPPFrame();
+      if (S.view === "power") { drawPPFrame(); drawWaveScope(); }
       if (S.view === "tx") drawTXFrame();
       requestAnimationFrame(animate);
     }
