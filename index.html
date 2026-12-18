@@ -2004,32 +2004,320 @@
       ctx.fillStyle = "#0b1120"; ctx.beginPath(); ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     }
 
-    function drawPPFrame() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2), w = ppC.width / dpr, h = ppC.height / dpr;
-      ppCtx.clearRect(0, 0, w, h);
-      const p = PP_PLANTS[pp.pIdx], m = ppMetrics(p.id, pp.input), cy = h / 2;
-      ppCtx.textAlign = "center"; ppCtx.font = "700 11px sans-serif";
+    function drawStepBadge(ctx, x, y, stepNum, label, activeCol) {
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
+      ctx.strokeStyle = activeCol || "#38bdf8";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(x, y, 128, 22, 11);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "800 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`S${stepNum}: ${label}`, x + 64, y + 14.5);
+      ctx.restore();
+    }
 
-      if (p.id === "solar") {
-        ppCtx.fillStyle = pp.solarTime === "raat" ? "#cbd5e1" : "#f59e0b";
-        ppCtx.beginPath(); ppCtx.arc(w * 0.22, cy - 36, pp.solarTime === "raat" ? 15 : 22, 0, Math.PI * 2); ppCtx.fill();
-        ppCtx.fillStyle = "#172554"; ppCtx.strokeStyle = "#38bdf8"; ppCtx.lineWidth = 2;
-        ppCtx.fillRect(w * 0.35, cy - 18, 92, 52); ppCtx.strokeRect(w * 0.35, cy - 18, 92, 52);
-        ppCtx.fillStyle = m.useful > 0 ? "#fde047" : "#334155";
-        ppCtx.beginPath(); ppCtx.arc(w * 0.8, cy + 4, 18, 0, Math.PI * 2); ppCtx.fill();
-        ppCtx.fillStyle = "#7dd3fc"; ppCtx.fillText(`${p.steps[pp.sIdx].s} • Useful ~${m.useful}%`, w / 2, h - 18);
-      } else if (p.id === "nuclear" && pp.scram) {
-        ppCtx.fillStyle = "#fb7185";
-        ppCtx.fillRect(w * 0.38, cy - 30, 14, 62); ppCtx.fillRect(w * 0.48, cy - 30, 14, 62); ppCtx.fillRect(w * 0.58, cy - 30, 14, 62);
-        ppCtx.fillText("SCRAM ACTIVE — RODS INSERTED (0%)", w / 2, h - 18);
+    function drawBulbGlow(ctx, bx, by, r, on, col) {
+      ctx.save();
+      if (on) {
+        const g = ctx.createRadialGradient(bx, by, 2, bx, by, r * 2.6);
+        g.addColorStop(0, "rgba(253, 224, 71, 0.55)");
+        g.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(bx, by, r * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = on ? (col || "#fde047") : "#1e293b";
+      ctx.strokeStyle = on ? "#fef08a" : "#475569";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPPFrame() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = ppC.width / dpr, h = ppC.height / dpr;
+      ppCtx.clearRect(0, 0, w, h);
+
+      const p = PP_PLANTS[pp.pIdx];
+      const st = p.steps[pp.sIdx];
+      const m = ppMetrics(p.id, pp.input);
+      const cy = h * 0.48;
+      const spd = Math.max(0, m.speed);
+      const activeFactor = m.useful > 0 ? Math.max(0.25, spd) : 0;
+
+      ppCtx.textAlign = "center";
+      drawStepBadge(ppCtx, 8, 8, pp.sIdx + 1, st.s, "#38bdf8");
+
+      if (p.id === "thermal") {
+        // Boiler furnace + rising/swirling steam & ember particles + turbine + alternator
+        const fx = w * 0.22, fy = cy + 8;
+        ppCtx.fillStyle = "#1e293b"; ppCtx.strokeStyle = "#64748b"; ppCtx.lineWidth = 2;
+        ppCtx.fillRect(fx - 34, fy - 34, 68, 68); ppCtx.strokeRect(fx - 34, fy - 34, 68, 68);
+
+        // Flickering flame
+        const flH = (14 + Math.sin(animT * 14) * 5) * Math.max(0.2, pp.input / 100);
+        ppCtx.fillStyle = "#f97316";
+        ppCtx.beginPath();
+        ppCtx.moveTo(fx - 18, fy + 24);
+        ppCtx.quadraticCurveTo(fx, fy + 24 - flH * 2.1, fx + 18, fy + 24);
+        ppCtx.fill();
+        ppCtx.fillStyle = "#fde047";
+        ppCtx.beginPath();
+        ppCtx.moveTo(fx - 9, fy + 24);
+        ppCtx.quadraticCurveTo(fx, fy + 24 - flH * 1.2, fx + 9, fy + 24);
+        ppCtx.fill();
+
+        // Swirling steam / spark particles moving toward turbine
+        const txX = w * 0.56, tyY = cy;
+        for (let i = 0; i < 12; i++) {
+          const prog = ((animT * (0.45 + 0.9 * activeFactor) + i / 12) % 1);
+          const px = fx + 34 + prog * (txX - fx - 54);
+          const py = (fy - 16) + Math.sin(prog * Math.PI * 2 + i * 1.3) * 14 - (1 - prog) * 10;
+          const isSuper = pp.superheat;
+          ppCtx.fillStyle = isSuper ? `rgba(251, 191, 36, ${0.9 - prog * 0.5})` : `rgba(186, 230, 253, ${0.85 - prog * 0.45})`;
+          ppCtx.beginPath();
+          ppCtx.arc(px, py, isSuper ? 3.5 : 4.5, 0, Math.PI * 2);
+          ppCtx.fill();
+        }
+
+        // Steam pipe + rotating turbine wheel + alternator
+        ppCtx.strokeStyle = pp.superheat ? "#fbbf24" : "#94a3b8";
+        ppCtx.lineWidth = 3;
+        ppCtx.beginPath(); ppCtx.moveTo(fx + 34, fy - 14); ppCtx.lineTo(txX, tyY); ppCtx.stroke();
+
+        drawWheel(ppCtx, txX, tyY, 28, 8, animT * 6 * activeFactor, pp.superheat ? "#fbbf24" : "#38bdf8");
+        ppCtx.strokeStyle = "#94a3b8"; ppCtx.lineWidth = 4;
+        ppCtx.beginPath(); ppCtx.moveTo(txX + 26, tyY); ppCtx.lineTo(w * 0.81, tyY); ppCtx.stroke();
+        drawBulbGlow(ppCtx, w * 0.84, tyY, 16, m.useful > 0, "#34d399");
+        ppCtx.fillStyle = "#fde68a"; ppCtx.font = "700 10.5px sans-serif";
+        ppCtx.fillText(`${pp.superheat ? "Superheated Dry Steam" : "Wet Steam"} • ${m.rpm}`, w / 2, h - 12);
+      } else if (p.id === "nuclear") {
+        // Reactor vessel, fuel rods, control rods (SCRAM inserts them), coolant loop
+        const rx = w * 0.25, ry = cy;
+        ppCtx.strokeStyle = "#818cf8"; ppCtx.lineWidth = 2.5; ppCtx.fillStyle = "#0f172a";
+        ppCtx.beginPath(); ppCtx.roundRect(rx - 40, ry - 44, 80, 88, 16); ppCtx.fill(); ppCtx.stroke();
+
+        // Fuel rods (glowing when not SCRAM)
+        for (let r = -1; r <= 1; r++) {
+          ppCtx.fillStyle = pp.scram ? "#475569" : "#34d399";
+          ppCtx.fillRect(rx + r * 18 - 4, ry - 8, 8, 34);
+          // Control rods drop down on SCRAM
+          const drop = pp.scram ? 18 : -10 + Math.sin(animT * 2) * 2;
+          ppCtx.fillStyle = pp.scram ? "#fb7185" : "#94a3b8";
+          ppCtx.fillRect(rx + r * 18 - 3, ry - 38 + drop, 6, 22);
+        }
+
+        // Fission / energy pulses when active
+        if (!pp.scram && m.useful > 0) {
+          for (let k = 0; k < 7; k++) {
+            const t = (animT * 1.4 + k * 0.27) % 1;
+            const px = rx + 42 + t * (w * 0.44 - rx - 42);
+            const py = ry + Math.sin(t * Math.PI * 2 + k) * 14;
+            ppCtx.fillStyle = "#818cf8";
+            ppCtx.beginPath(); ppCtx.arc(px, py, 3.2, 0, Math.PI * 2); ppCtx.fill();
+          }
+        }
+
+        drawWheel(ppCtx, w * 0.58, ry, 26, 6, pp.scram ? 0 : animT * 5.5 * activeFactor, pp.scram ? "#64748b" : "#38bdf8");
+        drawBulbGlow(ppCtx, w * 0.83, ry, 16, !pp.scram && m.useful > 0, "#38bdf8");
+        ppCtx.fillStyle = pp.scram ? "#fda4af" : "#c7d2fe"; ppCtx.font = "700 10.5px sans-serif";
+        ppCtx.fillText(pp.scram ? "SCRAM: Control Rods Inserted (0%)" : `Fission Loop • ${m.rpm}`, w / 2, h - 12);
+      } else if (p.id === "hydro") {
+        // Dam wall, high/low reservoir head, falling water stream & droplets, Pelton/Francis wheel
+        const damX = w * 0.34, topY = cy - 46, botY = cy + 42;
+        const headLevel = pp.highHead ? topY + 6 : cy - 8;
+
+        // Reservoir water
+        ppCtx.fillStyle = "rgba(56, 189, 248, 0.25)";
+        ppCtx.fillRect(w * 0.08, headLevel, damX - w * 0.08, botY - headLevel);
+        // Dam wall
+        ppCtx.fillStyle = "#475569";
+        ppCtx.beginPath();
+        ppCtx.moveTo(damX - 10, topY - 4); ppCtx.lineTo(damX + 12, topY - 4);
+        ppCtx.lineTo(damX + 22, botY); ppCtx.lineTo(damX - 18, botY);
+        ppCtx.closePath(); ppCtx.fill();
+
+        // Falling water jet & droplets down penstock to turbine
+        const whX = w * 0.62, whY = cy + 16;
+        ppCtx.strokeStyle = "rgba(56, 189, 248, 0.35)"; ppCtx.lineWidth = 8;
+        ppCtx.beginPath(); ppCtx.moveTo(damX + 8, headLevel + 10); ppCtx.lineTo(whX, whY); ppCtx.stroke();
+
+        if (m.useful > 0) {
+          for (let d = 0; d < 10; d++) {
+            const prog = ((animT * (0.9 + 1.4 * activeFactor) + d / 10) % 1);
+            const dx = (damX + 8) + prog * (whX - damX - 8);
+            const dy = (headLevel + 10) + prog * prog * (whY - headLevel - 10);
+            ppCtx.fillStyle = "#7dd3fc";
+            ppCtx.beginPath(); ppCtx.arc(dx, dy, 3.6, 0, Math.PI * 2); ppCtx.fill();
+          }
+        }
+
+        drawWheel(ppCtx, whX, whY, 27, 8, animT * 5 * activeFactor, "#38bdf8");
+        drawBulbGlow(ppCtx, w * 0.85, whY - 6, 15, m.useful > 0, "#38bdf8");
+        ppCtx.fillStyle = "#bae6fd"; ppCtx.font = "700 10.5px sans-serif";
+        ppCtx.fillText(`${pp.highHead ? "High Head Jet" : "Low Head Flow"} • ${m.rpm}`, w / 2, h - 12);
+      } else if (p.id === "gas") {
+        // Compressor -> Combustor flame -> Gas turbine + optional HRSG steam loop
+        const compX = w * 0.22, combX = w * 0.45, turbX = w * 0.68, cy2 = cy;
+        drawWheel(ppCtx, compX, cy2, 22, 6, animT * 7 * activeFactor, "#94a3b8");
+
+        // Combustor chamber with pulsing flame
+        ppCtx.strokeStyle = "#f97316"; ppCtx.lineWidth = 2; ppCtx.fillStyle = "rgba(249,115,22,0.12)";
+        ppCtx.beginPath(); ppCtx.roundRect(combX - 24, cy2 - 22, 48, 44, 8); ppCtx.fill(); ppCtx.stroke();
+        const fRad = (7 + Math.sin(animT * 18) * 3) * Math.max(0.2, pp.input / 100);
+        ppCtx.fillStyle = "#fb923c";
+        ppCtx.beginPath(); ppCtx.arc(combX, cy2, fRad, 0, Math.PI * 2); ppCtx.fill();
+
+        // Hot gas stream particles
+        for (let g = 0; g < 8; g++) {
+          const prog = ((animT * (1.1 + 1.3 * activeFactor) + g / 8) % 1);
+          const gx = combX + 24 + prog * (turbX - combX - 36);
+          const gy = cy2 + Math.sin(prog * Math.PI * 3 + g) * 8;
+          ppCtx.fillStyle = pp.hrsg ? "#34d399" : "#fb923c";
+          ppCtx.beginPath(); ppCtx.arc(gx, gy, 3, 0, Math.PI * 2); ppCtx.fill();
+        }
+
+        drawWheel(ppCtx, turbX, cy2, 26, 7, animT * 7.5 * activeFactor, "#f97316");
+        drawBulbGlow(ppCtx, w * 0.87, cy2, 15, m.useful > 0, pp.hrsg ? "#34d399" : "#f59e0b");
+        ppCtx.fillStyle = "#fed7aa"; ppCtx.font = "700 10.5px sans-serif";
+        ppCtx.fillText(`${pp.hrsg ? "CCGT + HRSG Boost (~55%)" : "Simple Gas Cycle (~33%)"} • ${m.rpm}`, w / 2, h - 12);
+      } else if (p.id === "diesel") {
+        // Reciprocating piston going UP and DOWN in cylinder + connecting rod + rotating flywheel/alternator
+        const cylX = w * 0.30, cylTop = cy - 42, cylH = 74, cylW = 52;
+        ppCtx.strokeStyle = "#94a3b8"; ppCtx.lineWidth = 2.5; ppCtx.fillStyle = "#0f172a";
+        ppCtx.fillRect(cylX - cylW / 2, cylTop, cylW, cylH);
+        ppCtx.strokeRect(cylX - cylW / 2, cylTop, cylW, cylH);
+
+        const strokePhase = m.useful > 0 ? Math.sin(animT * (6 + 8 * activeFactor)) : 0;
+        const pistonY = cylTop + 26 + strokePhase * 15;
+
+        // Combustion flash near top dead center
+        if (m.useful > 0 && strokePhase < -0.65) {
+          ppCtx.fillStyle = "rgba(251, 191, 36, 0.45)";
+          ppCtx.fillRect(cylX - cylW / 2 + 3, cylTop + 3, cylW - 6, Math.max(4, pistonY - cylTop - 4));
+        }
+
+        // Piston crown + rings
+        ppCtx.fillStyle = "#f59e0b";
+        ppCtx.fillRect(cylX - cylW / 2 + 4, pistonY, cylW - 8, 16);
+        ppCtx.strokeStyle = "#fef3c7"; ppCtx.lineWidth = 1.2;
+        ppCtx.beginPath(); ppCtx.moveTo(cylX - cylW / 2 + 5, pistonY + 5); ppCtx.lineTo(cylX + cylW / 2 - 5, pistonY + 5); ppCtx.stroke();
+
+        // Crankshaft / flywheel & connecting rod
+        const crankX = w * 0.62, crankY = cy + 14;
+        const pinX = crankX + Math.cos(animT * 6 * activeFactor) * 14;
+        const pinY = crankY + Math.sin(animT * 6 * activeFactor) * 14;
+        ppCtx.strokeStyle = "#cbd5e1"; ppCtx.lineWidth = 3.5;
+        ppCtx.beginPath(); ppCtx.moveTo(cylX, pistonY + 16); ppCtx.lineTo(pinX, pinY); ppCtx.stroke();
+
+        drawWheel(ppCtx, crankX, crankY, 26, 6, animT * 6 * activeFactor, "#f59e0b");
+        drawBulbGlow(ppCtx, w * 0.85, crankY, 15, m.useful > 0, "#fde047");
+        ppCtx.fillStyle = "#fde68a"; ppCtx.font = "700 10.5px sans-serif";
+        ppCtx.fillText(`Piston Up/Down + Crank • ${m.rpm}`, w / 2, h - 12);
+      } else if (p.id === "wind") {
+        // Tower + 3 fast-spinning wind blades + wind streaks moving across rotor
+        const hubX = w * 0.36, hubY = cy - 6;
+        // Tower mast
+        ppCtx.fillStyle = "#334155";
+        ppCtx.beginPath();
+        ppCtx.moveTo(hubX - 5, hubY); ppCtx.lineTo(hubX + 5, hubY);
+        ppCtx.lineTo(hubX + 11, cy + 54); ppCtx.lineTo(hubX - 11, cy + 54);
+        ppCtx.closePath(); ppCtx.fill();
+
+        // Wind streaks
+        for (let s = 0; s < 7; s++) {
+          const prog = ((animT * (0.9 + 1.5 * (pp.input / 100)) + s / 7) % 1);
+          const wx = w * 0.06 + prog * (w * 0.55);
+          const wy = cy - 42 + s * 13;
+          ppCtx.strokeStyle = pp.input > 90 ? "rgba(251, 113, 133, 0.55)" : "rgba(56, 189, 248, 0.42)";
+          ppCtx.lineWidth = 1.8;
+          ppCtx.beginPath(); ppCtx.moveTo(wx, wy); ppCtx.lineTo(wx + 24, wy); ppCtx.stroke();
+        }
+
+        // 3 spinning blades
+        const bladeRot = animT * (m.useful > 0 ? 9 * activeFactor : 0.4);
+        ppCtx.save(); ppCtx.translate(hubX, hubY); ppCtx.rotate(bladeRot);
+        for (let b = 0; b < 3; b++) {
+          ppCtx.rotate((Math.PI * 2) / 3);
+          ppCtx.fillStyle = "#f1f5f9";
+          ppCtx.beginPath();
+          ppCtx.moveTo(0, -3); ppCtx.lineTo(48, -1.2); ppCtx.lineTo(50, 1.5); ppCtx.lineTo(0, 3);
+          ppCtx.closePath(); ppCtx.fill();
+        }
+        ppCtx.fillStyle = "#38bdf8"; ppCtx.beginPath(); ppCtx.arc(0, 0, 6, 0, Math.PI * 2); ppCtx.fill();
+        ppCtx.restore();
+
+        drawBulbGlow(ppCtx, w * 0.82, cy, 16, m.useful > 0, "#34d399");
+        ppCtx.fillStyle = "#a7f3d0"; ppCtx.font = "700 10.5px sans-serif";
+        ppCtx.fillText(`3-Blade Rotor • ${m.rpm}`, w / 2, h - 12);
       } else {
-        const col = p.id === "hydro" ? "#38bdf8" : p.id === "gas" ? "#f97316" : p.id === "diesel" ? "#f59e0b" : "#34d399";
-        drawWheel(ppCtx, w * 0.34, cy, 40, 7, animT * 4.5 * m.speed, col);
-        const cw = Math.max(8, Math.abs(Math.cos(animT * 3 * (0.2 + m.speed))) * 34);
-        ppCtx.strokeStyle = "#f59e0b"; ppCtx.lineWidth = 4; ppCtx.strokeRect(w * 0.68 - cw, cy - 26, cw * 2, 52);
-        ppCtx.fillStyle = "#e2e8f0"; ppCtx.fillText(`${p.steps[pp.sIdx].s} • ${m.rpm}`, w / 2, h - 18);
+        // Solar PV: Sun/Moon + glowing photons hitting panel + moving DC/AC current dots to inverter & bulb
+        const sunX = w * 0.16, sunY = cy - 38;
+        const panX = w * 0.22, panY = cy + 6, panW = 68, panH = 38;
+        const invX = w * 0.55, invY = cy + 8;
+        const bulbX = w * 0.83, bulbY = cy + 8;
+
+        // Sun / Moon
+        ppCtx.fillStyle = pp.solarTime === "raat" ? "#cbd5e1" : "#fbbf24";
+        ppCtx.beginPath(); ppCtx.arc(sunX, sunY, pp.solarTime === "raat" ? 13 : 18, 0, Math.PI * 2); ppCtx.fill();
+
+        // Glowing photons when daytime/cloudy
+        if (pp.solarTime !== "raat") {
+          for (let ph = 0; ph < 6; ph++) {
+            const prog = ((animT * (pp.solarTime === "baadal" ? 0.8 : 1.6) + ph / 6) % 1);
+            const px = sunX + 10 + prog * (panX + 20 - sunX - 10);
+            const py = sunY + 12 + prog * (panY - sunY - 8);
+            ppCtx.fillStyle = "#fde047";
+            ppCtx.beginPath(); ppCtx.arc(px, py, 3, 0, Math.PI * 2); ppCtx.fill();
+          }
+        }
+
+        // Solar Panel
+        ppCtx.fillStyle = "#172554"; ppCtx.strokeStyle = "#38bdf8"; ppCtx.lineWidth = 2;
+        ppCtx.fillRect(panX, panY, panW, panH); ppCtx.strokeRect(panX, panY, panW, panH);
+        ppCtx.strokeStyle = "rgba(125,211,252,0.35)"; ppCtx.lineWidth = 1;
+        ppCtx.beginPath();
+        ppCtx.moveTo(panX + panW / 2, panY); ppCtx.lineTo(panX + panW / 2, panY + panH);
+        ppCtx.moveTo(panX, panY + panH / 2); ppCtx.lineTo(panX + panW, panY + panH / 2);
+        ppCtx.stroke();
+
+        // Wire to Inverter & Bulb
+        ppCtx.strokeStyle = "#475569"; ppCtx.lineWidth = 2.5;
+        ppCtx.beginPath(); ppCtx.moveTo(panX + panW, panY + panH / 2); ppCtx.lineTo(invX - 20, invY);
+        ppCtx.moveTo(invX + 20, invY); ppCtx.lineTo(bulbX - 16, bulbY); ppCtx.stroke();
+
+        // Inverter box
+        ppCtx.fillStyle = "#1e1b4b"; ppCtx.strokeStyle = "#818cf8"; ppCtx.lineWidth = 2;
+        ppCtx.fillRect(invX - 20, invY - 16, 40, 32); ppCtx.strokeRect(invX - 20, invY - 16, 40, 32);
+        ppCtx.fillStyle = "#c7d2fe"; ppCtx.font = "800 9px sans-serif";
+        ppCtx.fillText("INV", invX, invY + 3);
+
+        // Current dots flowing when useful > 0
+        if (m.useful > 0) {
+          for (let c = 0; c < 8; c++) {
+            const prog = ((animT * 1.5 + c / 8) % 1);
+            const curX = (panX + panW) + prog * (bulbX - 16 - (panX + panW));
+            const isAcSide = curX > invX;
+            const curY = (panY + panH / 2) + (isAcSide ? Math.sin(prog * Math.PI * 6) * 5 : 0);
+            ppCtx.fillStyle = isAcSide ? "#38bdf8" : "#fbbf24";
+            ppCtx.beginPath(); ppCtx.arc(curX, curY, 3.2, 0, Math.PI * 2); ppCtx.fill();
+          }
+        }
+
+        drawBulbGlow(ppCtx, bulbX, bulbY, 15, m.useful > 0, "#fde047");
+        ppCtx.fillStyle = "#bae6fd"; ppCtx.font = "700 10.5px sans-serif";
+        ppCtx.fillText(`Photons → PV → Inverter → Load (~${m.useful}%)`, w / 2, h - 12);
       }
 
+      // Bottom / Scope waveform
       const ww = ppW.width / dpr, wh = 74;
       ppWCtx.clearRect(0, 0, ww, wh);
       const amp = Math.min(20, (m.useful / 65) * 20);
