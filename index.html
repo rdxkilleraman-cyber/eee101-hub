@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="author" content="Aman Singh" />
-  <meta name="hub-build" content="v3-exact-56step" />
+  <meta name="hub-build" content="v4-exact-56step-audio" />
   <title>EEE101 Protected Simulator Hub | Created by Aman Singh</title>
   <style>
     /* ===== Design Tokens & Dark Obsidian Theme ===== */
@@ -434,6 +434,84 @@
     .quiz-opt.correct { background: var(--emerald-soft); border-color: var(--emerald); color: #6ee7b7; }
     .quiz-opt.wrong { background: var(--rose-soft); border-color: var(--rose); color: #fda4af; }
 
+
+    /* ===== Audio / Voice Guide Bar ===== */
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.10));
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      border-radius: 13px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .audio-bar.speaking {
+      border-color: var(--emerald);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.28);
+    }
+    .audio-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .audio-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .audio-status {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .audio-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dim);
+      display: inline-block;
+    }
+    .audio-bar.speaking .audio-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: audPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes audPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+    .mini-spk-btn {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: var(--cyan-soft);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: var(--font);
+    }
+    .mini-spk-btn:active { transform: scale(0.95); }
+    .audio-note {
+      font-size: 10.5px;
+      color: var(--muted);
+      width: 100%;
+      margin-top: 2px;
+      display: none;
+    }
+    .audio-note.show { display: block; color: #fde68a; }
+
     /* Footer */
     .creator-footer {
       margin-top: 18px;
@@ -596,6 +674,21 @@
           <button class="btn btn-sm" id="ppNext" type="button">Agla ▶</button>
         </div>
 
+        <!-- Live Voice / Audio Explanation Bar -->
+        <div class="audio-bar" id="ppAudioBar">
+          <div class="audio-left">
+            <button class="btn btn-sm btn-emerald" id="btnPPSpeak" type="button">🔊 Suno</button>
+            <button class="btn btn-sm" id="btnPPAutoVoice" type="button">Auto Audio: OFF</button>
+            <button class="btn btn-sm" id="btnPPVoiceRate" type="button">1×</button>
+          </div>
+          <div class="audio-right">
+            <button class="btn btn-sm" id="btnPPVoiceLang" type="button" title="Switch voice language">हिंदी</button>
+            <span class="audio-status" id="ppAudioStatus"><span class="audio-dot"></span><span id="ppAudioStatusText">Ready</span></span>
+          </div>
+          <div class="audio-note" id="ppAudioNote"></div>
+        </div>
+
+
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
             <h3 style="margin:0;font-size:14.5px;font-weight:800;" id="ppExpTitle"></h3>
@@ -731,6 +824,18 @@
         </div>
 
         <div class="formula-box" id="txFormulaBox">E = 4.44 × f × N × Φm | V₂/V₁ = N₂/N₁ = I₁/I₂ = K</div>
+
+        <div class="audio-bar" id="txAudioBar" style="margin-top:-2px;">
+          <div class="audio-left">
+            <button class="btn btn-sm btn-emerald" id="btnTXSpeak" type="button">🔊 Transformer Samjho</button>
+            <button class="btn btn-sm" id="btnTXVoiceRate" type="button">1×</button>
+          </div>
+          <div class="audio-right">
+            <span class="audio-status"><span class="audio-dot"></span><span id="txAudioStatusText">Ready</span></span>
+          </div>
+          <div class="audio-note" id="txAudioNote"></div>
+        </div>
+
 
         <div class="card">
           <div class="slider-row"><span class="slider-label">Primary Voltage V₁</span><span class="slider-val" id="txValV1">230 V</span></div>
@@ -984,11 +1089,12 @@
       arr.length = 0;
     }
 
-    function stopPPAuto() {
-      if (pp.timer) { clearInterval(pp.timer); pp.timer = null; }
+    function stopPPAuto(keepAudio = false) {
+      if (pp.timer) { clearTimeout(pp.timer); clearInterval(pp.timer); pp.timer = null; }
       pp.auto = false;
       const b = document.getElementById("ppAuto");
       if (b) b.textContent = "▶ Auto";
+      if (!keepAudio && typeof stopVoice === "function") stopVoice();
     }
 
     async function writeLog(action, detail) {
@@ -1040,7 +1146,8 @@
       else if (!S.isAdmin && (S.hubLocked || !S.isApproved)) v = "gate";
       else if (v === "admin" && !S.isAdmin) v = "power";
 
-      if (S.view === "power" && v !== "power") stopPPAuto();
+      if (S.view !== v) stopVoice();
+      if (S.view === "power" && v !== "power") stopPPAuto(true);
 
       S.view = v;
       document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === `view-${v}`));
@@ -1467,8 +1574,8 @@
       }
     };
 
-    document.getElementById("btnSignOutTop").onclick = () => signOut(auth);
-    document.getElementById("btnGateSignOut").onclick = () => signOut(auth);
+    document.getElementById("btnSignOutTop").onclick = () => { stopVoice(); signOut(auth); };
+    document.getElementById("btnGateSignOut").onclick = () => { stopVoice(); signOut(auth); };
     document.getElementById("btnCopyAdminUid").onclick = () => {
       if (S.user) copyText(S.user.uid);
     };
@@ -1539,16 +1646,16 @@
       btn.onclick = () => setView(btn.dataset.view);
     });
     document.getElementById("globalDesi").onclick = () => {
-      S.lang = "desi";
+      S.lang = "desi"; audio.langMode = "hi"; stopVoice();
       document.getElementById("globalDesi").classList.add("active");
       document.getElementById("globalExam").classList.remove("active");
-      renderPP(); renderTXAll8();
+      setAudioUI(false); renderPP(); renderTXAll8();
     };
     document.getElementById("globalExam").onclick = () => {
-      S.lang = "exam";
+      S.lang = "exam"; audio.langMode = "en"; stopVoice();
       document.getElementById("globalExam").classList.add("active");
       document.getElementById("globalDesi").classList.remove("active");
-      renderPP(); renderTXAll8();
+      setAudioUI(false); renderPP(); renderTXAll8();
     };
 
     /* =====================================================================
@@ -1638,6 +1745,334 @@
       { q: "Solar mein power cut par lineman safety back-feed kaun rokta hai?", opts: ["A: MPPT", "B: Anti-Islanding Relay", "C: Controller", "D: Net Meter"], ans: 1, exp: "Grid jaate hi relay inverter ko disconnect kar deta hai." }
     ];
 
+    /* =====================================================================
+       VOICE / AUDIO EXPLANATION ENGINE (Browser Web Speech API — Free/Offline)
+       ===================================================================== */
+    const PP_VOICE_HI = {
+      thermal: [
+        "स्टेप 1, कोल मिल यानी पल्वराइज़र। यहाँ बड़े कोयले के टुकड़ों को क्रशर और पल्वराइज़र से पीसकर बारीक पाउडर बनाया जाता है। यह इसलिए ज़रूरी है क्योंकि पाउडर कोयला भट्ठी में पूरा और तेज़ी से जलता है।",
+        "स्टेप 2, फर्नेस और बॉयलर। फोर्स्ड ड्राफ्ट फैन से हवा एयर प्रीहीटर में गरम होकर भट्ठी में जाती है, जहाँ कोयला जलकर बहुत तेज़ गर्मी बनाता है। गरम हवा डालने से कोयले की बचत होती है।",
+        "स्टेप 3, ईएसपी और चिमनी। कोयला जलने से निकले धुएँ की राख को इलेक्ट्रोस्टैटिक प्रेसिपिटेटर यानी ईएसपी अपनी प्लेट्स पर पकड़ लेता है, जिससे चिमनी से सिर्फ़ साफ़ धुआँ ऊपर जाता है और प्रदूषण नहीं फैलता।",
+        "स्टेप 4, इकोनॉमाइज़र, बॉयलर और सुपरहीटर। पहले पानी को गरम किया जाता है, फिर वह उबलकर भाप बनता है, और सुपरहीटर में उसे पूरी तरह सूखी और ज़्यादा गरम भाप बनाया जाता है, ताकि गीली भाप टरबाइन ब्लेड्स को नुकसान न पहुँचाए।",
+        "स्टेप 5, स्टीम टरबाइन। तेज़ प्रेशर वाली सूखी भाप तीन स्टेज, एचपी, आईपी और एलपी टरबाइन से गुज़रती है और शाफ्ट को तेज़ी से घुमाती है। यहाँ हीट एनर्जी, मैकेनिकल रोटेशन में बदल जाती है।",
+        "स्टेप 6, कंडेंसर और कूलिंग टावर। काम कर चुकी भाप को कंडेंसर और कूलिंग टावर की मदद से ठंडा करके वापस पानी बनाया जाता है, और फीड पंप उसे फिर से स्टेप 4 में भेज देता है। यह क्लोज़्ड वाटर लूप है।",
+        "स्टेप 7, एक्साइटर और अल्टरनेटर। टरबाइन की घूमती शाफ्ट अल्टरनेटर की कॉपर कॉइल को डीसी एक्साइटर के मैग्नेटिक फील्ड के बीच घुमाती है, जिससे 50 हर्ट्ज़ एसी बिजली पैदा होती है।",
+        "स्टेप 8, स्विचयार्ड, ट्रांसमिशन और लोड। बनी हुई 11 से 33 किलोवोल्ट बिजली को स्टेप-अप ट्रांसफार्मर से बढ़ाकर दूर भेजा जाता है ताकि आई स्क्वायर आर लॉस कम हो, और फिर घर के पास 230 वोल्ट करके बल्ब जलाया जाता है।"
+      ],
+      nuclear: [
+        "स्टेप 1, फ्यूल कोर। न्यूक्लियर प्लांट में कोयले की जगह यूरेनियम 235 की छोटी फ्यूल रॉड्स रिएक्टर कोर में रखी जाती हैं। बहुत कम यूरेनियम से महीनों तक बिना धुएँ के लगातार गर्मी मिलती है।",
+        "स्टेप 2, फिशन और मॉडरेटर। यूरेनियम एटम टूटने से गर्मी और तेज़ न्यूट्रॉन निकलते हैं। हैवी वॉटर यानी डी टू ओ मॉडरेटर इन न्यूट्रॉन्स को धीमा करता है, ताकि वे अगले यूरेनियम एटम को सही से तोड़ सकें।",
+        "स्टेप 3, कंट्रोल रॉड्स और शील्डिंग। बोरॉन या कैडमियम की कंट्रोल रॉड्स रिएक्शन को कंट्रोल करती हैं, और स्क्रैम दबाने पर नीचे गिरकर प्लांट बंद कर देती हैं। मोटी कंक्रीट की दीवार रेडिएशन को बाहर आने से रोकती है।",
+        "स्टेप 4, प्राइमरी कूलेंट और प्रेशराइज़र। बहुत ज़्यादा प्रेशर वाला पानी कोर की गर्मी उठाता है लेकिन उबलता नहीं। प्रेशराइज़र दबाव बनाए रखता है और गर्मी को बाहर स्टीम जनरेटर तक ले जाता है।",
+        "स्टेप 5, स्टीम जनरेटर। यह एक इनडायरेक्ट हीट एक्सचेंजर है। प्राइमरी गरम पानी एक अलग पाइप के साफ़ पानी को भाप बनाता है, इसलिए रेडियोएक्टिव पानी कभी भी टरबाइन तक नहीं पहुँचता।",
+        "स्टेप 6, टरबाइन और कूलिंग टावर। साफ़ भाप टरबाइन घुमाती है, फिर कंडेंसर और कूलिंग टावर में ठंडी होकर वापस पानी बन जाती है और पंप उसे फिर से स्टेप 5 में भेज देता है।",
+        "स्टेप 7, अल्टरनेटर और स्पेंट फ्यूल पूल। अल्टरनेटर 50 हर्ट्ज़ एसी बिजली बनाता है, जबकि इस्तेमाल हो चुके न्यूक्लियर ईंधन को सुरक्षित शील्डेड वॉटर पूल में ठंडा और स्टोर किया जाता है।",
+        "स्टेप 8, स्विचयार्ड और ग्रिड लोड। स्विचयार्ड और स्टेप-अप ट्रांसफार्मर बिजली को हाई वोल्टेज पर ग्रिड में भेजते हैं, जो बाद में स्टेप-डाउन होकर 230 वोल्ट पर हमारे घर का बल्ब जलाती है।"
+      ],
+      hydro: [
+        "स्टेप 1, डैम और रिज़रवॉयर। नदी का पानी बांध के पीछे ऊँचाई, यानी हेड पर जमा किया जाता है। पानी जितनी ज़्यादा ऊँचाई पर होगा, पोटेंशियल एनर्जी और बनने वाली बिजली उतनी ही ज़्यादा होगी।",
+        "स्टेप 2, स्पिलवे। ज़्यादा बारिश या बाढ़ के समय अतिरिक्त पानी को डैम टूटने से बचाने के लिए स्पिलवे गेट से सुरक्षित बाहर निकाल दिया जाता है।",
+        "स्टेप 3, ट्रैश रैक और इनटेक गेट। लोहे की जाली यानी ट्रैश रैक लकड़ी, पत्ते और कचरे को रोक लेती है, ताकि टरबाइन के ब्लेड्स खराब न हों। इनटेक गेट पानी का बहाव कंट्रोल करता है।",
+        "स्टेप 4, प्रेशर टनल और सर्ज टैंक। अगर अचानक गेट बंद हो जाए तो पानी का तेज़ झटका, जिसे वॉटर हैमर कहते हैं, यह सर्ज टैंक सोख लेता है और पेनस्टॉक पाइप फटने से बच जाता है।",
+        "स्टेप 5, पेनस्टॉक। मोटे स्टील पाइप यानी पेनस्टॉक से पानी तेज़ रफ़्तार जेट बनकर नीचे पावर हाउस पर गिरता है। यहाँ पोटेंशियल एनर्जी, काइनेटिक एनर्जी में बदलती है।",
+        "स्टेप 6, हाइड्रो टरबाइन। ऊँचाई के हिसाब से सही टरबाइन चुनी जाती है। ज़्यादा हेड पर पेल्टन व्हील, मीडियम पर फ्रांसिस, और कम हेड पर कैपलान टरबाइन घूमती है।",
+        "स्टेप 7, ड्राफ्ट ट्यूब और टेल रेस। टरबाइन घुमाने के बाद पानी ड्राफ्ट ट्यूब से बचा हुआ प्रेशर रिकवर करते हुए वापस नदी, यानी टेल रेस में चला जाता है।",
+        "स्टेप 8, सैलियंट-पोल अल्टरनेटर और ग्रिड। ज़्यादा पोल्स वाला अल्टरनेटर कम स्पीड पर भी सटीक 50 हर्ट्ज़ एसी बिजली बनाता है, जो ट्रांसमिशन लाइन से घर के बल्ब तक पहुँचती है।"
+      ],
+      gas: [
+        "स्टेप 1, एयर फिल्टर। बाहर की हवा पहले एयर फिल्टर से गुज़रकर धूल और मिट्टी से साफ़ होती है, ताकि कंप्रेसर और टरबाइन के ब्लेड्स सुरक्षित रहें।",
+        "स्टेप 2, एक्सियल एयर कंप्रेसर। टरबाइन की ही शाफ्ट से जुड़ा कंप्रेसर हवा को बहुत ज़्यादा दबाव पर दबा देता है। टरबाइन की आधे से ज़्यादा पावर यही कंप्रेसर चलाने में लगती है।",
+        "स्टेप 3, नेचुरल गैस और कंबस्टर। हाई प्रेशर हवा में नेचुरल गैस जलाकर बहुत गरम और तेज़ गैस बनाई जाती है। यहाँ पानी उबालने के इंतज़ार की ज़रूरत नहीं होती।",
+        "स्टेप 4, गैस टरबाइन। गरम गैस सीधे टरबाइन के ब्लेड्स को धक्का देकर घुमाती है, जिससे एक ही शाफ्ट पर कंप्रेसर और जनरेटर दोनों चलते हैं।",
+        "स्टेप 5, प्राइमरी अल्टरनेटर नंबर एक। गैस टरबाइन शाफ्ट सीधे जनरेटर घुमाती है और कुछ ही मिनटों में 50 हर्ट्ज़ एसी बिजली मिलना शुरू हो जाती है।",
+        "स्टेप 6, एचआरएसजी हीट रिकवरी। टरबाइन से निकलने वाली बेकार गरम गैस से एचआरएसजी में पानी उबालकर एक्स्ट्रा भाप बनाई जाती है। इसे चालू करने पर एफिशिएंसी लगभग 33 प्रतिशत से बढ़कर 55 प्रतिशत हो जाती है।",
+        "स्टेप 7, स्टीम टरबाइन और अल्टरनेटर नंबर दो। एचआरएसजी की भाप बिना कोई एक्स्ट्रा गैस जलाए एक दूसरी टरबाइन और जनरेटर को घुमाकर बोनस बिजली बनाती है। इसे कंबाइंड साइकिल कहते हैं।",
+        "स्टेप 8, स्विचयार्ड और लोड। दोनों जनरेटरों की बिजली को सिंक्रोनाइज़ करके हाई वोल्टेज पर ग्रिड में भेजा जाता है, जो फिर 230 वोल्ट पर घर का बल्ब जलाती है।"
+      ],
+      diesel: [
+        "स्टेप 1, डीज़ल फ्यूल लाइन और इंजेक्टर। मेन टैंक से डीज़ल फिल्टर और डे टैंक होते हुए इंजेक्टर पंप तक पहुँचता है, और बारीक धुंध की तरह सिलेंडर में स्प्रे होता है। कचरा रोकने के लिए फिल्टर ज़रूरी है।",
+        "स्टेप 2, एयर फिल्टर और टर्बोचार्जर। साफ़ हवा टर्बोचार्जर और इंटरकूलर से घनी होकर ज़्यादा ऑक्सीजन के साथ सिलेंडर में जाती है, जिससे डीज़ल पूरा जलता है और ज़्यादा पावर मिलती है।",
+        "स्टेप 3, बैटरी या एयर स्टार्टर। इतना बड़ा डीज़ल इंजन हाथ से चालू नहीं हो सकता, इसलिए इसे चालू करने के लिए डीसी बैटरी मोटर या कंप्रेस्ड एयर से फ्लाईव्हील घुमाया जाता है।",
+        "स्टेप 4, 4-स्ट्रोक सीआई इंजन। ध्यान दें, यहाँ कोई टरबाइन नहीं होती। सिलेंडर में हवा दबकर गरम होती है, फिर डीज़ल स्प्रे बिना स्पार्क प्लग के जल उठता है और पिस्टन ऊपर-नीचे चलकर क्रैंकशाफ्ट घुमाता है।",
+        "स्टेप 5, कूलिंग और लुब्रिकेशन। वॉटर जैकेट इंजन की गर्मी निकालता है और ऑयल पंप धातु के हिस्सों को घिसने और जाम होने से बचाता है।",
+        "स्टेप 6, गवर्नर और साइलेंसर। लोड कम या ज़्यादा होने पर गवर्नर डीज़ल की मात्रा बदलकर स्पीड और 50 हर्ट्ज़ फ्रीक्वेंसी स्थिर रखता है, और साइलेंसर तेज़ शोर कम करता है।",
+        "स्टेप 7, डायरेक्ट अल्टरनेटर। इंजन की क्रैंकशाफ्ट सीधे 3-फेज़ एसी अल्टरनेटर को घुमाती है और तुरंत बैकअप बिजली तैयार हो जाती है।",
+        "स्टेप 8, एएमएफ पैनल और बैकअप लोड। मेन लाइट जाते ही ऑटो मेन्स फेलियर पैनल अपने-आप डीज़ल जनरेटर चालू कर देता है, जो अस्पताल, बैंक या टावर को तुरंत सप्लाई देता है।"
+      ],
+      wind: [
+        "स्टेप 1, एनीमोमीटर, विंड वेन और यॉ ड्राइव। ऊपर लगे सेंसर हवा की रफ़्तार और दिशा नापते हैं, और यॉ ड्राइव पूरी नसेल को हवा के ठीक सामने घुमा देता है।",
+        "स्टेप 2, पिच कंट्रोल और ब्लेड्स। हवा के बहाव से ब्लेड्स घूमते हैं। लेकिन बहुत तेज़ आंधी आने पर पिच कंट्रोल ब्लेड का एंगल बदलकर सुरक्षित रोक देता है।",
+        "स्टेप 3, रोटर हब और मेन शाफ्ट। तीनों ब्लेड मिलकर धीमी स्पीड पर ज़बरदस्त टॉर्क बनाते हैं। हवा की रफ़्तार दोगुनी होने पर बिजली आठ गुना तक बढ़ जाती है।",
+        "स्टेप 4, गियरबॉक्स और डिस्क ब्रेक। गियरबॉक्स धीमी घूर्णन को तेज़ करता है ताकि जनरेटर को हाई आरपीएम मिले, और डिस्क ब्रेक इमरजेंसी में रोटर को रोकता है।",
+        "स्टेप 5, जनरेटर और कूलर। टावर के ऊपर नसेल बॉक्स के अंदर जनरेटर कच्ची एसी बिजली बनाता है और कूलर वाइंडिंग व ऑयल को ठंडा रखता है।",
+        "स्टेप 6, एसी-डीसी-एसी कन्वर्टर। हवा की रफ़्तार घटने-बढ़ने से बिजली की फ्रीक्वेंसी बदलती रहती है। यह कन्वर्टर उसे डीसी और फिर एकदम स्थिर 50 हर्ट्ज़ एसी बनाता है।",
+        "स्टेप 7, टावर केबल और लाइटनिंग अरेस्टर। भारी केबल बिजली को टावर से नीचे लाते हैं, और ऊपर लगा लाइटनिंग अरेस्टर आकाशीय बिजली से सुरक्षा देता है।",
+        "स्टेप 8, बेस ट्रांसफार्मर और ग्रिड। टावर के नीचे ट्रांसफार्मर वोल्टेज बढ़ाकर ग्रिड में भेजता है, जहाँ से बिजली 230 वोल्ट पर हमारे घर के बल्ब तक पहुँचती है।"
+      ],
+      solar: [
+        "स्टेप 1, सूरज की रोशनी और टिल्ट एंगल। भारत में दक्षिण दिशा की ओर झुके सोलर पैनल पर जब सूरज के फोटॉन्स पड़ते हैं, तो बिना किसी शोर या घूमने वाले हिस्से के बिजली बनना शुरू हो जाती है।",
+        "स्टेप 2, पीवी ऐरे। कई सिलिकॉन सोलर सेल जुड़कर मॉड्यूल और ऐरे बनाते हैं। एक सेल सिर्फ़ आधा वोल्ट के आस-पास बनाती है, इसलिए इन्हें सीरीज़ और पैरेलल में जोड़कर सीधी डीसी बिजली बनाई जाती है।",
+        "स्टेप 3, कंबाइनर बॉक्स और डीसी सेफ्टी। सभी पैनलों के तार कंबाइनर बॉक्स में जुड़ते हैं। डीसी फ्यूज़, एमसीबी और एसपीडी शॉर्ट सर्किट और बिजली के झटकों से रक्षा करते हैं।",
+        "स्टेप 4, एमपीपीटी बूस्ट कन्वर्टर। धूप कम या ज़्यादा होने पर यह स्मार्ट सर्किट हर सेकंड सबसे ज़्यादा मिलने वाली डीसी पावर को लॉक कर लेता है। बिना एमपीपीटी काफी बिजली बर्बाद हो जाती है।",
+        "स्टेप 5, चार्ज कंट्रोलर और बैटरी बैंक। दिन में बनी अतिरिक्त डीसी बिजली रात में इस्तेमाल करने के लिए बैटरी में जमा होती है। चार्ज कंट्रोलर बैटरी को ओवरचार्ज से बचाता है।",
+        "स्टेप 6, पीडब्ल्यूएम इन्वर्टर। घर के पंखे और टीवी एसी पर चलते हैं। इन्वर्टर के आईजीबीटी स्विच सीधी डीसी बिजली को 50 हर्ट्ज़ एसी वेव में बदल देते हैं।",
+        "स्टेप 7, एलसी फिल्टर और एंटी-आइलैंडिंग रिले। एलसी फिल्टर वेव को साफ़ साइन वेव बनाता है। मेन लाइट जाने पर एंटी-आइलैंडिंग रिले ग्रिड को काट देता है ताकि लाइनमैन को करंट न लगे।",
+        "स्टेप 8, नेट मीटर और लोड। घर पर नेट मीटर अतिरिक्त बिजली ग्रिड को बेचने का हिसाब रखता है, और 230 वोल्ट पर आपके घर का बल्ब जलता है।"
+      ]
+    };
+
+    const TX_VOICE_HI = [
+      "स्टेप 1, म्यूचुअल इंडक्शन। ट्रांसफार्मर बिना तार छुए काम करता है। प्राइमरी कॉइल में बदलते करंट से मैग्नेटिक फ्लक्स बनता है, जो सेकेंडरी कॉइल में वोल्टेज यानी ईएमएफ पैदा करता है।",
+      "स्टेप 2, फैराडे और लेंज़ लॉ। फ्लक्स जितनी तेज़ी से बदलेगा, उतना ज़्यादा ईएमएफ बनेगा। लेंज़ लॉ का माइनस साइन बताता है कि बनने वाला ईएमएफ अपने कारण का विरोध करता है।",
+      "स्टेप 3, ईएमएफ इक्वेशन। ई बराबर 4 दशमलव 44 गुणा फ्रीक्वेंसी गुणा टर्न्स गुणा मैक्सिमम फ्लक्स। यह परीक्षा के न्यूमेरिकल्स का सबसे ज़रूरी फॉर्मूला है।",
+      "स्टेप 4, टर्न्स रेशियो के। के बराबर एन 2 बटा एन 1। अगर के एक से बड़ा है तो स्टेप-अप, एक से छोटा है तो स्टेप-डाउन, और एक के बराबर है तो आइसोलेशन ट्रांसफार्मर होता है।",
+      "स्टेप 5, कोर टाइप बनाम शेल टाइप। कोर टाइप में वाइंडिंग बाहर के दोनों लिंब्स पर होती है और फ्लक्स का एक रास्ता होता है। शेल टाइप में दोनों वाइंडिंग बीच के लिंब पर होती हैं और फ्लक्स के दो रास्ते मिलते हैं।",
+      "स्टेप 6, लॉसेस। आयरन या कोर लॉस हमेशा स्थिर रहता है, जबकि कॉपर लॉस लोड के वर्ग के साथ बढ़ता है। जब आयरन लॉस और कॉपर लॉस बराबर हो जाएँ, तब एफिशिएंसी सबसे ज़्यादा होती है।",
+      "स्टेप 7, कूलिंग और सुरक्षा। ऑयल गर्मी निकालता है, कंज़रवेटर तेल फैलने की जगह देता है, ब्रीदर का सिलिका जेल गीला होने पर नीले से गुलाबी हो जाता है, और बुखोल्ज़ रिले अंदर की गैस फॉल्ट से रक्षा करती है।",
+      "स्टेप 8, डीसी सप्लाई का खतरा। डीसी पर फ्रीक्वेंसी ज़ीरो हर्ट्ज़ होती है, इसलिए इंडक्टिव रिएक्टेंस ज़ीरो हो जाता है और फ्लक्स नहीं बदलता। सेकेंडरी वोल्टेज ज़ीरो रहता है और भारी डीसी करंट प्राइमरी कॉइल को जला देता है।"
+    ];
+
+    const audio = {
+      supported: typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined",
+      autoRead: false,
+      rate: 1.0,
+      langMode: "hi", // "hi" (Hindi Devanagari) | "en" (Exam English)
+      speaking: false,
+      safetyTimer: null,
+      autoNextTimer: null,
+      voices: []
+    };
+
+    const RATES = [0.85, 1.0, 1.2];
+
+    function loadVoices() {
+      if (!audio.supported) return;
+      try { audio.voices = window.speechSynthesis.getVoices() || []; } catch { audio.voices = []; }
+    }
+    if (audio.supported) {
+      loadVoices();
+      if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    }
+
+    function pickBestVoice(langPref) {
+      if (!audio.voices.length) loadVoices();
+      const vs = audio.voices;
+      if (langPref === "hi") {
+        return vs.find(v => /^hi[-_]IN/i.test(v.lang))
+          || vs.find(v => /^hi/i.test(v.lang))
+          || vs.find(v => /hindi/i.test(v.name))
+          || null;
+      }
+      return vs.find(v => /^en[-_]IN/i.test(v.lang))
+        || vs.find(v => /^en[-_](GB|US)/i.test(v.lang))
+        || vs.find(v => /^en/i.test(v.lang))
+        || null;
+    }
+
+    function cleanForSpeech(str) {
+      return String(str || "")
+        .replace(/→/g, " to ")
+        .replace(/↔/g, " and ")
+        .replace(/↺\d*/g, " recycles back ")
+        .replace(/~/g, "approximately ")
+        .replace(/D₂O/g, "heavy water D 2 O")
+        .replace(/I²R/g, "I square R")
+        .replace(/Φm/g, "phi m")
+        .replace(/Φ/g, "flux")
+        .replace(/η/g, "efficiency")
+        .replace(/ρ/g, "density")
+        .replace(/×/g, " times ")
+        .replace(/≤/g, "up to ")
+        .replace(/≥/g, "at least ")
+        .replace(/kV/g, "kilovolt")
+        .replace(/Hz/g, "hertz")
+        .replace(/RPM/g, "R P M")
+        .replace(/Ω/g, "ohm")
+        .replace(/cos φ/g, "power factor")
+        .replace(/°C/g, "degree celsius")
+        .replace(/E₁/g, "E 1").replace(/E₂/g, "E 2")
+        .replace(/V₁/g, "V 1").replace(/V₂/g, "V 2")
+        .replace(/N₁/g, "N 1").replace(/N₂/g, "N 2")
+        .replace(/I₁/g, "I 1").replace(/I₂/g, "I 2")
+        .replace(/Pᵢ/g, "iron loss")
+        .replace(/Pcu/g, "copper loss")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function setAudioUI(isSpeaking, label) {
+      audio.speaking = isSpeaking;
+      const ppBar = document.getElementById("ppAudioBar");
+      const txBar = document.getElementById("txAudioBar");
+      const ppBtn = document.getElementById("btnPPSpeak");
+      const txBtn = document.getElementById("btnTXSpeak");
+      const ppSt = document.getElementById("ppAudioStatusText");
+      const txSt = document.getElementById("txAudioStatusText");
+      const autoBtn = document.getElementById("btnPPAutoVoice");
+      const langBtn = document.getElementById("btnPPVoiceLang");
+      const rStr = audio.rate === 1 ? "1×" : `${audio.rate}×`;
+      const ppRate = document.getElementById("btnPPVoiceRate");
+      const txRate = document.getElementById("btnTXVoiceRate");
+
+      if (ppBar) ppBar.classList.toggle("speaking", isSpeaking && S.view === "power");
+      if (txBar) txBar.classList.toggle("speaking", isSpeaking && S.view === "tx");
+      if (ppBtn) ppBtn.textContent = (isSpeaking && S.view === "power") ? "⏹ Band" : "🔊 Suno";
+      if (txBtn) txBtn.textContent = (isSpeaking && S.view === "tx") ? "⏹ Band" : "🔊 Transformer Samjho";
+      if (ppSt) ppSt.textContent = (isSpeaking && S.view === "power") ? (label || "Bol raha hai...") : "Ready";
+      if (txSt) txSt.textContent = (isSpeaking && S.view === "tx") ? (label || "Bol raha hai...") : "Ready";
+      if (autoBtn) {
+        autoBtn.textContent = `Auto Audio: ${audio.autoRead ? "ON" : "OFF"}`;
+        autoBtn.className = `btn btn-sm ${audio.autoRead ? "btn-primary" : ""}`;
+      }
+      if (langBtn) langBtn.textContent = audio.langMode === "hi" ? "हिंदी" : "Eng";
+      if (ppRate) ppRate.textContent = rStr;
+      if (txRate) txRate.textContent = rStr;
+    }
+
+    function showAudioNote(msg, targetId = "ppAudioNote") {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      if (msg) { el.textContent = msg; el.classList.add("show"); }
+      else { el.textContent = ""; el.classList.remove("show"); }
+    }
+
+    function stopVoice() {
+      if (audio.safetyTimer) { clearTimeout(audio.safetyTimer); audio.safetyTimer = null; }
+      if (audio.autoNextTimer) { clearTimeout(audio.autoNextTimer); audio.autoNextTimer = null; }
+      if (audio.supported) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      setAudioUI(false);
+    }
+
+    function speakText(text, opts = {}) {
+      const noteTarget = S.view === "tx" ? "txAudioNote" : "ppAudioNote";
+      if (!audio.supported) {
+        showAudioNote("Is browser mein built-in audio support nahi hai. Chrome browser use karein.", noteTarget);
+        if (opts.onEnd) opts.onEnd();
+        return;
+      }
+      showAudioNote("", noteTarget);
+      if (audio.safetyTimer) { clearTimeout(audio.safetyTimer); audio.safetyTimer = null; }
+      if (audio.autoNextTimer) { clearTimeout(audio.autoNextTimer); audio.autoNextTimer = null; }
+      try { window.speechSynthesis.cancel(); } catch {}
+
+      const langPref = opts.langPref || audio.langMode;
+      const utt = new SpeechSynthesisUtterance(text);
+      const voice = pickBestVoice(langPref);
+      utt.lang = langPref === "hi" ? (voice ? voice.lang : "hi-IN") : (voice ? voice.lang : "en-IN");
+      if (voice) utt.voice = voice;
+      utt.rate = audio.rate;
+      utt.pitch = 1.0;
+
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (audio.safetyTimer) { clearTimeout(audio.safetyTimer); audio.safetyTimer = null; }
+        setAudioUI(false);
+        if (opts.onEnd) opts.onEnd();
+      };
+
+      utt.onstart = () => setAudioUI(true, opts.label || "Bol raha hai...");
+      utt.onend = finish;
+      utt.onerror = (ev) => {
+        if (ev && (ev.error === "canceled" || ev.error === "interrupted")) {
+          if (audio.safetyTimer) { clearTimeout(audio.safetyTimer); audio.safetyTimer = null; }
+          setAudioUI(false);
+          return;
+        }
+        // Fallback: if Hindi voice unavailable on device, try Roman Hinglish/English fallback once
+        if (!opts.retried && langPref === "hi" && opts.fallbackText) {
+          speakText(opts.fallbackText, { ...opts, langPref: "en", retried: true });
+          showAudioNote("Phone par Hindi voice nahi mili — English voice se padh raha hoon.", noteTarget);
+          return;
+        }
+        showAudioNote("Audio play nahi hua. Phone media volume check karein ya Chrome settings mein Speech engine dekhein.", noteTarget);
+        finish();
+      };
+
+      setAudioUI(true, opts.label || "Bol raha hai...");
+      try {
+        window.speechSynthesis.speak(utt);
+        // Android Chrome safety fallback if onend fails to fire
+        const estMs = Math.max(4500, Math.min(26000, (text.length / 11) * 1000 / audio.rate + 2500));
+        audio.safetyTimer = setTimeout(finish, estMs);
+      } catch (e) {
+        showAudioNote("Audio error: " + (e.message || e), noteTarget);
+        finish();
+      }
+    }
+
+    function speakCurrentPPStep(onEndCb) {
+      const p = PP_PLANTS[pp.pIdx];
+      const s = p.steps[pp.sIdx];
+      const hiText = (PP_VOICE_HI[p.id] && PP_VOICE_HI[p.id][pp.sIdx]) || `${p.full}, Step ${pp.sIdx + 1}: ${s.t}. ${s.d}`;
+      const enText = cleanForSpeech(`${p.full}, Step ${pp.sIdx + 1}: ${s.t}. ${s.e}. Why it matters: ${s.w}`);
+      const romanFallback = cleanForSpeech(`${p.full}, Step ${pp.sIdx + 1}, ${s.t}. ${s.d}. Kyun zaroori hai: ${s.w}`);
+      speakText(
+        audio.langMode === "hi" ? hiText : enText,
+        {
+          langPref: audio.langMode,
+          fallbackText: romanFallback,
+          label: `${p.short} S${pp.sIdx + 1}`,
+          onEnd: onEndCb
+        }
+      );
+    }
+
+    function speakExperimentTip(hiMsg, enMsg) {
+      if (!audio.autoRead || S.view !== "power") return;
+      speakText(audio.langMode === "hi" ? hiMsg : enMsg, {
+        langPref: audio.langMode,
+        fallbackText: enMsg,
+        label: "Experiment"
+      });
+    }
+
+    function speakTXLive() {
+      const K = tx.n2 / Math.max(1, tx.n1);
+      const v2 = tx.dc ? 0 : tx.v1 * K;
+      const kindEn = K > 1.01 ? "Step-Up" : K < 0.99 ? "Step-Down" : "Isolation";
+      const kindHi = K > 1.01 ? "स्टेप-अप" : K < 0.99 ? "स्टेप-डाउन" : "आइसोलेशन";
+      const coreHi = tx.core === "core" ? "कोर टाइप" : "शेल टाइप";
+      if (tx.dc) {
+        const hi = "खतरा! ट्रांसफार्मर को डीसी सप्लाई देने पर फ्रीक्वेंसी ज़ीरो हर्ट्ज़ हो जाती है। इससे एक्स एल ज़ीरो ओम और फ्लक्स स्थिर हो जाता है। आउटपुट वोल्टेज ज़ीरो रहेगा और भारी डीसी करंट प्राइमरी कॉइल को जला देगा।";
+        const en = "Danger! On DC supply, frequency is zero hertz, so inductive reactance is zero and flux does not change. Secondary voltage becomes zero and heavy DC current burns the primary winding.";
+        speakText(audio.langMode === "hi" ? hi : en, { langPref: audio.langMode, fallbackText: en, label: "DC Danger!" });
+      } else {
+        const hi = `अभी यह ${coreHi} ${kindHi} ट्रांसफार्मर 50 हर्ट्ज़ एसी पर चल रहा है। प्राइमरी वोल्टेज ${tx.v1} वोल्ट है, टर्न्स रेशियो ${K.toFixed(2)} है, इसलिए आउटपुट पर ${v2.toFixed(1)} वोल्ट मिल रहा है और लोड बल्ब ${tx.load === 0 ? "बंद" : "चालू"} है।`;
+        const en = `This ${tx.core} type ${kindEn} transformer is running on 50 hertz AC. Primary voltage is ${tx.v1} volts with turns ratio ${K.toFixed(2)}, giving ${v2.toFixed(1)} volts output at ${tx.load} percent load.`;
+        speakText(audio.langMode === "hi" ? hi : en, { langPref: audio.langMode, fallbackText: en, label: "TX Live" });
+      }
+    }
+
+    function schedulePPAutoStep() {
+      if (!pp.auto || S.view !== "power") return;
+      if (pp.timer) { clearTimeout(pp.timer); pp.timer = null; }
+      if (audio.autoRead) {
+        speakCurrentPPStep(() => {
+          if (!pp.auto || S.view !== "power") return;
+          pp.timer = setTimeout(() => {
+            if (!pp.auto || S.view !== "power") return;
+            pp.sIdx = (pp.sIdx + 1) % 8;
+            renderPP();
+            schedulePPAutoStep();
+          }, 700);
+        });
+      } else {
+        pp.timer = setTimeout(() => {
+          if (!pp.auto || S.view !== "power") return;
+          pp.sIdx = (pp.sIdx + 1) % 8;
+          renderPP();
+          schedulePPAutoStep();
+        }, 3500);
+      }
+    }
+
+
     const pp = {
       pIdx: 0, sIdx: 0, a8Idx: 0, input: 70, auto: false, timer: null,
       superheat: true, scram: false, highHead: true, hrsg: false, gridOn: false, solarTime: "din", solarBat: true,
@@ -1691,45 +2126,45 @@
         <button class="plant-pill ${i === pp.pIdx ? "active" : ""}" data-pi="${i}" type="button">
           <span class="p-name">${x.short}</span><span class="p-fam">${x.fam}</span>
         </button>`).join("");
-      document.querySelectorAll("#ppPlantGrid .plant-pill").forEach(b => b.onclick = () => { pp.pIdx = Number(b.dataset.pi); pp.sIdx = 0; renderPP(); });
+      document.querySelectorAll("#ppPlantGrid .plant-pill").forEach(b => b.onclick = () => { pp.pIdx = Number(b.dataset.pi); pp.sIdx = 0; renderPP(); if (pp.auto) schedulePPAutoStep(); else if (audio.autoRead) speakCurrentPPStep(); else stopVoice(); });
 
       const exS = document.getElementById("ppExpState"), exC = document.getElementById("ppExpControls");
       if (p.id === "thermal") {
         exS.textContent = `Superheater: ${pp.superheat ? "ON (~38%)" : "OFF (~35%)"}`;
         exC.innerHTML = `<button class="btn btn-sm ${pp.superheat ? "btn-primary" : ""}" id="bExTh" type="button">Switch ${pp.superheat ? "OFF" : "ON"}</button>`;
-        document.getElementById("bExTh").onclick = () => { pp.superheat = !pp.superheat; renderPP(); };
+        document.getElementById("bExTh").onclick = () => { pp.superheat = !pp.superheat; renderPP(); speakExperimentTip(pp.superheat ? "सुपरहीटर चालू! अब सूखी भाप मिलेगी और एफिशिएंसी बढ़कर लगभग 38 प्रतिशत है।" : "सुपरहीटर बंद! गीली भाप से टरबाइन ब्लेड्स को खतरा होता है।", pp.superheat ? "Superheater ON. Dry steam boosts efficiency to about 38 percent." : "Superheater OFF. Wet steam droplets can erode turbine blades."); };
       } else if (p.id === "nuclear") {
         exS.textContent = pp.scram ? "SCRAM (Emergency Band!)" : "Control Rods: Normal";
         exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${!pp.scram ? "active ok" : ""}" id="bExNu0" type="button">Normal</button><button class="seg-btn ${pp.scram ? "active danger" : ""}" id="bExNu1" type="button">SCRAM</button></div>`;
-        document.getElementById("bExNu0").onclick = () => { pp.scram = false; renderPP(); };
-        document.getElementById("bExNu1").onclick = () => { pp.scram = true; renderPP(); };
+        document.getElementById("bExNu0").onclick = () => { pp.scram = false; renderPP(); speakExperimentTip("कंट्रोल रॉड्स ऊपर हैं, रिएक्टर नॉर्मल चल रहा है।", "Control rods raised. Reactor operating normally."); };
+        document.getElementById("bExNu1").onclick = () => { pp.scram = true; renderPP(); speakExperimentTip("इमरजेंसी स्क्रैम चालू! कंट्रोल रॉड्स कोर में गिर गईं, रिएक्शन और बिजली शून्य हो गई।", "Emergency SCRAM active. Control rods dropped, shutting down the chain reaction."); };
       } else if (p.id === "hydro") {
         exS.textContent = pp.highHead ? "High Head (Pelton)" : "Low Water (Kaplan)";
         exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${pp.highHead ? "active ok" : ""}" id="bExHy1" type="button">High Head</button><button class="seg-btn ${!pp.highHead ? "active warn" : ""}" id="bExHy0" type="button">Low Water</button></div>`;
-        document.getElementById("bExHy1").onclick = () => { pp.highHead = true; renderPP(); };
-        document.getElementById("bExHy0").onclick = () => { pp.highHead = false; renderPP(); };
+        document.getElementById("bExHy1").onclick = () => { pp.highHead = true; renderPP(); speakExperimentTip("हाई हेड सेट है। ज़्यादा ऊँचाई से पेल्टन टरबाइन पूरी पावर दे रही है।", "High head active. Pelton turbine runs at full power."); };
+        document.getElementById("bExHy0").onclick = () => { pp.highHead = false; renderPP(); speakExperimentTip("पानी कम है, हेड घटने से पावर आधी हो गई है और कैपलान मोड चालू है।", "Low water head. Power drops to roughly half with Kaplan mode."); };
       } else if (p.id === "gas") {
         exS.textContent = `HRSG CCGT: ${pp.hrsg ? "ON (~55%)" : "OFF (~33%)"}`;
         exC.innerHTML = `<button class="btn btn-sm ${pp.hrsg ? "btn-emerald" : "btn-primary"}" id="bExGs" type="button">${pp.hrsg ? "HRSG ON ✓" : "Turn HRSG ON"}</button>`;
-        document.getElementById("bExGs").onclick = () => { pp.hrsg = !pp.hrsg; renderPP(); };
+        document.getElementById("bExGs").onclick = () => { pp.hrsg = !pp.hrsg; renderPP(); speakExperimentTip(pp.hrsg ? "एचआरएसजी चालू! बेकार गर्मी से भाप बनकर एफिशिएंसी लगभग 55 प्रतिशत हो गई।" : "एचआरएसजी बंद! बेकार गरम गैस बाहर निकल रही है, एफिशिएंसी लगभग 33 प्रतिशत है।", pp.hrsg ? "HRSG ON. Waste heat recovery raises efficiency to around 55 percent." : "HRSG OFF. Simple cycle efficiency is around 33 percent."); };
       } else if (p.id === "diesel") {
         exS.textContent = pp.gridOn ? "Grid ON (Standby)" : "Light Gayi! (Auto-Start)";
         exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${pp.gridOn ? "active warn" : ""}" id="bExDi1" type="button">Grid ON</button><button class="seg-btn ${!pp.gridOn ? "active ok" : ""}" id="bExDi0" type="button">Light Gayi!</button></div>`;
-        document.getElementById("bExDi1").onclick = () => { pp.gridOn = true; renderPP(); };
-        document.getElementById("bExDi0").onclick = () => { pp.gridOn = false; renderPP(); };
+        document.getElementById("bExDi1").onclick = () => { pp.gridOn = true; renderPP(); speakExperimentTip("मेन ग्रिड चालू है, इसलिए डीज़ल जनरेटर स्टैंडबाय पर है।", "Main grid is ON. Diesel generator is on standby."); };
+        document.getElementById("bExDi0").onclick = () => { pp.gridOn = false; renderPP(); speakExperimentTip("मेन लाइट चली गई! डीज़ल जनरेटर ऑटो-स्टार्ट हो गया है।", "Grid power failed. Diesel generator auto-started."); };
       } else if (p.id === "wind") {
         exS.textContent = `Hawa: ${pp.input < 15 ? "Dheemi" : pp.input > 90 ? "Aandhi" : "Normal"}`;
         exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${pp.input < 15 ? "active warn" : ""}" id="bExWi0" type="button">10%</button><button class="seg-btn ${pp.input >= 15 && pp.input <= 90 ? "active ok" : ""}" id="bExWi1" type="button">65%</button><button class="seg-btn ${pp.input > 90 ? "active danger" : ""}" id="bExWi2" type="button">96%</button></div>`;
-        document.getElementById("bExWi0").onclick = () => { pp.input = 10; renderPP(); };
-        document.getElementById("bExWi1").onclick = () => { pp.input = 65; renderPP(); };
-        document.getElementById("bExWi2").onclick = () => { pp.input = 96; renderPP(); };
+        document.getElementById("bExWi0").onclick = () => { pp.input = 10; renderPP(); speakExperimentTip("हवा बहुत धीमी है, कट-इन स्पीड से कम होने से बिजली शून्य है।", "Wind is below cut-in speed. Output is zero."); };
+        document.getElementById("bExWi1").onclick = () => { pp.input = 65; renderPP(); speakExperimentTip("नॉर्मल हवा चल रही है, टरबाइन बढ़िया बिजली बना रही है।", "Normal wind speed. Turbine generating steady power."); };
+        document.getElementById("bExWi2").onclick = () => { pp.input = 96; renderPP(); speakExperimentTip("तेज़ आंधी! सुरक्षा के लिए कट-आउट ब्रेक लग गया और ब्लेड्स रुक गए।", "Storm alert. Cut-out safety brake engaged to protect blades."); };
       } else {
         exS.textContent = `${pp.solarTime.toUpperCase()} • Bat: ${pp.solarBat ? "ON" : "OFF"}`;
         exC.innerHTML = `<div class="seg-group"><button class="seg-btn ${pp.solarTime === "din" ? "active warn" : ""}" id="bExSd" type="button">Din</button><button class="seg-btn ${pp.solarTime === "baadal" ? "active" : ""}" id="bExSb" type="button">Baadal</button><button class="seg-btn ${pp.solarTime === "raat" ? "active danger" : ""}" id="bExSr" type="button">Raat</button></div><button class="btn btn-sm ${pp.solarBat ? "btn-emerald" : ""}" id="bExSbat" type="button">Bat:${pp.solarBat ? "ON" : "OFF"}</button>`;
-        document.getElementById("bExSd").onclick = () => { pp.solarTime = "din"; renderPP(); };
-        document.getElementById("bExSb").onclick = () => { pp.solarTime = "baadal"; renderPP(); };
-        document.getElementById("bExSr").onclick = () => { pp.solarTime = "raat"; renderPP(); };
-        document.getElementById("bExSbat").onclick = () => { pp.solarBat = !pp.solarBat; renderPP(); };
+        document.getElementById("bExSd").onclick = () => { pp.solarTime = "din"; renderPP(); speakExperimentTip("दिन का समय है, तेज़ धूप से पैनल पूरी डीसी बिजली बना रहा है।", "Daytime mode. Full sunlight powering the PV array."); };
+        document.getElementById("bExSb").onclick = () => { pp.solarTime = "baadal"; renderPP(); speakExperimentTip("बादल छा गए हैं, इसलिए सोलर आउटपुट कम होकर लगभग आधा रह गया है।", "Cloudy sky. Solar output reduced."); };
+        document.getElementById("bExSr").onclick = () => { pp.solarTime = "raat"; renderPP(); speakExperimentTip(pp.solarBat ? "रात का समय है, पर बैटरी चालू होने से बल्ब जल रहा है।" : "रात का समय है और बैटरी बंद है, इसलिए बिजली शून्य है।", pp.solarBat ? "Night mode. Stored battery power keeps the load ON." : "Night mode with battery OFF. Output is zero."); };
+        document.getElementById("bExSbat").onclick = () => { pp.solarBat = !pp.solarBat; renderPP(); speakExperimentTip(pp.solarBat ? "बैटरी चालू कर दी गई है।" : "बैटरी बंद कर दी गई है।", pp.solarBat ? "Battery ON." : "Battery OFF."); };
       }
 
       const ban = document.getElementById("ppBanner");
@@ -1749,7 +2184,7 @@
           <div class="pp-top"><span>${i + 1}. ${x.s}</span>${x.lp ? `<span class="pp-loop">${x.lp}</span>` : ""}</div>
           <div class="pp-tag">${x.tag}</div>
         </button>`).join("");
-      document.querySelectorAll("#ppPipeGrid .pipe-pill").forEach(b => b.onclick = () => { pp.sIdx = Number(b.dataset.si); renderPP(); });
+      document.querySelectorAll("#ppPipeGrid .pipe-pill").forEach(b => b.onclick = () => { pp.sIdx = Number(b.dataset.si); renderPP(); if (pp.auto) schedulePPAutoStep(); else if (audio.autoRead) speakCurrentPPStep(); else stopVoice(); });
 
       document.getElementById("ppSlider").value = pp.input;
       document.getElementById("ppSliderVal").textContent = `${pp.input}%`;
@@ -1810,9 +2245,15 @@
       document.querySelectorAll("#ppAll8Plants .plant-pill").forEach(b => b.onclick = () => { pp.a8Idx = Number(b.dataset.ai); renderPPAll8(); });
       document.getElementById("ppAll8List").innerHTML = PP_PLANTS[pp.a8Idx].steps.map((s, i) => `
         <div class="rev-step"><div class="rev-num">${i + 1}</div>
-        <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;">${s.t} <span style="font-size:10px;color:var(--cyan)">(${s.tag})</span></div>
+        <div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="font-size:13px;font-weight:800;">${s.t} <span style="font-size:10px;color:var(--cyan)">(${s.tag})</span></div><button class="mini-spk-btn pp-a8-spk" data-i="${i}" type="button">🔊 Suno</button></div>
         <p style="margin:2px 0;font-size:12px;color:#cbd5e1;">${S.lang === "desi" ? s.d : s.e}</p>
         <p style="margin:0;font-size:11px;color:#fde68a;"><strong>Kyun?</strong> ${s.w}</p></div></div>`).join("");
+      document.querySelectorAll(".pp-a8-spk").forEach(btn => btn.onclick = () => {
+        const p = PP_PLANTS[pp.a8Idx]; const idx = Number(btn.dataset.i); const s = p.steps[idx];
+        const hi = (PP_VOICE_HI[p.id] && PP_VOICE_HI[p.id][idx]) || s.d;
+        const en = cleanForSpeech(`${p.full}, Step ${idx + 1}: ${s.t}. ${s.e}. ${s.w}`);
+        speakText(audio.langMode === "hi" ? hi : en, { langPref: audio.langMode, fallbackText: en, label: `${p.short} S${idx + 1}` });
+      });
     }
 
     function updatePPCalcs() {
@@ -1918,9 +2359,15 @@
       document.getElementById("txAll8Mode").textContent = S.lang === "desi" ? "Desi Bhasha" : "Exam Terms";
       document.getElementById("txAll8List").innerHTML = TX_STEPS.map((s, i) => `
         <div class="rev-step"><div class="rev-num">${i + 1}</div>
-        <div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;">${s.t}</div>
+        <div style="flex:1;min-width:0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div style="font-size:13px;font-weight:800;">${s.t}</div><button class="mini-spk-btn tx-a8-spk" data-i="${i}" type="button">🔊 Suno</button></div>
         <p style="margin:2px 0;font-size:12px;color:#cbd5e1;">${S.lang === "desi" ? s.d : s.e}</p>
         <p style="margin:0;font-size:11px;color:#fde68a;"><strong>Kyun?</strong> ${s.w}</p></div></div>`).join("");
+      document.querySelectorAll(".tx-a8-spk").forEach(btn => btn.onclick = () => {
+        const idx = Number(btn.dataset.i); const s = TX_STEPS[idx];
+        const hi = TX_VOICE_HI[idx] || s.d;
+        const en = cleanForSpeech(`Step ${idx + 1}: ${s.t}. ${s.e}. ${s.w}`);
+        speakText(audio.langMode === "hi" ? hi : en, { langPref: audio.langMode, fallbackText: en, label: `TX S${idx + 1}` });
+      });
     }
 
     function renderTXLosses() {
@@ -2861,34 +3308,86 @@
 
     /* ===== WIRE SIMULATOR CONTROLS ===== */
     document.querySelectorAll(".sim-tab-btn[data-pp]").forEach(b => b.onclick = () => {
+      stopVoice();
       document.querySelectorAll(".sim-tab-btn[data-pp]").forEach(x => x.classList.toggle("active", x === b));
       document.querySelectorAll("#view-power .sim-pane").forEach(x => x.classList.toggle("active", x.id === `pp-${b.dataset.pp}`));
       if (b.dataset.pp === "sim") resizePPCanvases();
-      else stopPPAuto();
+      else stopPPAuto(true);
     });
     document.querySelectorAll(".sim-tab-btn[data-tx]").forEach(b => b.onclick = () => {
+      stopVoice();
       document.querySelectorAll(".sim-tab-btn[data-tx]").forEach(x => x.classList.toggle("active", x === b));
       document.querySelectorAll("#view-tx .sim-pane").forEach(x => x.classList.toggle("active", x.id === `tx-${b.dataset.tx}`));
       if (b.dataset.tx === "sim") resizeTXCanvases();
       if (b.dataset.tx === "losses") renderTXLosses();
     });
 
-    document.getElementById("ppPrev").onclick = () => { pp.sIdx = (pp.sIdx + 7) % 8; renderPP(); };
-    document.getElementById("ppNext").onclick = () => { pp.sIdx = (pp.sIdx + 1) % 8; renderPP(); };
+    document.getElementById("ppPrev").onclick = () => {
+      pp.sIdx = (pp.sIdx + 7) % 8; renderPP();
+      if (pp.auto) schedulePPAutoStep();
+      else if (audio.autoRead) speakCurrentPPStep();
+      else stopVoice();
+    };
+    document.getElementById("ppNext").onclick = () => {
+      pp.sIdx = (pp.sIdx + 1) % 8; renderPP();
+      if (pp.auto) schedulePPAutoStep();
+      else if (audio.autoRead) speakCurrentPPStep();
+      else stopVoice();
+    };
     document.getElementById("ppAuto").onclick = () => {
       if (pp.auto) { stopPPAuto(); return; }
       pp.auto = true;
       document.getElementById("ppAuto").textContent = "⏸ Stop";
-      pp.timer = setInterval(() => { pp.sIdx = (pp.sIdx + 1) % 8; renderPP(); }, 3200);
+      schedulePPAutoStep();
     };
+
+    /* Audio Guide Buttons */
+    document.getElementById("btnPPSpeak").onclick = () => {
+      if (audio.speaking && S.view === "power") { stopPPAuto(true); stopVoice(); return; }
+      speakCurrentPPStep();
+    };
+    document.getElementById("btnPPAutoVoice").onclick = () => {
+      audio.autoRead = !audio.autoRead;
+      setAudioUI(audio.speaking);
+      if (audio.autoRead) {
+        if (pp.auto) schedulePPAutoStep();
+        else speakCurrentPPStep();
+      } else {
+        stopVoice();
+        if (pp.auto) schedulePPAutoStep();
+      }
+    };
+    const cycleRate = () => {
+      const idx = RATES.indexOf(audio.rate);
+      audio.rate = RATES[(idx + 1) % RATES.length];
+      setAudioUI(audio.speaking);
+      if (audio.speaking && S.view === "power") speakCurrentPPStep();
+      if (audio.speaking && S.view === "tx") speakTXLive();
+    };
+    document.getElementById("btnPPVoiceRate").onclick = cycleRate;
+    document.getElementById("btnTXVoiceRate").onclick = cycleRate;
+    document.getElementById("btnPPVoiceLang").onclick = () => {
+      audio.langMode = audio.langMode === "hi" ? "en" : "hi";
+      setAudioUI(false);
+      if (audio.autoRead || audio.speaking) speakCurrentPPStep();
+      else stopVoice();
+    };
+    document.getElementById("btnTXSpeak").onclick = () => {
+      if (audio.speaking && S.view === "tx") { stopVoice(); return; }
+      speakTXLive();
+    };
+
+    /* Cleanup ghost audio on background/close/signout */
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stopVoice(); });
+    window.addEventListener("pagehide", () => stopVoice());
     document.getElementById("ppSlider").oninput = e => { pp.input = Number(e.target.value); renderPP(); };
     document.getElementById("ppCmpSlider").oninput = e => { pp.input = Number(e.target.value); renderPP(); };
     ["hyEff", "hyRho", "hyQ", "hyH", "wiRho", "wiR", "wiV", "wiCp"].forEach(id => document.getElementById(id).oninput = updatePPCalcs);
 
     document.getElementById("txCoreBtn").onclick = () => { tx.core = "core"; renderTX(); };
     document.getElementById("txShellBtn").onclick = () => { tx.core = "shell"; renderTX(); };
-    document.getElementById("txAcBtn").onclick = () => { tx.dc = false; renderTX(); };
-    document.getElementById("txDcBtn").onclick = () => { tx.dc = true; renderTX(); };
+    document.getElementById("txAcBtn").onclick = () => { tx.dc = false; renderTX(); if (audio.autoRead) speakTXLive(); };
+    document.getElementById("txDcBtn").onclick = () => { tx.dc = true; renderTX(); if (audio.autoRead) speakTXLive(); };
     document.getElementById("txSlV1").oninput = e => { tx.v1 = Number(e.target.value); renderTX(); };
     document.getElementById("txSlN1").oninput = e => { tx.n1 = Number(e.target.value); renderTX(); };
     document.getElementById("txSlN2").oninput = e => { tx.n2 = Number(e.target.value); renderTX(); };
