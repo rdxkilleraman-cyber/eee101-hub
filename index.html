@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="author" content="Aman Singh" />
-  <meta name="hub-build" content="v8-audit-clean" />
+  <meta name="hub-build" content="v10-game-mode" />
   <title>EEE101 Protected Simulator Hub | Created by Aman Singh</title>
   <style>
     /* ===== Design Tokens & Dark Obsidian Theme ===== */
@@ -803,6 +803,870 @@
     }
     .sym-card b { display: block; color: var(--cyan); margin-top: 3px; font-size: 11px; }
 
+
+    /* ===== v9 SECURE COMPLETE STYLES ===== */
+    .theme-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1;
+      width: 32px;
+      height: 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .streak-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .streak-chip.hit {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
+    /* Personal Session Notes */
+    .syl-note-box {
+      margin-top: 8px;
+      background: rgba(129, 140, 248, 0.08);
+      border: 1px dashed rgba(129, 140, 248, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .syl-note-box summary {
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #c7d2fe;
+    }
+    .syl-note-ta {
+      width: 100%;
+      min-height: 62px;
+      margin-top: 7px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: var(--font);
+      resize: vertical;
+      outline: none;
+    }
+    .syl-note-ta:focus { border-color: var(--indigo); }
+    .syl-note-teach {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(129, 140, 248, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.5);
+      font-size: 13px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Quiz Mode Sub-Tabs */
+    .qz-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 520px) { .qz-mode-tabs { grid-template-columns: repeat(4, 1fr); } }
+    .qz-mode-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-family: var(--font);
+      white-space: nowrap;
+    }
+    .qz-mode-btn.active {
+      background: linear-gradient(135deg, #6366f1, #818cf8);
+      border-color: #c7d2fe;
+      color: #fff;
+    }
+    .qz-pane { display: none; }
+    .qz-pane.active { display: block; }
+
+    /* Match the Pair Game */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .match-col { display: flex; flex-direction: column; gap: 7px; }
+    .match-item {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 9px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font);
+      line-height: 1.3;
+      transition: all 0.14s ease;
+    }
+    .match-item.selected {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .match-item.matched {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+      cursor: default;
+      opacity: 0.9;
+    }
+    .match-item.wrong {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      animation: mShake 0.28s ease;
+    }
+    @keyframes mShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* Mock Test & Battle Timer & Nav Strip */
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--rose-soft);
+      border: 1px solid var(--rose);
+      color: #fda4af;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .mock-nav-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 8px 0 10px;
+    }
+    .mock-q-pill {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+    .mock-q-pill.answered { background: var(--emerald-soft); border-color: var(--emerald); color: #6ee7b7; }
+    .mock-q-pill.current { border-color: var(--cyan); background: var(--cyan); color: #04121d; }
+
+    /* Tap-to-Label Interactive Diagram Game */
+    .lbl-svg-wrap {
+      background: #080e1d;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 4px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    .lbl-svg-wrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+    .lbl-pin { cursor: pointer; }
+    .lbl-pin-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    @media (min-width: 520px) { .lbl-pin-row { grid-template-columns: repeat(6, 1fr); } }
+    .lbl-num-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 9px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+    .lbl-num-btn.solved {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+      cursor: default;
+    }
+    .lbl-num-btn.wrong {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: #fda4af;
+    }
+    .lbl-prompt-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(129, 140, 248, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .lbl-prompt-box strong { display: block; font-size: 16px; color: #f8fafc; margin-top: 2px; }
+    .lbl-found-list { display: grid; grid-template-columns: 1fr; gap: 5px; margin-top: 8px; }
+    @media (min-width: 520px) { .lbl-found-list { grid-template-columns: 1fr 1fr; } }
+    .lbl-found-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+    }
+    .lbl-found-item.done { border-color: rgba(52, 211, 153, 0.5); }
+
+    /* Battle Scorecard */
+    .battle-scores {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 520px) { .battle-scores { grid-template-columns: repeat(4, 1fr); } }
+    .battle-sc-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .battle-sc-card.active {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      box-shadow: 0 0 10px var(--amber-glow);
+    }
+    .battle-sc-card b { display: block; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .battle-sc-card span { font-size: 15px; font-weight: 900; color: var(--emerald); }
+
+    /* ===== LIGHT / CLASSROOM PROJECTOR MODE ===== */
+    body.light-mode {
+      --bg: #f1f5f9;
+      --bg-elev: #e2e8f0;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --cyan: #0369a1;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+      --cyan-glow: rgba(2, 132, 199, 0.25);
+      --emerald: #047857;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --amber: #b45309;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --rose: #be123c;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --indigo: #4338ca;
+      --indigo-soft: rgba(67, 56, 202, 0.12);
+    }
+    body.light-mode .top-header { background: rgba(255, 255, 255, 0.96); }
+    body.light-mode .card, body.light-mode .syl-card { box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08); }
+    body.light-mode .creator-badge { color: #78350f; background: rgba(245, 158, 11, 0.16); border-color: #d97706; box-shadow: none; animation: none; }
+    body.light-mode .creator-footer p { color: #78350f; }
+    body.light-mode .syl-box.desi { background: #fffbeb; border-color: #f59e0b; color: #451a03; }
+    body.light-mode .syl-box.desi .syl-box-tag { color: #b45309; }
+    body.light-mode .syl-box.exam { background: #f0f9ff; border-color: #38bdf8; color: #0c4a6e; }
+    body.light-mode .syl-box.exam .syl-box-tag { color: #0369a1; }
+    body.light-mode .syl-trick-box { background: #faf5ff; border-color: #a855f7; border-left-color: #7e22ce; color: #3b0764; }
+    body.light-mode .syl-trick-box strong { color: #6b21a8; }
+    body.light-mode .syl-kw-chip { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+    body.light-mode .syl-snum { color: #0369a1; border-color: #0284c7; }
+    body.light-mode .syl-upill { color: #3730a3; }
+    body.light-mode .syl-table td { color: #1e293b; }
+    body.light-mode .syl-table th { color: #0369a1; }
+    body.light-mode .syl-viva-q { color: #0f172a; }
+    body.light-mode .syl-viva-a { color: #047857; }
+    body.light-mode .why-box { background: #fffbeb; color: #78350f; }
+    body.light-mode .formula-box { color: #1e3a8a; }
+    body.light-mode .err-banner { color: #881337; }
+    body.light-mode .ok-banner { color: #064e3b; }
+    body.light-mode .warn-banner { color: #78350f; }
+    body.light-mode .btn-emerald { color: #065f46; }
+    body.light-mode .btn-amber { color: #92400e; }
+    body.light-mode .btn-rose { color: #9f1239; }
+    body.light-mode .btn-purple { background: #f3e8ff; border-color: #9333ea; color: #6b21a8; }
+    body.light-mode .streak-chip { color: #92400e; }
+    body.light-mode .streak-chip.hit { color: #065f46; }
+    body.light-mode .syl-note-box summary { color: #3730a3; }
+    body.light-mode .podcast-bar { background: #ecfdf5; color: #065f46; }
+    body.light-mode .audio-status { color: #047857; }
+    body.light-mode .audio-note.show { color: #92400e; }
+    body.light-mode .fc-front { background: linear-gradient(145deg, #ffffff, #e0f2fe); border-color: #0284c7; }
+    body.light-mode .fc-back { background: linear-gradient(145deg, #ecfdf5, #ffffff); border-color: #059669; }
+    body.light-mode .fc-q { color: #0f172a; }
+    body.light-mode .fc-a { color: #064e3b; }
+    body.light-mode .fc-trick { background: #f3e8ff; border-color: #a855f7; color: #581c87; }
+    body.light-mode .lbl-prompt-box strong { color: #0f172a; }
+    body.light-mode .match-item.matched { color: #065f46; }
+    body.light-mode .mock-q-pill.answered { color: #065f46; }
+    body.light-mode .timer-pill { color: #9f1239; }
+    body.light-mode .teach-ans-hidden { color: #064e3b; }
+    body.light-mode .quiz-opt.correct { color: #065f46; }
+    body.light-mode .quiz-opt.wrong { color: #9f1239; }
+    body.light-mode .rev-step p[style*="cbd5e1"] { color: #334155 !important; }
+    body.light-mode .rev-step p[style*="fde68a"] { color: #92400e !important; }
+    body.light-mode .rev-num { color: #0369a1; }
+    body.light-mode .doubt-btn.active { color: #92400e; }
+    body.light-mode .syl-done-chk.checked { color: #065f46; }
+    body.light-mode #teachOverlay { background: #f1f5f9; }
+    body.light-mode .teach-topbar, body.light-mode .teach-footer { background: rgba(255, 255, 255, 0.96); }
+    body.light-mode .stage-cap { background: #e2e8f0; color: #0369a1; }
+    body.light-mode .split-bar { background: #cbd5e1; }
+    body.light-mode .google-btn { border: 1px solid #cbd5e1; }
+
+    /* ===== PRINTABLE A4 PDF MODE (@media print) ===== */
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      html, body { background: #fff !important; color: #000 !important; }
+      .top-header, .hub-nav, .syl-top-card, .audio-bar, .podcast-bar, .syl-actions,
+      .doubt-btn, .syl-done-chk, #teachOverlay, #watermarkLayer, .no-print,
+      .btn, .qz-mode-tabs, .syl-note-box button, .syl-note-ta,
+      #globalErr, #globalOk, .sim-tabs { display: none !important; }
+      .app-shell { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .card, .syl-card {
+        background: #fff !important; color: #000 !important;
+        border: 1px solid #999 !important; box-shadow: none !important;
+        break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px !important;
+      }
+      .syl-box.desi, .syl-box.exam, .syl-trick-box, .cs-formula, .cs-ff-item, .sym-card, .formula-box {
+        background: #f8fafc !important; color: #111 !important; border: 1px solid #94a3b8 !important;
+      }
+      .syl-kw-chip { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #64748b !important; }
+      .syl-table th, .syl-table td { color: #000 !important; border: 1px solid #94a3b8 !important; background: #fff !important; }
+      .syl-viva { display: block !important; }
+      details.syl-viva > *:not(summary) { display: block !important; }
+      .syl-diag, .syl-diag svg, .syl-diag svg * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body.print-cheat #view-syllabus > *:not(#syl-pane-cheat),
+      body.print-syl #view-syllabus > *:not(#syl-pane-list),
+      body.print-check #view-syllabus > *:not(#syl-pane-check) { display: none !important; }
+      body.print-cheat #syl-pane-cheat,
+      body.print-syl #syl-pane-list,
+      body.print-check #syl-pane-check { display: block !important; }
+      .creator-footer {
+        display: block !important; background: #fff !important; color: #000 !important;
+        border: 1px solid #94a3b8 !important; margin-top: 12px !important;
+      }
+      .creator-footer p, .creator-footer small { color: #000 !important; }
+    }
+
+
+    /* ===== v10 GAME MODE (DOPAMINE, JUICE, REELS & MINI-GAMES) ===== */
+    .game-hud {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(56, 189, 248, 0.12), rgba(245, 158, 11, 0.12));
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      border-radius: 13px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.18);
+    }
+    .game-hud.show { display: flex; }
+    .hud-xp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 150px;
+      flex: 1;
+    }
+    .hud-lvl-pill {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #0b0f19;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .hud-xp-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(6, 10, 18, 0.7);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 55px;
+    }
+    .hud-xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a855f7, #38bdf8, #34d399);
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hud-xp-txt {
+      font-size: 10px;
+      font-weight: 800;
+      color: #e9d5ff;
+      white-space: nowrap;
+    }
+    .hud-combo {
+      display: none;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      animation: comboPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hud-combo.show { display: inline-flex; align-items: center; gap: 3px; }
+    @keyframes comboPop {
+      0% { transform: scale(0.5); }
+      70% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .hud-btns { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .hud-chip-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: var(--font);
+    }
+    .hud-chip-btn.on {
+      background: linear-gradient(135deg, #10b981, #34d399);
+      border-color: #6ee7b7;
+      color: #041b13;
+    }
+    .hud-chip-btn.sprint-on {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      border-color: #fde68a;
+      color: #0b0f19;
+    }
+
+    /* Floating +XP popups & Savage Reaction Pill */
+    #xpPopLayer {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      overflow: hidden;
+    }
+    .xp-pop {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      transform: translateX(-50%);
+      font-size: 20px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.75);
+      animation: xpFloat 1.05s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes xpFloat {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75); }
+      20% { opacity: 1; transform: translate(-50%, -10px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -86px) scale(0.95); }
+    }
+    #confettiCanvas {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 215;
+    }
+    #blackoutFlash {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 24px;
+      color: #fda4af;
+    }
+    #blackoutFlash.show {
+      display: flex;
+      animation: boFade 1.25s ease forwards;
+    }
+    @keyframes boFade {
+      0% { opacity: 1; }
+      72% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+    .shake-hit {
+      animation: scrShake 0.36s ease;
+    }
+    @keyframes scrShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    /* Quick Fun CTA Banner */
+    .fun-cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .fun-cta-btn {
+      border: 0;
+      border-radius: 13px;
+      padding: 10px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      font-family: var(--font);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+      transition: transform 0.14s ease;
+    }
+    .fun-cta-btn:active { transform: scale(0.96); }
+    .fun-cta-game { background: linear-gradient(135deg, #9333ea, #ec4899); }
+    .fun-cta-reel { background: linear-gradient(135deg, #0284c7, #10b981); }
+
+    /* Game Zone Arcade Tabs */
+    .gz-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 520px) { .gz-tabs { grid-template-columns: repeat(4, 1fr); } }
+    .gz-tab-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-family: var(--font);
+      white-space: nowrap;
+    }
+    .gz-tab-btn.active {
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      border-color: #f5d0fe;
+      color: #fff;
+    }
+    .gz-pane { display: none; }
+    .gz-pane.active { display: block; }
+
+    /* Spin & Revise Wheel */
+    .wheel-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto 12px;
+      width: 270px;
+      height: 270px;
+    }
+    #wheelCanvas { width: 266px; height: 266px; border-radius: 50%; box-shadow: 0 0 24px rgba(168, 85, 247, 0.35); }
+    .wheel-ptr {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 13px solid transparent;
+      border-right: 13px solid transparent;
+      border-top: 24px solid #fbbf24;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65));
+      z-index: 4;
+    }
+
+    /* Fault Detective Crisis Box */
+    .det-alert {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.2), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(251, 113, 133, 0.65);
+      border-left: 4px solid #f43f5e;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin: 8px 0 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffe4e6;
+    }
+
+    /* True/False 60s Blitz */
+    .blitz-card {
+      background: linear-gradient(145deg, #131b33, #1f173c);
+      border: 2px solid rgba(129, 140, 248, 0.6);
+      border-radius: 16px;
+      padding: 20px 14px;
+      text-align: center;
+      margin: 10px 0;
+      min-height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16.5px;
+      font-weight: 900;
+      color: #f8fafc;
+      line-height: 1.42;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.34);
+    }
+    .blitz-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .blitz-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 15px 10px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #fff;
+      font-family: var(--font);
+    }
+    .blitz-btn.tf-f { background: linear-gradient(135deg, #e11d48, #fb7185); }
+    .blitz-btn.tf-t { background: linear-gradient(135deg, #059669, #34d399); color: #041b13; }
+    .blitz-btn:active { transform: scale(0.95); }
+
+    /* Unit Boss Fight */
+    .boss-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin: 8px 0;
+    }
+    @media (min-width: 520px) { .boss-grid { grid-template-columns: repeat(3, 1fr); } }
+    .boss-tile {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--font);
+    }
+    .boss-tile.beat { border-color: var(--emerald); background: var(--emerald-soft); }
+    .boss-tile .bi { font-size: 26px; display: block; margin-bottom: 3px; }
+    .boss-hp-bar {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: #060a12;
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      margin: 5px 0;
+    }
+    .boss-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f97316, #fbbf24);
+      transition: width 0.3s ease;
+    }
+    .player-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.3s ease;
+    }
+    .boss-arena-top {
+      background: linear-gradient(135deg, rgba(225,29,72,0.16), rgba(15,23,42,0.9));
+      border: 1px solid rgba(251,113,133,0.45);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    /* Scratch-to-Reveal Viva Strip */
+    .scratch-wrap {
+      position: relative;
+      margin-top: 5px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1px dashed rgba(251, 191, 36, 0.55);
+      background: rgba(52, 211, 153, 0.12);
+      min-height: 44px;
+    }
+    .scratch-ans {
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #6ee7b7;
+      user-select: text;
+    }
+    .scratch-foil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #475569, #94a3b8 45%, #64748b 70%, #334155);
+      color: #fef3c7;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: none;
+      transition: opacity 0.25s ease;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      padding: 4px 8px;
+      text-align: center;
+    }
+    .scratch-wrap.scratched .scratch-foil {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* 1-Min Reels / Story Mode Overlay */
+    #reelsOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 96;
+      background: radial-gradient(circle at 50% 10%, #1e1b4b 0%, #070b14 68%);
+      flex-direction: column;
+      padding: 10px 12px 14px;
+      overflow: hidden;
+    }
+    #reelsOverlay.open { display: flex; animation: fadeIn 0.18s ease; }
+    .reels-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .reels-prog {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      overflow: hidden;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .reels-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ec4899, #38bdf8, #34d399);
+      transition: width 0.22s ease;
+    }
+    .reels-stage {
+      flex: 1;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid rgba(129, 140, 248, 0.55);
+      border-radius: 20px;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+    .reels-punch {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(236, 72, 153, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 13px;
+      padding: 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fef3c7;
+      line-height: 1.5;
+    }
+    .reels-foot {
+      max-width: 560px;
+      width: 100%;
+      margin: 10px auto 0;
+      display: grid;
+      grid-template-columns: auto auto 1fr auto;
+      gap: 7px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Surprise Trick Box */
+    .dare-box {
+      background: linear-gradient(135deg, rgba(56,189,248,0.14), rgba(168,85,247,0.16));
+      border: 1px solid rgba(192,132,252,0.5);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    /* Light Mode overrides for v10 elements */
+    body.light-mode .game-hud { background: linear-gradient(135deg, #f3e8ff, #e0f2fe, #fef3c7); border-color: #a855f7; }
+    body.light-mode .hud-xp-txt { color: #581c87; }
+    body.light-mode .hud-xp-track { background: #e2e8f0; border-color: #94a3b8; }
+    body.light-mode .det-alert { color: #881337; background: #ffe4e6; }
+    body.light-mode .blitz-card { background: linear-gradient(145deg, #ffffff, #e0e7ff); color: #0f172a; }
+    body.light-mode .boss-arena-top { background: #fff1f2; }
+    body.light-mode .scratch-ans { color: #065f46; }
+    body.light-mode .scratch-foil { background: linear-gradient(135deg, #cbd5e1, #e2e8f0 50%, #94a3b8); color: #0f172a; text-shadow: none; }
+    body.light-mode #reelsOverlay { background: #f1f5f9; }
+    body.light-mode .reels-punch { background: #fffbeb; color: #78350f; border-color: #f59e0b; }
+
+    /* Print mode: hide all game UI, overlays, confetti & reveal scratch answers! */
+    @media print {
+      .game-hud, .fun-cta-row, #reelsOverlay, #xpPopLayer, #confettiCanvas, #blackoutFlash,
+      #syl-pane-game, .scratch-foil { display: none !important; }
+      .scratch-wrap .scratch-ans { color: #000 !important; }
+      .scratch-wrap { border: 1px solid #94a3b8 !important; background: #fff !important; }
+    }
+
     /* Footer */
     .creator-footer {
       margin-top: 18px;
@@ -818,6 +1682,15 @@
 </head>
 <body>
   <!-- Floating Translucent Viewer Watermark (shown only to unlocked non-admin viewers) -->
+  <!-- v10 Game Juice Layers (Confetti, Floating +XP, Blackout Flash) -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <div id="xpPopLayer" aria-hidden="true"></div>
+  <div id="blackoutFlash" aria-hidden="true">
+    <div style="font-size:44px;">💥⚡</div>
+    <div style="font-size:24px;font-weight:900;margin-top:6px;">GRID BLACKOUT!</div>
+    <div style="font-size:13px;color:#fecdd3;margin-top:4px;" id="blackoutSub">Arre bhai line trip ho gayi!</div>
+  </div>
+
   <div id="watermarkLayer" aria-hidden="true"></div>
 
   <div class="app-shell">
@@ -828,9 +1701,12 @@
           <h1><span class="brand-dot"></span> EEE101 Simulator Hub</h1>
           <div class="creator-badge">✨ Created by Aman Singh</div>
         </div>
-        <div class="mode-pill" id="globalLangToggle" style="display:none;" aria-label="Language toggle">
-          <button id="globalDesi" class="active" type="button">Desi</button>
-          <button id="globalExam" type="button">Exam</button>
+        <div class="header-actions">
+          <button class="theme-btn" id="btnThemeToggle" type="button" title="Light / Classroom Projector Mode" aria-label="Toggle light mode">☀</button>
+          <div class="mode-pill" id="globalLangToggle" style="display:none;" aria-label="Language toggle">
+            <button id="globalDesi" class="active" type="button">Desi</button>
+            <button id="globalExam" type="button">Exam</button>
+          </div>
         </div>
       </div>
       <nav class="hub-nav" id="hubNav" style="display:none;">
@@ -847,6 +1723,21 @@
     <!-- Global Notifications -->
     <div class="err-banner" id="globalErr"></div>
     <div class="ok-banner" id="globalOk"></div>
+
+    <!-- Persistent Game HUD (XP, Level, Combo, SFX, Focus Rain, 15m Sprint) -->
+    <div class="game-hud" id="gameHud">
+      <div class="hud-xp-wrap">
+        <span class="hud-lvl-pill" id="hudLvlPill">Lv.1 Helper</span>
+        <div class="hud-xp-track"><div class="hud-xp-fill" id="hudXpFill" style="width:0%"></div></div>
+        <span class="hud-xp-txt" id="hudXpTxt">0 XP</span>
+      </div>
+      <span class="hud-combo" id="hudCombo">🔥 ×2</span>
+      <div class="hud-btns">
+        <button class="hud-chip-btn on" id="btnSfxToggle" type="button" title="Game Sound & Vibration">🔊 SFX</button>
+        <button class="hud-chip-btn" id="btnRainToggle" type="button" title="Offline Focus Rain Sound">🌧 Rain</button>
+        <button class="hud-chip-btn" id="btnSprintToggle" type="button" title="15-Min Focus Sprint (+75 XP)">⏱ 15m</button>
+      </div>
+    </div>
 
     <!-- ===== VIEW: AUTH / LOGIN ===== -->
     <section id="view-login" class="view active">
@@ -930,11 +1821,20 @@
       <div class="card syl-top-card">
         <div class="section-label">
           <span>📚 Official EEE101 Syllabus (6 Units • 52 Sessions)</span>
-          <span style="color:var(--emerald)" id="sylOverallStat">0 / 52 Done (0%)</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="streak-chip" id="streakChip">🔥 0d • Aaj: 0/5</span>
+            <span style="color:var(--emerald)" id="sylOverallStat">0 / 52 Done (0%)</span>
+          </div>
         </div>
         <div class="syl-progress-wrap"><div class="syl-progress-bar" id="sylProgressBar" style="width:0%"></div></div>
+        <div class="fun-cta-row">
+          <button class="fun-cta-btn fun-cta-game" id="btnOpenGameZone" type="button">🎮 Game Zone (Wheel • Boss • Blitz)</button>
+          <button class="fun-cta-btn fun-cta-reel" id="btnOpenReels" type="button">📱 1-Min Reels Mode (Swipe &amp; Learn)</button>
+        </div>
+
 
         <div class="syl-unit-scroll" id="sylUnitBar">
+          <button class="syl-u-btn mem" data-u="game" type="button">🎮 Game Zone</button>
           <button class="syl-u-btn active" data-u="all" type="button">All (52)</button>
           <button class="syl-u-btn" data-u="1" type="button">Unit-I (1–8)</button>
           <button class="syl-u-btn" data-u="2" type="button">Unit-II (9–14)</button>
@@ -944,7 +1844,8 @@
           <button class="syl-u-btn" data-u="6" type="button">Unit-VI (38–52)</button>
           <button class="syl-u-btn mem" data-u="doubts" type="button">🔁 Doubts (<span id="doubtCountBadge">0</span>)</button>
           <button class="syl-u-btn special" data-u="labs" type="button">⚡ IV–VI Labs</button>
-          <button class="syl-u-btn special" data-u="calc" type="button">🧮 Unit-V Lab</button>
+          <button class="syl-u-btn special" data-u="calc" type="button">🧮 Calc Labs</button>
+          <button class="syl-u-btn mem" data-u="label" type="button">🏷 Label Game</button>
           <button class="syl-u-btn mem" data-u="cards" type="button">🃏 Flashcards</button>
           <button class="syl-u-btn mem" data-u="quiz" type="button">🎯 Quizzes</button>
           <button class="syl-u-btn mem" data-u="cheat" type="button">⚡ Cheat Sheet</button>
@@ -961,6 +1862,7 @@
           <button class="btn btn-sm btn-purple" id="btnDesiScript" type="button" title="Hinglish ya Devanagari Hindi notes">अ/A: Hinglish</button>
           <button class="btn btn-sm btn-emerald" id="btnPodcast" type="button">▶ पूरा यूनिट सुनो</button>
           <button class="btn btn-sm btn-amber" id="btnOpenTeach" type="button">🎤 Teach Mode</button>
+          <button class="btn btn-sm" id="btnPrintSyl" type="button">🖨 Print PDF</button>
           <button class="btn btn-sm btn-primary" id="btnCopyClassLink" type="button">🔗 Share Link</button>
         </div>
         <div class="podcast-bar" id="podcastBar">
@@ -971,6 +1873,98 @@
           </div>
         </div>
         <div class="audio-note" id="sylAudioNote" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- Sub-Pane 0: v10 Game Zone Arcade -->
+      <div id="syl-pane-game" class="syl-pane">
+        <div class="card">
+          <div class="section-label">
+            <span>🎮 EEE101 Game Zone — Khelo &amp; Top Karo!</span>
+            <span style="color:var(--amber)" id="gzBestStat">Blitz Best: 0 • Bosses: 0/6</span>
+          </div>
+          <div class="gz-tabs">
+            <button class="gz-tab-btn active" data-gz="wheel" type="button">🎡 Spin Wheel</button>
+            <button class="gz-tab-btn" data-gz="det" type="button">🕵 Fault Crisis</button>
+            <button class="gz-tab-btn" data-gz="blitz" type="button">⚡ 60s Blitz</button>
+            <button class="gz-tab-btn" data-gz="boss" type="button">👹 Boss Fight</button>
+          </div>
+
+          <!-- Game 1: Spin & Revise Wheel -->
+          <div id="gz-pane-wheel" class="gz-pane active" style="text-align:center;">
+            <p style="font-size:12.5px;color:var(--muted);margin:2px 0 6px;">"Aaj kya padhun?" confusion khatam! Wheel ghumao aur turant challenge khelo.</p>
+            <div class="wheel-stage">
+              <div class="wheel-ptr"></div>
+              <canvas id="wheelCanvas" width="320" height="320"></canvas>
+            </div>
+            <button class="btn btn-amber" id="btnSpinWheel" type="button" style="font-size:14px;padding:11px 22px;">🎡 SPIN KARO!</button>
+            <div class="ok-banner" id="wheelResult" style="margin-top:10px;text-align:center;"></div>
+            <div style="margin-top:6px;"><button class="btn btn-primary btn-sm" id="btnWheelGo" type="button" style="display:none;">🚀 Challenge Shuru Karo!</button></div>
+            <div class="dare-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <b style="color:#d8b4fe;">🎲 Random 10-Second Trick Drop</b>
+                <button class="btn btn-sm btn-purple" id="btnRandomDare" type="button">Nayi Trick (+5 XP)</button>
+              </div>
+              <div id="randomDareTxt" style="color:var(--text);font-weight:700;">Tap "Nayi Trick" to unlock a quick Desi exam shortcut!</div>
+            </div>
+          </div>
+
+          <!-- Game 2: Fault Detective Story Missions -->
+          <div id="gz-pane-det" class="gz-pane">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:6px;">
+              <span id="detProg">Mission 1 / 8</span>
+              <span style="color:var(--emerald)" id="detScore">Saved: 0 / 8</span>
+            </div>
+            <div id="detBody"></div>
+          </div>
+
+          <!-- Game 3: 60-Second True/False Blitz (3 Hearts) -->
+          <div id="gz-pane-blitz" class="gz-pane">
+            <div id="blitzIntro" style="text-align:center;padding:14px 8px;">
+              <div style="font-size:36px;margin-bottom:6px;">⚡❤️❤️❤️</div>
+              <h3 style="margin:0 0 6px;font-size:18px;font-weight:900;">60-Second True / False Blitz</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px;">32 classic EEE101 exam traps! Teen dil (❤️❤️❤️) hain — galat jawab par 1 dil gaya, sahi par Combo ×2/×3/×5 aur XP!</p>
+              <button class="btn btn-primary btn-full" id="btnBlitzStart" type="button">⚡ Start 60s Blitz!</button>
+            </div>
+            <div id="blitzRun" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                <span style="font-size:15px;" id="blitzHearts">❤️❤️❤️</span>
+                <span style="font-size:13px;font-weight:900;color:var(--emerald);" id="blitzScore">Score: 0</span>
+                <span class="timer-pill" id="blitzTimer">⏱ 60s</span>
+              </div>
+              <div class="blitz-card" id="blitzStmt">—</div>
+              <div class="blitz-btns">
+                <button class="blitz-btn tf-f" id="btnBlitzFalse" type="button">✗ FALSE</button>
+                <button class="blitz-btn tf-t" id="btnBlitzTrue" type="button">✓ TRUE</button>
+              </div>
+              <div class="ok-banner" id="blitzFb" style="margin-top:9px;"></div>
+            </div>
+            <div id="blitzEnd" style="display:none;text-align:center;padding:14px 8px;"></div>
+          </div>
+
+          <!-- Game 4: Unit Boss Fight -->
+          <div id="gz-pane-boss" class="gz-pane">
+            <div id="bossSelect">
+              <p style="font-size:12.5px;color:var(--muted);margin:2px 0 8px;">Apna Unit Boss chuno! Sahi jawab = <b>-25 HP</b> (Combo par <b>-35 CRIT!</b>), galat = 1 Heart gaya. Jeetne par <b>+100 XP</b>!</p>
+              <div class="boss-grid" id="bossGrid"></div>
+            </div>
+            <div id="bossFight" style="display:none;">
+              <div class="boss-arena-top">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span style="font-size:15px;font-weight:900;" id="bossArenaTitle">🔥 Boiler Beast</span>
+                  <span style="font-size:12px;font-weight:900;color:#fda4af;" id="bossHpTxt">100 / 100 HP</span>
+                </div>
+                <div class="boss-hp-bar"><div class="boss-hp-fill" id="bossHpFill" style="width:100%"></div></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;font-weight:800;">
+                  <span style="color:var(--emerald);">Tera HP: <span id="playerHpTxt">100 / 100</span></span>
+                  <button class="btn btn-sm" id="btnBossExit" type="button">↩ Boss List</button>
+                </div>
+                <div class="boss-hp-bar" style="height:10px;"><div class="player-hp-fill" id="playerHpFill" style="width:100%"></div></div>
+              </div>
+              <div id="bossQBody"></div>
+            </div>
+            <div id="bossResult" style="display:none;text-align:center;padding:16px 8px;"></div>
+          </div>
+        </div>
       </div>
 
       <!-- Sub-Pane 1: 52 Session Cards -->
@@ -1040,6 +2034,34 @@
             <p><strong>Sol:</strong> PCF = 2,10,000 / (50 × 8760) = <b>47.95%</b> &nbsp;|&nbsp; PUF = 2,10,000 / (50 × 6000) = <b>70.00%</b>.</p>
           </div>
         </div>
+
+        <div class="card">
+          <div class="section-label"><span>☀ Solar Rooftop &amp; Battery Sizing Calculator</span><span style="color:var(--amber)">Unit-III Tool</span></div>
+          <div class="grid-2">
+            <div class="field"><label for="srLoad">Daily Load (kWh/day)</label><input id="srLoad" type="number" min="0.5" step="0.5" value="5" /></div>
+            <div class="field"><label for="srPSH">Peak Sun Hours (hr/day)</label><input id="srPSH" type="number" min="1" max="10" step="0.5" value="4.5" /></div>
+            <div class="field"><label for="srEff">System Efficiency (%)</label><input id="srEff" type="number" min="40" max="95" value="75" /></div>
+            <div class="field"><label for="srPanelW">Single Panel Watt (W)</label><input id="srPanelW" type="number" min="50" max="1000" step="10" value="540" /></div>
+            <div class="field"><label for="srBackDays">Battery Backup Days (0=On-Grid)</label><input id="srBackDays" type="number" min="0" max="5" step="1" value="0" /></div>
+            <div class="field"><label for="srSysV">Battery DC Voltage (V)</label><select id="srSysV"><option value="12">12 V</option><option value="24">24 V</option><option value="48" selected>48 V</option></select></div>
+          </div>
+          <div class="field"><label for="srDoD">Battery Depth of Discharge — DoD (%) &nbsp;<small style="color:var(--dim)">(Li-ion ~80%, Lead-Acid ~50%)</small></label><input id="srDoD" type="number" min="30" max="95" value="80" /></div>
+          <div class="calc-kpi-grid" id="srKpiGrid"></div>
+          <div class="formula-box" id="srStepsBox" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-label"><span>⚡ 3-Phase Line Current, Voltage Drop &amp; I²R Loss Solver</span><span style="color:var(--cyan)">Unit-VI Tool</span></div>
+          <div class="grid-2">
+            <div class="field"><label for="tlPow">Power P (MW)</label><input id="tlPow" type="number" min="0.1" step="0.5" value="10" /></div>
+            <div class="field"><label for="tlVL">Line Voltage V_L (kV)</label><input id="tlVL" type="number" min="0.4" step="1" value="132" /></div>
+            <div class="field"><label for="tlPF">Power Factor cos φ</label><input id="tlPF" type="number" min="0.5" max="1" step="0.05" value="0.85" /></div>
+            <div class="field"><label for="tlR">Line R per phase (Ω)</label><input id="tlR" type="number" min="0.01" step="0.1" value="2.0" /></div>
+          </div>
+          <div class="field"><label for="tlX">Line Reactance X per phase (Ω)</label><input id="tlX" type="number" min="0" step="0.2" value="4.0" /></div>
+          <div class="calc-kpi-grid" id="tlKpiGrid"></div>
+          <div class="formula-box" id="tlStepsBox" style="margin-bottom:0;"></div>
+        </div>
       </div>
 
       <!-- Sub-Pane: Unit IV–VI Live Interactive Labs (4 Canvas Simulators) -->
@@ -1104,6 +2126,31 @@
         </div>
       </div>
 
+      <!-- Sub-Pane: Tap-to-Label Interactive Diagram Game -->
+      <div id="syl-pane-label" class="syl-pane">
+        <div class="card">
+          <div class="section-label">
+            <span>🏷 Tap-to-Label Diagram Game (5 Exam Drawings)</span>
+            <span style="color:var(--emerald)" id="lblScoreStat">0 / 6 Found</span>
+          </div>
+          <div class="syl-unit-scroll" id="lblDiagBar" style="margin-bottom:8px;"></div>
+          <div class="lbl-prompt-box" id="lblPromptBox">
+            <span style="font-size:10.5px;font-weight:800;color:var(--cyan);letter-spacing:0.06em;">FIND &amp; TAP THIS PART ON DIAGRAM:</span>
+            <strong id="lblTargetName">—</strong>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;" id="lblTargetHint">—</div>
+          </div>
+          <div class="lbl-svg-wrap" id="lblSvgWrap"></div>
+          <div style="font-size:10.5px;color:var(--muted);text-align:center;font-weight:700;">👆 Diagram pin par tap karo YA neeche number button dabao:</div>
+          <div class="lbl-pin-row" id="lblNumRow"></div>
+          <div class="ok-banner" id="lblFeedback"></div>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn btn-sm btn-amber" id="btnLblReset" type="button">↺ Replay Diagram</button>
+            <button class="btn btn-sm btn-primary" id="btnLblNext" type="button">Next Diagram ▶</button>
+          </div>
+          <div class="lbl-found-list" id="lblFoundList"></div>
+        </div>
+      </div>
+
       <!-- Sub-Pane: 100 Active Recall Flashcards -->
       <div id="syl-pane-cards" class="syl-pane">
         <div class="card">
@@ -1157,30 +2204,115 @@
         </div>
       </div>
 
-      <!-- Sub-Pane: Unit IV, V & VI MCQ Quizzes (30 New Qs + Links to PP & TX Quizzes) -->
+      <!-- Sub-Pane: Complete Quizzes, Match Game, 20-Min Mock & Pass-and-Play Battle -->
       <div id="syl-pane-quiz" class="syl-pane">
         <div class="card">
-          <div class="section-label"><span>🎯 Chapter-Wise MCQ Quizzes (Exam Practice)</span><span style="color:var(--cyan)">46 Total MCQs!</span></div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
-            <button class="btn btn-sm btn-primary uq-sel" data-uq="u4" type="button">Unit-IV (10 Q)</button>
-            <button class="btn btn-sm uq-sel" data-uq="u5" type="button">Unit-V (10 Q)</button>
-            <button class="btn btn-sm uq-sel" data-uq="u6" type="button">Unit-VI (10 Q)</button>
-            <button class="btn btn-sm btn-amber" id="btnJumpPPQuiz" type="button">⚡ Power Plants (8 Q)</button>
-            <button class="btn btn-sm btn-amber" id="btnJumpTXQuiz" type="button">🔌 Transformer (8 Q)</button>
+          <div class="section-label"><span>🎯 Exam Practice Arena (76 MCQs • Match • Mock • Battle)</span><span style="color:var(--cyan)">100% Local &amp; Safe</span></div>
+          <div class="qz-mode-tabs">
+            <button class="qz-mode-btn active" data-qm="chap" type="button">📚 Chapter (76)</button>
+            <button class="qz-mode-btn" data-qm="match" type="button">🔗 Match Pair</button>
+            <button class="qz-mode-btn" data-qm="mock" type="button">⏱ 20m Mock</button>
+            <button class="qz-mode-btn" data-qm="battle" type="button">⚔ Battle</button>
           </div>
-          <div class="section-label" style="margin-top:4px;">
-            <span id="uqTitle">Unit-IV Quiz</span>
-            <span style="color:var(--emerald)" id="uqScore">Score: 0 / 10</span>
+
+          <!-- Mode 1: Chapter Quizzes (Units I–VI + PP + TX) -->
+          <div id="qz-pane-chap" class="qz-pane active">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <button class="btn btn-sm btn-primary uq-sel" data-uq="u1" type="button">U-I (10)</button>
+              <button class="btn btn-sm uq-sel" data-uq="u2" type="button">U-II (10)</button>
+              <button class="btn btn-sm uq-sel" data-uq="u3" type="button">U-III (10)</button>
+              <button class="btn btn-sm uq-sel" data-uq="u4" type="button">U-IV (10)</button>
+              <button class="btn btn-sm uq-sel" data-uq="u5" type="button">U-V (10)</button>
+              <button class="btn btn-sm uq-sel" data-uq="u6" type="button">U-VI (10)</button>
+              <button class="btn btn-sm btn-amber" id="btnJumpPPQuiz" type="button">⚡ Plants (8)</button>
+              <button class="btn btn-sm btn-amber" id="btnJumpTXQuiz" type="button">🔌 Tx (8)</button>
+            </div>
+            <div class="section-label" style="margin-top:4px;">
+              <span id="uqTitle">Unit-I Quiz</span>
+              <span style="color:var(--emerald)" id="uqScore">Score: 0 / 10</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);font-weight:800;margin-bottom:8px;" id="uqProg">Sawal 1 / 10</div>
+            <div id="uqBody"></div>
           </div>
-          <div style="font-size:11px;color:var(--muted);font-weight:800;margin-bottom:8px;" id="uqProg">Sawal 1 / 10</div>
-          <div id="uqBody"></div>
+
+          <!-- Mode 2: Match-the-Pair Game -->
+          <div id="qz-pane-match" class="qz-pane">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div style="display:flex;flex-wrap:wrap;gap:5px;" id="matchSetBtns"></div>
+              <button class="btn btn-sm btn-amber" id="btnMatchReset" type="button">🔀 Shuffle</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:6px;">
+              <span id="matchTitle">Set A</span>
+              <span style="color:var(--emerald)" id="matchStat">Matched: 0 / 6 • Moves: 0</span>
+            </div>
+            <div class="match-grid">
+              <div class="match-col" id="matchLeft"></div>
+              <div class="match-col" id="matchRight"></div>
+            </div>
+            <div class="ok-banner" id="matchBanner"></div>
+          </div>
+
+          <!-- Mode 3: 20-Minute Timed Mock Test -->
+          <div id="qz-pane-mock" class="qz-pane">
+            <div id="mockIntro">
+              <p style="font-size:13px;color:var(--muted);margin:4px 0 12px;">Poora syllabus cover karne wala <strong>20-question randomized Mock Test</strong> — <strong>20:00 minute</strong> timer ke saath. Submit par unit-wise score aur weak units report milegi!</p>
+              <button class="btn btn-primary btn-full" id="btnMockStart" type="button">⏱ Start 20-Min Mock Test</button>
+            </div>
+            <div id="mockRun" style="display:none;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:800;" id="mockQCounter">Q 1 / 20</span>
+                <span class="timer-pill" id="mockTimerPill">⏱ 20:00</span>
+              </div>
+              <div class="mock-nav-strip" id="mockNavStrip"></div>
+              <div id="mockQBody"></div>
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                <button class="btn btn-sm" id="btnMockPrev" type="button">◀ Prev</button>
+                <button class="btn btn-sm btn-emerald" id="btnMockSubmit" type="button">✓ Submit Test</button>
+                <button class="btn btn-sm btn-primary" id="btnMockNext" type="button">Next ▶</button>
+              </div>
+            </div>
+            <div id="mockResult" style="display:none;"></div>
+          </div>
+
+          <!-- Mode 4: Pass-and-Play Quiz Battle (1 Phone, 2–4 Players) -->
+          <div id="qz-pane-battle" class="qz-pane">
+            <div id="battleSetup">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="btlCount">Players (2–4)</label>
+                  <select id="btlCount"><option value="2" selected>2 Players</option><option value="3">3 Players</option><option value="4">4 Players</option></select>
+                </div>
+                <div class="field">
+                  <label for="btlRounds">Questions / Player</label>
+                  <select id="btlRounds"><option value="3" selected>3 Questions each</option><option value="5">5 Questions each</option></select>
+                </div>
+              </div>
+              <div id="btlNamesWrap" class="grid-2"></div>
+              <button class="btn btn-amber btn-full" id="btnBattleStart" type="button" style="margin-top:6px;">⚔ Start Quiz Battle (10s Timer)</button>
+            </div>
+            <div id="battleHandoff" style="display:none;text-align:center;padding:24px 12px;">
+              <div style="font-size:13px;font-weight:800;color:var(--cyan);margin-bottom:6px;">PASS THE PHONE!</div>
+              <div style="font-size:24px;font-weight:900;margin-bottom:6px;" id="btlPassName">Player 1</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:16px;" id="btlPassInfo">Round 1 / 3 • 10 sec rapid fire!</div>
+              <button class="btn btn-primary" id="btnBattleReady" type="button">I'm Ready! ▶</button>
+            </div>
+            <div id="battlePlay" style="display:none;">
+              <div class="battle-scores" id="btlLiveScores"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-size:12px;font-weight:800;color:var(--amber);" id="btlTurnLbl">Player 1's Turn</span>
+                <span class="timer-pill" id="btlTimerPill">⏱ 10s</span>
+              </div>
+              <div id="btlQBody"></div>
+            </div>
+            <div id="battleEnd" style="display:none;text-align:center;padding:14px 8px;"></div>
+          </div>
         </div>
       </div>
 
       <!-- Sub-Pane: One-Page Pre-Exam Cheat Sheet -->
       <div id="syl-pane-cheat" class="syl-pane">
         <div class="card">
-          <div class="section-label"><span>⚡ ONE-PAGE EXAM CHEAT SHEET (30 MIN FINAL REVISION)</span><span style="color:var(--amber)">JUT EEE101</span></div>
+          <div class="section-label"><span>⚡ ONE-PAGE EXAM CHEAT SHEET (30 MIN FINAL REVISION)</span><div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-sm btn-primary" id="btnPrintCheat" type="button">🖨 Save A4 PDF</button><span style="color:var(--amber)">JUT EEE101</span></div></div>
           <div class="cs-grid">
             <div class="cs-formula"><strong>Hydro Power</strong>P = η · ρ · g · Q · H &nbsp;(ρ=1000, g=9.81)<br>Pelton &gt;300m • Francis 60–300m • Kaplan &lt;60m</div>
             <div class="cs-formula"><strong>Wind Power</strong>P = ½ · ρ · A · v³ · Cₚ &nbsp;(Betz Cₚ ≤ 0.593)<br>2× Wind Speed = 2³ = <b>8× Power!</b></div>
@@ -1256,7 +2388,10 @@
         <div class="card">
           <div class="section-label">
             <span>📊 Unit-Wise Completion Progress</span>
-            <button class="btn btn-sm btn-rose" id="btnResetSylProg" type="button">Reset Progress</button>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btnPrintCheck" type="button">🖨 Print PDF</button>
+              <button class="btn btn-sm btn-rose" id="btnResetSylProg" type="button">Reset Progress</button>
+            </div>
           </div>
           <div id="sylUnitProgBars"></div>
         </div>
@@ -1276,6 +2411,16 @@
               <tbody id="sylChecklistBody"></tbody>
             </table>
           </div>
+        </div>
+
+        <div class="card no-print">
+          <div class="section-label"><span>💾 Safe Local Backup &amp; Restore (JSON)</span><span style="color:var(--emerald)">Zero Server Upload</span></div>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Apna <strong>Done</strong> ticks, <strong>Doubts</strong>, <strong>Flashcards</strong>, <strong>Personal Notes</strong> aur <strong>Streak</strong> file ke roop mein save karo ya naye phone par restore karo (strict validation ke saath — max 200 KB).</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button class="btn btn-sm btn-primary" id="btnExportBackup" type="button">⬇ Export Backup (.json)</button>
+            <label class="btn btn-sm btn-emerald" style="cursor:pointer;">⬆ Restore Backup<input id="inpImportBackup" type="file" accept=".json,application/json" style="display:none;" /></label>
+          </div>
+          <div style="font-size:10.5px;color:var(--dim);margin-top:7px;">Note: Revocation / Global Lock bypass rokne ke liye offline Service Worker (<code>sw.js</code>) aur public Firestore sync jaan-bujh kar nahi jode gaye hain.</div>
         </div>
 
         <div class="card">
@@ -1678,6 +2823,29 @@
     </div>
   </div>
 
+
+  <!-- ===== FULL-SCREEN 1-MIN REELS / STORY MODE ===== -->
+  <div id="reelsOverlay" role="dialog" aria-label="1-Min Reels Mode">
+    <div class="reels-top">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span class="syl-snum" id="reelsCounter">1 / 52</span>
+        <span class="syl-upill" id="reelsUnitPill">Unit-I</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="font-size:10.5px;color:var(--muted);font-weight:700;">Swipe ◀/▶</span>
+        <button class="btn btn-sm btn-rose" id="btnCloseReels" type="button">✕ Exit</button>
+      </div>
+    </div>
+    <div class="reels-prog"><div class="reels-prog-fill" id="reelsProgFill" style="width:2%"></div></div>
+    <div class="reels-stage" id="reelsStageBody"></div>
+    <div class="reels-foot">
+      <button class="btn btn-sm" id="btnReelsPrev" type="button">◀</button>
+      <button class="btn btn-sm btn-emerald" id="btnReelsSpeak" type="button">🔊</button>
+      <button class="btn btn-sm btn-amber" id="btnReelsGot" type="button">✅ Samajh Gaya (+10 XP)</button>
+      <button class="btn btn-sm btn-primary" id="btnReelsNext" type="button">▶</button>
+    </div>
+  </div>
+
   <!-- ===== EXACT FIREBASE v13.5.1 MODULAR ESM IMPORTS & CONFIG ===== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -1847,7 +3015,8 @@
       else if (v === "admin" && !S.isAdmin) v = "syllabus";
 
       if (teachOpen && v !== "syllabus") closeTeachMode(true);
-      if (S.view !== v) stopVoice();
+      if (typeof reelsOpen !== "undefined" && reelsOpen && v !== "syllabus") closeReelsMode();
+      if (S.view !== v) { stopVoice(); if (typeof stopQuizTimers === "function") stopQuizTimers(); }
       if (S.view === "power" && v !== "power") stopPPAuto(true);
 
       S.view = v;
@@ -1855,6 +3024,8 @@
       const unlockedNav = Boolean(S.user && (S.isAdmin || (!S.hubLocked && S.isApproved)));
       document.getElementById("hubNav").style.display = unlockedNav ? "flex" : "none";
       document.getElementById("globalLangToggle").style.display = unlockedNav ? "inline-flex" : "none";
+      const ghEl = document.getElementById("gameHud"); if (ghEl) ghEl.classList.toggle("show", unlockedNav);
+      if (!unlockedNav && typeof stopGameAtmosphere === "function") stopGameAtmosphere();
       document.getElementById("navAdminBtn").style.display = S.isAdmin ? "inline-flex" : "none";
       document.querySelectorAll(".hub-btn[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === v));
       updateWatermark();
@@ -2126,6 +3297,8 @@
       clearUnsubs(S.unsubsUser);
       clearUnsubs(S.unsubsAdmin);
       stopPPAuto();
+      if (typeof stopQuizTimers === "function") stopQuizTimers();
+      if (typeof stopGameAtmosphere === "function") stopGameAtmosphere();
       S.user = user;
       S.isAdmin = false;
       S.isApproved = false;
@@ -2276,8 +3449,8 @@
       }
     };
 
-    document.getElementById("btnSignOutTop").onclick = () => { stopVoice(); signOut(auth); };
-    document.getElementById("btnGateSignOut").onclick = () => { stopVoice(); signOut(auth); };
+    document.getElementById("btnSignOutTop").onclick = () => { stopVoice(); if (typeof stopQuizTimers === "function") stopQuizTimers(); if (typeof stopGameAtmosphere === "function") stopGameAtmosphere(); signOut(auth); };
+    document.getElementById("btnGateSignOut").onclick = () => { stopVoice(); if (typeof stopQuizTimers === "function") stopQuizTimers(); if (typeof stopGameAtmosphere === "function") stopGameAtmosphere(); signOut(auth); };
     document.getElementById("btnCopyAdminUid").onclick = () => {
       if (S.user) copyText(S.user.uid);
     };
@@ -2993,9 +4166,19 @@
       body.querySelectorAll(".quiz-opt").forEach(b => b.onclick = () => {
         if (st.qAns) return; st.qAns = true;
         const pick = Number(b.dataset.i);
-        if (pick === it.ans) st.qScore++;
+        const isOk = pick === it.ans;
+        if (isOk) {
+          st.qScore++;
+          if (typeof bumpComboAndXP === "function") bumpComboAndXP(10, true);
+        } else {
+          if (typeof bumpComboAndXP === "function") bumpComboAndXP(0, false);
+        }
+        if (typeof bumpStreak === "function") bumpStreak();
         body.querySelectorAll(".quiz-opt").forEach((x, i) => { x.disabled = true; if (i === it.ans) x.classList.add("correct"); else if (i === pick) x.classList.add("wrong"); });
-        const ex = document.getElementById(`${bodyId}-exp`); ex.textContent = (pick === it.ans ? "✓ Sahi! " : "✗ Galat! ") + it.exp; ex.classList.add("show");
+        const ex = document.getElementById(`${bodyId}-exp`);
+        ex.className = isOk ? "ok-banner show" : "err-banner show";
+        const rx = typeof pickReaction === "function" ? pickReaction(isOk) : (isOk ? "✓ Sahi!" : "✗ Galat!");
+        ex.textContent = `${rx} ${it.exp}`;
         document.getElementById(`${bodyId}-nxt`).style.display = "inline-flex";
         document.getElementById(scoreId).textContent = `Score: ${st.qScore} / ${arr.length}`;
       });
@@ -5211,6 +6394,54 @@ const SYL_DIAGRAMS = {
     const DOUBT_KEY = "eee101_doubt_v1";
     const FC_GOT_KEY = "eee101_fc_got_v1";
     const FC_AGN_KEY = "eee101_fc_agn_v1";
+    const NOTES_KEY = "eee101_notes_v1";
+    const STREAK_KEY = "eee101_streak_v1";
+    const THEME_KEY = "eee101_theme_v1";
+
+    const getLocalDateStr = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const loadNotes = () => {
+      const out = Object.create(null);
+      try {
+        const raw = localStorage.getItem(NOTES_KEY);
+        const obj = raw ? JSON.parse(raw) : null;
+        if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+          for (let i = 1; i <= 52; i++) {
+            const k = String(i);
+            if (Object.prototype.hasOwnProperty.call(obj, k) && typeof obj[k] === "string") {
+              const clean = obj[k].trim().slice(0, 400);
+              if (clean) out[k] = clean;
+            }
+          }
+        }
+      } catch {}
+      return out;
+    };
+    const saveNotes = (obj) => {
+      const clean = {};
+      for (let i = 1; i <= 52; i++) {
+        const k = String(i);
+        if (obj[k] && typeof obj[k] === "string") clean[k] = obj[k].trim().slice(0, 400);
+      }
+      try { localStorage.setItem(NOTES_KEY, JSON.stringify(clean)); } catch {}
+    };
+    const loadStreak = () => {
+      const fb = { count: 0, lastDate: "", todayDate: getLocalDateStr(), todayCount: 0 };
+      try {
+        const raw = localStorage.getItem(STREAK_KEY);
+        const obj = raw ? JSON.parse(raw) : null;
+        if (!obj || typeof obj !== "object") return fb;
+        const okDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+        return {
+          count: Number.isInteger(obj.count) && obj.count >= 0 && obj.count <= 9999 ? obj.count : 0,
+          lastDate: okDate(obj.lastDate) ? obj.lastDate : "",
+          todayDate: okDate(obj.todayDate) ? obj.todayDate : getLocalDateStr(),
+          todayCount: Number.isInteger(obj.todayCount) && obj.todayCount >= 0 && obj.todayCount <= 500 ? obj.todayCount : 0
+        };
+      } catch { return fb; }
+    };
+    const saveStreak = (st) => {
+      try { localStorage.setItem(STREAK_KEY, JSON.stringify(st)); } catch {}
+    };
     const loadIntSet = (k) => {
       try {
         const raw = localStorage.getItem(k);
@@ -5233,6 +6464,8 @@ const SYL_DIAGRAMS = {
       chkFilter: "all",
       done: loadSylDone(),
       doubts: loadIntSet(DOUBT_KEY),
+      notes: loadNotes(),
+      streak: loadStreak(),
       teachIdx: 0,
       lcPreset: "dom",
       activeLab: "fc",
@@ -5271,6 +6504,7 @@ const SYL_DIAGRAMS = {
       if (dEl) dEl.textContent = syl.doubts.size;
       const dsBtn = document.getElementById("btnDesiScript");
       if (dsBtn) dsBtn.textContent = syl.desiScript === "dev" ? "अ/A: हिंदी" : "अ/A: Hinglish";
+      if (typeof renderStreakChip === "function") renderStreakChip();
     }
 
     function stripHtmlForSpeech(html) {
@@ -5332,7 +6566,7 @@ const SYL_DIAGRAMS = {
         if (syl.unit === "doubts") { if (!syl.doubts.has(s.n)) return false; }
         else if (syl.unit !== "all" && String(s.u) !== syl.unit) return false;
         if (!q) return true;
-        const blob = `${s.n} ${s.t} ${s.short} ${s.uTitle} ${s.trick || ""} ${(s.kw || []).join(" ")} ${s.desi.join(" ")} ${s.exam.join(" ")} ${s.voiceHi || ""} ${(s.viva || []).map(v => v.q + " " + v.a).join(" ")}`.toLowerCase();
+        const blob = `${s.n} ${s.t} ${s.short} ${s.uTitle} ${s.trick || ""} ${(s.kw || []).join(" ")} ${s.desi.join(" ")} ${s.exam.join(" ")} ${s.voiceHi || ""} ${(s.viva || []).map(v => v.q + " " + v.a).join(" ")} ${syl.notes[String(s.n)] || ""}`.toLowerCase();
         return blob.includes(q);
       });
     }
@@ -5342,16 +6576,19 @@ const SYL_DIAGRAMS = {
       document.querySelectorAll("#sylUnitBar .syl-u-btn").forEach(b => b.classList.toggle("active", b.dataset.u === syl.unit));
       document.querySelectorAll(".syl-mode-btn[data-sm]").forEach(b => b.classList.toggle("active", b.dataset.sm === syl.mode));
 
-      const specialPanes = { labs: "syl-pane-labs", calc: "syl-pane-calc", cards: "syl-pane-cards", quiz: "syl-pane-quiz", cheat: "syl-pane-cheat", check: "syl-pane-check" };
+      const specialPanes = { game: "syl-pane-game", labs: "syl-pane-labs", calc: "syl-pane-calc", label: "syl-pane-label", cards: "syl-pane-cards", quiz: "syl-pane-quiz", cheat: "syl-pane-cheat", check: "syl-pane-check" };
       const isSpecial = Object.prototype.hasOwnProperty.call(specialPanes, syl.unit);
       document.getElementById("syl-pane-list").classList.toggle("active", !isSpecial);
       Object.entries(specialPanes).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("active", syl.unit === k);
       });
+      if (syl.unit !== "quiz" && syl.unit !== "game" && typeof stopQuizTimers === "function") stopQuizTimers();
+      if (syl.unit === "game" && typeof renderGameZone === "function") { renderGameZone(); return; }
 
       if (syl.unit === "labs") { resizeLabCanvases(); renderLabControls(); return; }
-      if (syl.unit === "calc") { updateEconCalc(); drawSylLoadCurve(); return; }
+      if (syl.unit === "calc") { updateEconCalc(); drawSylLoadCurve(); if (typeof updateExtraCalcs === "function") updateExtraCalcs(); return; }
+      if (syl.unit === "label") { if (typeof renderLabelGame === "function") renderLabelGame(); return; }
       if (syl.unit === "cards") { renderFlashcard(); return; }
       if (syl.unit === "quiz") { renderUnitQuiz(); return; }
       if (syl.unit === "cheat") { return; }
@@ -5373,8 +6610,14 @@ const SYL_DIAGRAMS = {
         const labLabels = { fc: "🔋 Live Fuel Cell Lab", hvdc: "⚡ Live HVDC Lab", dist: "🕸 Fault Simulator", sub: "🛡 Safety Switch Lab" };
         const vivaHtml = (s.viva && s.viva.length) ? `
           <details class="syl-viva">
-            <summary>❓ Quick Viva Check (${s.viva.length} Q)</summary>
-            ${s.viva.map(v => `<div class="syl-viva-item"><div class="syl-viva-q">Q: ${v.q}</div><div class="syl-viva-a">Ans: ${v.a}</div></div>`).join("")}
+            <summary>🪙 Scratch &amp; Viva Check (${s.viva.length} Q) — +5 XP</summary>
+            ${s.viva.map((v, vi) => `<div class="syl-viva-item">
+              <div class="syl-viva-q">Q: ${v.q}</div>
+              <div class="scratch-wrap ${(typeof scratchClaimed !== "undefined" && scratchClaimed.has(`${s.n}-${vi}`)) ? "scratched" : ""}" data-sv="${s.n}-${vi}">
+                <div class="scratch-ans">Ans: ${v.a}</div>
+                <div class="scratch-foil" role="button" tabindex="0">🪙 Ghiso / Tap karke Answer kholo!</div>
+              </div>
+            </div>`).join("")}
           </details>` : "";
         return `
           <article class="syl-card ${isDone ? "done" : ""} ${isDoubt ? "doubt" : ""} ${activePodSn === s.n ? "podcast-active" : ""}" id="syl-s${s.n}">
@@ -5404,12 +6647,20 @@ const SYL_DIAGRAMS = {
               ${s.lab ? `<button class="btn btn-sm btn-purple syl-lab-btn" data-lab="${s.lab}" type="button">${labLabels[s.lab]}</button>` : ""}
             </div>
             ${vivaHtml}
+            <details class="syl-note-box">
+              <summary>📝 Meri Personal Note ${syl.notes[String(s.n)] ? '<span style="color:var(--emerald)">(Saved ✓)</span>' : ''}</summary>
+              <textarea class="syl-note-ta" maxlength="400" data-sn="${s.n}" placeholder="Apna 1-line class note ya yaad rakhne ki baat yahan likho (sirf is device mein save hogi)...">${esc(syl.notes[String(s.n)] || "")}</textarea>
+              <div style="display:flex;gap:6px;margin-top:6px;">
+                <button class="btn btn-sm btn-primary syl-note-save" data-sn="${s.n}" type="button">Save Note</button>
+                <button class="btn btn-sm btn-rose syl-note-clr" data-sn="${s.n}" type="button">Clear</button>
+              </div>
+            </details>
           </article>`;
       }).join("");
 
       box.querySelectorAll(".syl-chk-inp").forEach(inp => inp.onchange = () => {
         const sn = Number(inp.dataset.sn);
-        if (inp.checked) syl.done.add(sn); else syl.done.delete(sn);
+        if (inp.checked) { syl.done.add(sn); if (typeof bumpStreak === "function") bumpStreak(); if (typeof awardXP === "function") awardXP(15, "Topic Done!"); if (syl.done.size % 10 === 0 || syl.done.size === 52) { if (typeof fireConfetti === "function") fireConfetti(); } } else syl.done.delete(sn);
         saveSylDone(syl.done);
         renderSyllabusView();
       });
@@ -5431,6 +6682,38 @@ const SYL_DIAGRAMS = {
       });
       box.querySelectorAll(".syl-sim-btn").forEach(b => b.onclick = () => jumpToSim(b.dataset.sim));
       box.querySelectorAll(".syl-lab-btn").forEach(b => b.onclick = () => openInteractiveLab(b.dataset.lab));
+      box.querySelectorAll(".syl-note-save").forEach(b => b.onclick = () => {
+        const sn = String(b.dataset.sn);
+        const ta = box.querySelector(`.syl-note-ta[data-sn="${sn}"]`);
+        const val = ta ? ta.value.trim().slice(0, 400) : "";
+        if (val) { syl.notes[sn] = val; showOk(`Session ${sn} note saved!`); }
+        else { delete syl.notes[sn]; showOk(`Session ${sn} note cleared.`); }
+        saveNotes(syl.notes);
+        renderSyllabusView();
+      });
+      box.querySelectorAll(".scratch-wrap .scratch-foil").forEach(foil => {
+        const reveal = () => {
+          const wrap = foil.closest(".scratch-wrap");
+          if (!wrap || wrap.classList.contains("scratched")) return;
+          wrap.classList.add("scratched");
+          const svKey = wrap.dataset.sv || "";
+          if (svKey && typeof scratchClaimed !== "undefined" && !scratchClaimed.has(svKey)) {
+            scratchClaimed.add(svKey);
+            if (typeof awardXP === "function") awardXP(5, "Scratch Reveal!", false);
+          }
+          if (typeof sfx === "function") sfx("click");
+        };
+        foil.onclick = reveal;
+        foil.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); reveal(); } };
+        foil.addEventListener("pointermove", (ev) => { if (ev.buttons === 1 || ev.pointerType === "touch") reveal(); });
+      });
+      box.querySelectorAll(".syl-note-clr").forEach(b => b.onclick = () => {
+        const sn = String(b.dataset.sn);
+        delete syl.notes[sn];
+        saveNotes(syl.notes);
+        showOk(`Session ${sn} note cleared.`);
+        renderSyllabusView();
+      });
     }
 
     function renderSylChecklist() {
@@ -5639,6 +6922,7 @@ const SYL_DIAGRAMS = {
         ${diag}
         ${buildBoxesHtml(s, syl.mode)}
         ${buildTableHtml(s.table)}
+        ${syl.notes[String(s.n)] ? `<div class="syl-note-teach"><strong>📝 Meri Note:</strong> ${esc(syl.notes[String(s.n)])}</div>` : ""}
         ${vivaHtml}`;
       document.querySelectorAll(".teach-rev-btn").forEach(b => b.onclick = () => {
         const ans = document.getElementById(`tAns-${b.dataset.vi}`);
@@ -5655,7 +6939,7 @@ const SYL_DIAGRAMS = {
     });
     document.getElementById("sylSearchInput").oninput = e => {
       syl.search = e.target.value;
-      if (["labs","calc","cards","quiz","cheat","check"].includes(syl.unit)) syl.unit = "all";
+      if (["game","labs","calc","label","cards","quiz","cheat","check"].includes(syl.unit)) syl.unit = "all";
       renderSyllabusView();
     };
     document.querySelectorAll(".syl-mode-btn[data-sm]").forEach(btn => btn.onclick = () => {
@@ -5670,7 +6954,7 @@ const SYL_DIAGRAMS = {
       let firstInUnit = 0;
       if (syl.unit === "doubts") {
         firstInUnit = SYL_SESSIONS.findIndex(s => syl.doubts.has(s.n));
-      } else if (!["all","labs","calc","cards","quiz","cheat","check"].includes(syl.unit)) {
+      } else if (!["all","labs","calc","label","cards","quiz","cheat","check"].includes(syl.unit)) {
         firstInUnit = SYL_SESSIONS.findIndex(s => String(s.u) === syl.unit);
       }
       openTeachMode(Math.max(0, firstInUnit));
@@ -5779,7 +7063,7 @@ const SYL_DIAGRAMS = {
 
     function togglePodcast() {
       if (syl.podcastOn) { stopPodcast(false); return; }
-      if (["labs","calc","cards","quiz","cheat","check"].includes(syl.unit)) {
+      if (["game","labs","calc","label","cards","quiz","cheat","check"].includes(syl.unit)) {
         syl.unit = "all"; renderSyllabusView();
       }
       const list = getFilteredSessions();
@@ -6326,14 +7610,14 @@ const SYL_DIAGRAMS = {
     document.getElementById("btnFCAgain").onclick = () => {
       if (!fcState.order.length) return;
       const id = fcState.order[fcState.idx];
-      fcState.again.add(id); fcState.got.delete(id);
+      fcState.again.add(id); fcState.got.delete(id); if (typeof bumpStreak === "function") bumpStreak(); if (typeof sfx === "function") sfx("click");
       saveIntSet(FC_AGN_KEY, fcState.again); saveIntSet(FC_GOT_KEY, fcState.got);
       fcState.idx = (fcState.idx + 1) % fcState.order.length; fcState.flipped = false; renderFlashcard();
     };
     document.getElementById("btnFCGot").onclick = () => {
       if (!fcState.order.length) return;
       const id = fcState.order[fcState.idx];
-      fcState.got.add(id); fcState.again.delete(id);
+      fcState.got.add(id); fcState.again.delete(id); if (typeof bumpStreak === "function") bumpStreak(); if (typeof awardXP === "function") awardXP(5, "Yaad Hua!", false); if (typeof sfx === "function") sfx("ok");
       saveIntSet(FC_GOT_KEY, fcState.got); saveIntSet(FC_AGN_KEY, fcState.again);
       if (fcState.deck === "again") { const prevIdx = fcState.idx; buildFCDeck(); fcState.idx = fcState.order.length ? Math.min(prevIdx, fcState.order.length - 1) : 0; } else fcState.idx = (fcState.idx + 1) % fcState.order.length;
       fcState.flipped = false; renderFlashcard();
@@ -6359,8 +7643,8 @@ const SYL_DIAGRAMS = {
     };
 
     /* --- 4. UNIT IV, V & VI MCQ QUIZZES (30 NEW QUESTIONS) --- */
-    const UNIT_QUIZZES = {"u4": {"title": "Unit-IV Quiz: Biomass, Fuel Cell & Hybrid PV", "items": [{"q": "MSW waste-to-energy incineration plant mein kachra lagbhag kitne temperature par jalta hai?", "opts": ["A: 100–200°C", "B: 850–1000°C", "C: 2500°C", "D: 50°C"], "ans": 1, "exp": "Controlled incineration furnace ~850–1000°C par kaam karta hai, jisse kachre ka volume ~80–90% kam hota hai."}, {"q": "Loose agro-waste (bhoosa/choora) ko high pressure se dense solid blocks banane ko kya kehte hain?", "opts": ["A: Vitrification", "B: Briquetting", "C: Pulverizing", "D: Rectification"], "ans": 1, "exp": "Biomass Briquetting se storage, transport aur burning kaafi aasaan aur clean ho jaati hai."}, {"q": "Biogas (Gobar gas) mein jalne wali main gas kaunsi hoti hai?", "opts": ["A: Oxygen (O₂)", "B: Nitrogen (N₂)", "C: Methane (CH₄ ~55–65%)", "D: Chlorine"], "ans": 2, "exp": "Anaerobic digestion (bina oxygen) se ~55–65% Methane (CH₄) + CO₂ banti hai."}, {"q": "Kis Biogas plant design mein gas pressure ekdum constant milta hai?", "opts": ["A: Fixed Dome (Janata)", "B: Floating Drum (KVIC)", "C: Deenbandhu", "D: Open Pit"], "ans": 1, "exp": "Floating Drum (KVIC) mein steel gas holder tairne se gas pressure constant bana rehta hai."}, {"q": "Fuel Cell kis energy ko seedhe DC electricity mein badalta hai (bina combustion)?", "opts": ["A: Chemical energy", "B: Kinetic wind energy", "C: Sound energy", "D: Nuclear mass"], "ans": 0, "exp": "Fuel cell H₂ + O₂ ki chemical energy ko directly DC electricity, H₂O aur heat banata hai."}, {"q": "Hydrogen–Oxygen Fuel Cell ka clean exhaust byproduct kya hota hai?", "opts": ["A: CO₂ + Fly Ash", "B: SO₂", "C: Water (H₂O) + Heat", "D: Carbon Monoxide"], "ans": 2, "exp": "Overall reaction: 2H₂ + O₂ → 2H₂O + DC Electricity + Heat (zero smoke!)."}, {"q": "Spacecraft aur NASA missions mein kaunsa low-temp fuel cell commonly mashhoor hai?", "opts": ["A: AFC (Alkaline Fuel Cell)", "B: Coal Furnace", "C: Diesel Engine", "D: MSW Plant"], "ans": 0, "exp": "Alkaline Fuel Cell (AFC) spacecraft power & drinking-water byproduct ke liye jaana jaata hai."}, {"q": "PV–Wind hybrid system mein Wind AC output ko common DC Bus par jodne ke liye kya lagta hai?", "opts": ["A: Transformer only", "B: Rectifier (AC→DC)", "C: Boiler", "D: Surge Tank"], "ans": 1, "exp": "Rectifier wind ke variable AC ko DC banata hai taaki Solar PV DC ke saath jud sake."}, {"q": "PV–Fuel Cell hybrid mein din ki extra solar bijli se paani tod kar H₂ kaun banata hai?", "opts": ["A: Electrolyzer", "B: Condenser", "C: Breather", "D: Governor"], "ans": 0, "exp": "Electrolyzer extra DC se 2H₂O → 2H₂ + O₂ karke Hydrogen Tank mein store karta hai."}, {"q": "Sugar mill se milne wala famous biomass fuel kaunsa hai?", "opts": ["A: Uranium", "B: Bagasse (ganne ki khoi)", "C: Silica Gel", "D: Heavy Water"], "ans": 1, "exp": "Bagasse sugar mills ka major agro-residue biomass fuel hai."}]}, "u5": {"title": "Unit-V Quiz: Economics of Power Generation", "items": [{"q": "Achanak load badhne par sabse turant power kaunsa reserve deta hai?", "opts": ["A: Cold Reserve", "B: Hot Reserve", "C: Spinning Reserve", "D: Off Reserve"], "ans": 2, "exp": "Spinning Reserve pehle se ghoom kar grid/busbar se synchronized rehta hai."}, {"q": "Thermal aur Nuclear plants kis load ke liye best maane jaate hain?", "opts": ["A: Peak Load only", "B: Base Load (24×7)", "C: Mobile Backup", "D: Night Street Light"], "ans": 1, "exp": "Slow startup aur steady low running cost ki wajah se yeh 24×7 Base Load sambhalte hain."}, {"q": "Load Curve ke neeche ka area kya batata hai?", "opts": ["A: Peak Voltage", "B: Total Energy Generated (kWh)", "C: Power Factor", "D: Frequency (Hz)"], "ans": 1, "exp": "Chronological Load Curve (kW vs hr) ke neeche ka area total generated units (kWh) hota hai."}, {"q": "Connected Load = 200 kW aur Max Demand = 120 kW ho toh Demand Factor (DF) kitna hoga?", "opts": ["A: 1.67", "B: 0.60", "C: 0.80", "D: 1.20"], "ans": 1, "exp": "DF = MD / CL = 120 / 200 = 0.60 (hamesha ≤ 1)."}, {"q": "Average Demand = 60 kW aur Max Demand = 100 kW ho toh Load Factor (LF) kitna hoga?", "opts": ["A: 40%", "B: 60%", "C: 100%", "D: 166%"], "ans": 1, "exp": "LF = Avg / MD = 60 / 100 = 0.60 (60%). High LF = sasti bijli!"}, {"q": "Kaunsa factor hamesha 1 se bada ya barabar (≥ 1) hota hai?", "opts": ["A: Demand Factor", "B: Load Factor", "C: Diversity Factor", "D: Plant Capacity Factor"], "ans": 2, "exp": "DivF = Σ(Individual MDs) / Group MD — sabke peak ek saath nahi aate, isliye DivF ≥ 1."}, {"q": "3 consumers ke MD 10 kW, 15 kW, 20 kW hain aur group MD = 30 kW hai. Diversity Factor kya hoga?", "opts": ["A: 0.67", "B: 1.50", "C: 2.00", "D: 1.25"], "ans": 1, "exp": "DivF = (10 + 15 + 20) / 30 = 45 / 30 = 1.50."}, {"q": "100 MW plant saal mein 4,38,000 MWh banaye (8760 hr) toh PCF/PLF kitna hoga?", "opts": ["A: 25%", "B: 50%", "C: 75%", "D: 100%"], "ans": 1, "exp": "PCF = 4,38,000 / (100 × 8760) = 4,38,000 / 8,76,000 = 0.50 (50%)."}, {"q": "50 MW plant 6000 hr chalkar 1,80,000 MWh banaye toh Plant Use Factor (PUF) kya hoga?", "opts": ["A: 41.1%", "B: 60%", "C: 80%", "D: 30%"], "ans": 1, "exp": "PUF = Energy / (Cap × t_op) = 1,80,000 / (50 × 6000) = 0.60 (60%)."}, {"q": "Power station mein ek single 100 MW unit ke bajay multiple units (e.g. 2×40 + 1×20 MW) kyun rakhte hain?", "opts": ["A: Space waste karne", "B: Reliability & better part-load efficiency", "C: Frequency badhane", "D: Blackout laane"], "ans": 1, "exp": "1 unit fault hone par poora shahar blackout nahi hota aur baaki units peak efficiency par chalti hain."}]}, "u6": {"title": "Unit-VI Quiz: Transmission, Distribution & Grid", "items": [{"q": "India mein highest standard AC primary transmission voltage level kaunsa hai?", "opts": ["A: 132 kV", "B: 400 kV", "C: 765 kV", "D: 11 kV"], "ans": 2, "exp": "India ka highest standard AC voltage 765 kV hai (aur HVDC mein ±800 kV)."}, {"q": "Same power ke liye voltage 11 kV se 220 kV (20×) karne par line ka I²R loss kitna kam hoga?", "opts": ["A: 20× kam", "B: 40× kam", "C: 400× kam", "D: Same rahega"], "ans": 2, "exp": "I ∝ 1/V, isliye I²R loss ∝ 1/V² → 20² = 400× kam!"}, {"q": "HVDC transmission line mein AC ke muqable kaunsa loss nahi hota?", "opts": ["A: Skin Effect & Reactive Power Loss", "B: Tower cost", "C: Converter cost", "D: Insulation"], "ans": 0, "exp": "DC frequency = 0 Hz, isliye skin effect, charging current aur reactive loss zero hote hain."}, {"q": "Kis distribution scheme mein fault aane par aakhiri gharon ki light turant band ho jaati hai?", "opts": ["A: Radial", "B: Ring Main", "C: Interconnected", "D: Grid Mesh"], "ans": 0, "exp": "Radial mein sirf 1 raasta hota hai; sabse sasta par least reliable scheme hai."}, {"q": "Feeder aur Distributor kis basis par design kiye jaate hain?", "opts": ["A: Feeder → Voltage Drop, Dist → Current", "B: Feeder → Current Capacity, Dist → Voltage Drop", "C: Dono → Color", "D: Dono → Frequency"], "ans": 1, "exp": "Feeder mein koi tapping nahi (Current capacity); Distributor mein har ghar tapping (Voltage drop ±6%)."}, {"q": "66/11 kV Substation mein Isolator kab operate kiya jaata hai?", "opts": ["A: Fault current par", "B: Full load par", "C: Sirf No-Load (CB khulne ke baad)", "D: Rainy season mein"], "ans": 2, "exp": "Isolator mein arc-quenching nahi hoti — load par kholne se khatarnak arc flash/accident ho sakta hai!"}, {"q": "11 kV / 400 V Distribution Transformer Secondary side Star (Y) kyun hoti hai?", "opts": ["A: Color match", "B: Neutral wire nikalne ko (230 V 1φ ke liye)", "C: DC banane ko", "D: Loss badhane ko"], "ans": 1, "exp": "Δ–Y transformer ke Star secondary neutral se ghar ko 230 V 1φ aur motors ko 400 V 3φ dono milte hain."}, {"q": "Voltage girne se bulb peela/dim ho jaana (supply still ON) kya kehlata hai?", "opts": ["A: Blackout", "B: Brownout", "C: Black Start", "D: SCRAM"], "ans": 1, "exp": "Brownout = voltage sag/dip (lights dim); Blackout = poora zero-power outage."}, {"q": "Total Blackout ke baad bina external grid ke pehle kaunse plants start (Black Start) karte hain?", "opts": ["A: Large Thermal", "B: Nuclear", "C: Hydro / Diesel DG (Self-start)", "D: Street Lights"], "ans": 2, "exp": "Hydro aur DG units ko minimal auxiliary power chahiye, isliye unse Crank Path energize kiya jaata hai."}, {"q": "India mein grid frequency 50 Hz balance rakhne wala National control hub kaunsa hai?", "opts": ["A: BESCOM", "B: NLDC (with 5 RLDCs & SLDCs)", "C: Coal India", "D: PV Inverter"], "ans": 1, "exp": "NLDC (National Load Dispatch Centre) 5 RLDCs aur SLDCs ke saath milkar grid control karta hai."}]}};
-    const uqState = { active: "u4", qIdx: 0, qScore: 0, qAns: false, qDone: false };
+    const UNIT_QUIZZES = {"u1": {"title": "Unit-I Quiz: Hydroelectric & Thermal Plants", "items": [{"q": "India ke National Grid ki standard nominal frequency kitni hoti hai?", "opts": ["A: 25 Hz", "B: 50 Hz", "C: 60 Hz", "D: 100 Hz"], "ans": 1, "exp": "India mein One Nation–One Grid–One Frequency = 50 Hz chalti hai."}, {"q": "Kaunsa source renewable hone par bhi conventional category mein rakha jaata hai?", "opts": ["A: Solar PV", "B: Wind", "C: Large Hydro", "D: Fuel Cell"], "ans": 2, "exp": "Large Hydroelectric bahut purane samay se use ho raha hai, isliye conventional mein gina jaata hai."}, {"q": "High Head (>~300 m) hydro site ke liye kaunsi turbine sabse best hoti hai?", "opts": ["A: Kaplan", "B: Francis", "C: Pelton Wheel", "D: Gas Turbine"], "ans": 2, "exp": "High head = Pelton, Medium (60–300 m) = Francis, Low (<60 m) = Kaplan."}, {"q": "Hydro plant mein achanak gate band hone se hone wale Water Hammer jhatke ko kaun sokhta hai?", "opts": ["A: Trash Rack", "B: Surge Tank", "C: Draft Tube", "D: Spillway"], "ans": 1, "exp": "Surge Tank pressure shock absorb karke penstock ko phatne se bachata hai."}, {"q": "η = 0.80, Q = 10 m³/s, H = 50 m (ρ = 1000, g = 9.81) par Hydro power kitni hogi?", "opts": ["A: ~0.39 MW", "B: ~3.92 MW", "C: ~39.2 MW", "D: ~8.00 MW"], "ans": 1, "exp": "P = 0.8 × 1000 × 9.81 × 10 × 50 = 3,924,000 W ≈ 3.92 MW."}, {"q": "Thermal plant mein koyla pees kar bareek powder banane wali machine kya kehlati hai?", "opts": ["A: Condenser", "B: Pulverizer (Coal Mill)", "C: Economiser", "D: Exciter"], "ans": 1, "exp": "Pulverized coal bhatti mein poora aur tezi se jalta hai."}, {"q": "Thermal chimney se fly ash (raakh) bahar nikalne se kaun rokta hai?", "opts": ["A: ESP (Electrostatic Precipitator)", "B: Surge Tank", "C: Draft Tube", "D: Air Preheater"], "ans": 0, "exp": "ESP high-voltage charged plates se flue gas ki fly ash pakad leta hai."}, {"q": "Boiler mein geeli bhap (wet steam) ko sukha aur extra garam kaun karta hai?", "opts": ["A: Condenser", "B: Superheater", "C: Cooling Tower", "D: Trash Rack"], "ans": 1, "exp": "Superheater dry superheated steam banata hai taaki turbine blades erode na hon."}, {"q": "Hydro plant ki typical overall efficiency lagbhag kitni hoti hai?", "opts": ["A: ~15–20%", "B: ~30–40%", "C: ~80–90%", "D: ~50%"], "ans": 2, "exp": "Thermal (~30–40%) ke muqable Hydro sabse efficient (~80–90%) hota hai."}, {"q": "Thermal Power Plant kis thermodynamic cycle par kaam karta hai?", "opts": ["A: Brayton Cycle", "B: Rankine Cycle", "C: Otto Cycle", "D: Carnot Only"], "ans": 1, "exp": "Steam/Thermal power plants Rankine cycle par operate karte hain."}]}, "u2": {"title": "Unit-II Quiz: Nuclear, Diesel & Gas Plants", "items": [{"q": "Nuclear reactor mein fast neutrons ko SLOW karne ke liye kya use hota hai?", "opts": ["A: Control Rod", "B: Moderator (D₂O / Graphite)", "C: Shielding", "D: Condenser"], "ans": 1, "exp": "Moderator (Heavy Water D₂O ya Graphite) neutrons ki speed kam karta hai taaki fission continue rahe."}, {"q": "Emergency mein chain reaction turant band (SCRAM) karne ke liye kaunsi rods girai jaati hain?", "opts": ["A: Uranium Rods", "B: Boron / Cadmium Control Rods", "C: Copper Rods", "D: Aluminum Rods"], "ans": 1, "exp": "Boron/Cadmium rods neutrons ko absorb (sokh) kar leti hain."}, {"q": "1 kg U-235 ka fission lagbhag kitne coal ke barabar energy de sakta hai?", "opts": ["A: ~10 kg coal", "B: ~100 kg coal", "C: ~2,500–3,000 tonnes coal eq.", "D: ~1 tonne coal"], "ans": 2, "exp": "Nuclear fuel ki energy density coal se lakhon guna zyada hoti hai."}, {"q": "Radiation exposure kam karne ke Health Physics ke 3 golden rules (TDS) kya hain?", "opts": ["A: Temp, Density, Steam", "B: Time kam, Distance zyada, Shielding moti", "C: Torque, Draft, Speed", "D: Tank, Drum, Shaft"], "ans": 1, "exp": "T = Time, D = Distance, S = Shielding (concrete/lead)."}, {"q": "High-level nuclear waste ko pighle glass mein seal karne ki process kya kehlati hai?", "opts": ["A: Pulverizing", "B: Briquetting", "C: Vitrification", "D: Rectification"], "ans": 2, "exp": "Spent fuel ko cool pool ke baad vitrification se seal karke deep rock repository mein store karte hain."}, {"q": "Diesel DG set mein kaunsa prime mover chalta hai?", "opts": ["A: Steam Turbine", "B: 4-Stroke CI Engine (No Turbine!)", "C: Pelton Wheel", "D: Gas Reactor"], "ans": 1, "exp": "Diesel plant mein spark plug ya turbine nahi hota; Compression-Ignition piston engine alternator ghumata hai."}, {"q": "Main light jaate hi Diesel Generator ko apne-aap kaun chalu karta hai?", "opts": ["A: ESP", "B: AMF Panel (Auto Mains Failure)", "C: Surge Tank", "D: Net Meter"], "ans": 1, "exp": "AMF changeover panel hospitals/banks mein seconds mein DG start kar deta hai."}, {"q": "Gas Turbine Power Plant kis cycle par based hai?", "opts": ["A: Rankine Cycle", "B: Brayton Cycle", "C: Refrigeration Cycle", "D: Water Cycle"], "ans": 1, "exp": "Gas Turbine open/closed Brayton cycle par kaam karta hai."}, {"q": "Simple Gas Turbine mein HRSG (CCGT) lagane se efficiency lagbhag kahan tak pahunchti hai?", "opts": ["A: ~33% → ~55%", "B: ~80% → ~95%", "C: ~10% → ~15%", "D: Koi farq nahi"], "ans": 0, "exp": "Waste garam exhaust se bonus steam banakar HRSG efficiency ~33% se ~50–60% tak badhata hai."}, {"q": "Sabse TEZ startup kis conventional plant ka hota hai?", "opts": ["A: Nuclear", "B: Thermal Coal", "C: Diesel DG Set", "D: Large Dam Construction"], "ans": 2, "exp": "Startup speed: Diesel (sec) > Gas (min) > Nuclear (hours/days)."}]}, "u3": {"title": "Unit-III Quiz: Solar PV & Wind Power Plants", "items": [{"q": "Ek single silicon Solar PV cell lagbhag kitna DC voltage banati hai?", "opts": ["A: ~0.5–0.6 V", "B: ~12 V", "C: ~230 V", "D: ~400 V"], "ans": 0, "exp": "Isliye 36–72 cells ko series mein jodkar PV Module banate hain."}, {"q": "Solar panels ko SERIES mein jodne par kya badhta hai?", "opts": ["A: Current only", "B: Voltage (V)", "C: Frequency (Hz)", "D: Smoke"], "ans": 1, "exp": "Series = Voltage (V) badhta hai; Parallel = Current (I) badhta hai (trick: S-V, P-I)."}, {"q": "Kis Solar PV type ki efficiency aam taur par sabse zyada (kaala rang) hoti hai?", "opts": ["A: Monocrystalline", "B: Thin-Film", "C: Polycrystalline", "D: Wood Panel"], "ans": 0, "exp": "Monocrystalline silicon (dark black) sabse efficient aur mehenga hota hai."}, {"q": "On-Grid solar inverter mein bijli cut hote hi back-feed rokne wala safety feature?", "opts": ["A: MPPT", "B: Anti-Islanding Relay", "C: Charge Controller", "D: Surge Tank"], "ans": 1, "exp": "Anti-Islanding lineman ko electric shock se bachata hai."}, {"q": "Solar system mein MPPT circuit ka main kaam kya hai?", "opts": ["A: Dust saaf karna", "B: Har condition mein max DC power kheenchana", "C: AC ko DC banana", "D: Sound kam karna"], "ans": 1, "exp": "Maximum Power Point Tracking bina ~15–30% power loss ho sakta hai."}, {"q": "Zameen par din ke waqt (Daytime) Sea Breeze kis disha mein chalti hai?", "opts": ["A: Land → Sea", "B: Sea → Land", "C: Upar se neeche", "D: Hawa nahi chalti"], "ans": 1, "exp": "Din mein zameen jaldi garam (Low P) hoti hai, isliye thandi hawa samundar (High P) se zameen ki taraf aati hai."}, {"q": "Hawa ki speed (v) 2 guna karne par Wind power lagbhag kitni guna badh jaati hai?", "opts": ["A: 2×", "B: 4×", "C: 8× (2³)", "D: 16×"], "ans": 2, "exp": "P = ½ρAv³Cp — power speed ke cube ke proportional hoti hai."}, {"q": "Wind Turbine ke liye theoretical max Betz Limit (Cp) kitni hai?", "opts": ["A: 25.0%", "B: 59.3%", "C: 85.0%", "D: 100%"], "ans": 1, "exp": "Koi bhi wind turbine hawa ki ~59.3% se zyada kinetic energy nahi nikal sakti."}, {"q": "Kis wind turbine mein Yaw Mechanism ki zaroorat NAHI padti?", "opts": ["A: HAWT", "B: VAWT (Darrieus / Savonius)", "C: Steam Turbine", "D: Pelton"], "ans": 1, "exp": "VAWT ka vertical axis kisi bhi disha se hawa pakad sakta hai."}, {"q": "Tez aandhi (~25 m/s) mein wind turbine blades ko kaun bachata hai?", "opts": ["A: Anemometer", "B: Pitch Control / Cut-Out Brake", "C: Net Meter", "D: Gearbox only"], "ans": 1, "exp": "Cut-out speed par pitch feathering aur brake se blades surakshit ruk jaate hain."}]}, "u4": {"title": "Unit-IV Quiz: Biomass, Fuel Cell & Hybrid PV", "items": [{"q": "MSW waste-to-energy incineration plant mein kachra lagbhag kitne temperature par jalta hai?", "opts": ["A: 100–200°C", "B: 850–1000°C", "C: 2500°C", "D: 50°C"], "ans": 1, "exp": "Controlled incineration furnace ~850–1000°C par kaam karta hai, jisse kachre ka volume ~80–90% kam hota hai."}, {"q": "Loose agro-waste (bhoosa/choora) ko high pressure se dense solid blocks banane ko kya kehte hain?", "opts": ["A: Vitrification", "B: Briquetting", "C: Pulverizing", "D: Rectification"], "ans": 1, "exp": "Biomass Briquetting se storage, transport aur burning kaafi aasaan aur clean ho jaati hai."}, {"q": "Biogas (Gobar gas) mein jalne wali main gas kaunsi hoti hai?", "opts": ["A: Oxygen (O₂)", "B: Nitrogen (N₂)", "C: Methane (CH₄ ~55–65%)", "D: Chlorine"], "ans": 2, "exp": "Anaerobic digestion (bina oxygen) se ~55–65% Methane (CH₄) + CO₂ banti hai."}, {"q": "Kis Biogas plant design mein gas pressure ekdum constant milta hai?", "opts": ["A: Fixed Dome (Janata)", "B: Floating Drum (KVIC)", "C: Deenbandhu", "D: Open Pit"], "ans": 1, "exp": "Floating Drum (KVIC) mein steel gas holder tairne se gas pressure constant bana rehta hai."}, {"q": "Fuel Cell kis energy ko seedhe DC electricity mein badalta hai (bina combustion)?", "opts": ["A: Chemical energy", "B: Kinetic wind energy", "C: Sound energy", "D: Nuclear mass"], "ans": 0, "exp": "Fuel cell H₂ + O₂ ki chemical energy ko directly DC electricity, H₂O aur heat banata hai."}, {"q": "Hydrogen–Oxygen Fuel Cell ka clean exhaust byproduct kya hota hai?", "opts": ["A: CO₂ + Fly Ash", "B: SO₂", "C: Water (H₂O) + Heat", "D: Carbon Monoxide"], "ans": 2, "exp": "Overall reaction: 2H₂ + O₂ → 2H₂O + DC Electricity + Heat (zero smoke!)."}, {"q": "Spacecraft aur NASA missions mein kaunsa low-temp fuel cell commonly mashhoor hai?", "opts": ["A: AFC (Alkaline Fuel Cell)", "B: Coal Furnace", "C: Diesel Engine", "D: MSW Plant"], "ans": 0, "exp": "Alkaline Fuel Cell (AFC) spacecraft power & drinking-water byproduct ke liye jaana jaata hai."}, {"q": "PV–Wind hybrid system mein Wind AC output ko common DC Bus par jodne ke liye kya lagta hai?", "opts": ["A: Transformer only", "B: Rectifier (AC→DC)", "C: Boiler", "D: Surge Tank"], "ans": 1, "exp": "Rectifier wind ke variable AC ko DC banata hai taaki Solar PV DC ke saath jud sake."}, {"q": "PV–Fuel Cell hybrid mein din ki extra solar bijli se paani tod kar H₂ kaun banata hai?", "opts": ["A: Electrolyzer", "B: Condenser", "C: Breather", "D: Governor"], "ans": 0, "exp": "Electrolyzer extra DC se 2H₂O → 2H₂ + O₂ karke Hydrogen Tank mein store karta hai."}, {"q": "Sugar mill se milne wala famous biomass fuel kaunsa hai?", "opts": ["A: Uranium", "B: Bagasse (ganne ki khoi)", "C: Silica Gel", "D: Heavy Water"], "ans": 1, "exp": "Bagasse sugar mills ka major agro-residue biomass fuel hai."}]}, "u5": {"title": "Unit-V Quiz: Economics of Power Generation", "items": [{"q": "Achanak load badhne par sabse turant power kaunsa reserve deta hai?", "opts": ["A: Cold Reserve", "B: Hot Reserve", "C: Spinning Reserve", "D: Off Reserve"], "ans": 2, "exp": "Spinning Reserve pehle se ghoom kar grid/busbar se synchronized rehta hai."}, {"q": "Thermal aur Nuclear plants kis load ke liye best maane jaate hain?", "opts": ["A: Peak Load only", "B: Base Load (24×7)", "C: Mobile Backup", "D: Night Street Light"], "ans": 1, "exp": "Slow startup aur steady low running cost ki wajah se yeh 24×7 Base Load sambhalte hain."}, {"q": "Load Curve ke neeche ka area kya batata hai?", "opts": ["A: Peak Voltage", "B: Total Energy Generated (kWh)", "C: Power Factor", "D: Frequency (Hz)"], "ans": 1, "exp": "Chronological Load Curve (kW vs hr) ke neeche ka area total generated units (kWh) hota hai."}, {"q": "Connected Load = 200 kW aur Max Demand = 120 kW ho toh Demand Factor (DF) kitna hoga?", "opts": ["A: 1.67", "B: 0.60", "C: 0.80", "D: 1.20"], "ans": 1, "exp": "DF = MD / CL = 120 / 200 = 0.60 (hamesha ≤ 1)."}, {"q": "Average Demand = 60 kW aur Max Demand = 100 kW ho toh Load Factor (LF) kitna hoga?", "opts": ["A: 40%", "B: 60%", "C: 100%", "D: 166%"], "ans": 1, "exp": "LF = Avg / MD = 60 / 100 = 0.60 (60%). High LF = sasti bijli!"}, {"q": "Kaunsa factor hamesha 1 se bada ya barabar (≥ 1) hota hai?", "opts": ["A: Demand Factor", "B: Load Factor", "C: Diversity Factor", "D: Plant Capacity Factor"], "ans": 2, "exp": "DivF = Σ(Individual MDs) / Group MD — sabke peak ek saath nahi aate, isliye DivF ≥ 1."}, {"q": "3 consumers ke MD 10 kW, 15 kW, 20 kW hain aur group MD = 30 kW hai. Diversity Factor kya hoga?", "opts": ["A: 0.67", "B: 1.50", "C: 2.00", "D: 1.25"], "ans": 1, "exp": "DivF = (10 + 15 + 20) / 30 = 45 / 30 = 1.50."}, {"q": "100 MW plant saal mein 4,38,000 MWh banaye (8760 hr) toh PCF/PLF kitna hoga?", "opts": ["A: 25%", "B: 50%", "C: 75%", "D: 100%"], "ans": 1, "exp": "PCF = 4,38,000 / (100 × 8760) = 4,38,000 / 8,76,000 = 0.50 (50%)."}, {"q": "50 MW plant 6000 hr chalkar 1,80,000 MWh banaye toh Plant Use Factor (PUF) kya hoga?", "opts": ["A: 41.1%", "B: 60%", "C: 80%", "D: 30%"], "ans": 1, "exp": "PUF = Energy / (Cap × t_op) = 1,80,000 / (50 × 6000) = 0.60 (60%)."}, {"q": "Power station mein ek single 100 MW unit ke bajay multiple units (e.g. 2×40 + 1×20 MW) kyun rakhte hain?", "opts": ["A: Space waste karne", "B: Reliability & better part-load efficiency", "C: Frequency badhane", "D: Blackout laane"], "ans": 1, "exp": "1 unit fault hone par poora shahar blackout nahi hota aur baaki units peak efficiency par chalti hain."}]}, "u6": {"title": "Unit-VI Quiz: Transmission, Distribution & Grid", "items": [{"q": "India mein highest standard AC primary transmission voltage level kaunsa hai?", "opts": ["A: 132 kV", "B: 400 kV", "C: 765 kV", "D: 11 kV"], "ans": 2, "exp": "India ka highest standard AC voltage 765 kV hai (aur HVDC mein ±800 kV)."}, {"q": "Same power ke liye voltage 11 kV se 220 kV (20×) karne par line ka I²R loss kitna kam hoga?", "opts": ["A: 20× kam", "B: 40× kam", "C: 400× kam", "D: Same rahega"], "ans": 2, "exp": "I ∝ 1/V, isliye I²R loss ∝ 1/V² → 20² = 400× kam!"}, {"q": "HVDC transmission line mein AC ke muqable kaunsa loss nahi hota?", "opts": ["A: Skin Effect & Reactive Power Loss", "B: Tower cost", "C: Converter cost", "D: Insulation"], "ans": 0, "exp": "DC frequency = 0 Hz, isliye skin effect, charging current aur reactive loss zero hote hain."}, {"q": "Kis distribution scheme mein fault aane par aakhiri gharon ki light turant band ho jaati hai?", "opts": ["A: Radial", "B: Ring Main", "C: Interconnected", "D: Grid Mesh"], "ans": 0, "exp": "Radial mein sirf 1 raasta hota hai; sabse sasta par least reliable scheme hai."}, {"q": "Feeder aur Distributor kis basis par design kiye jaate hain?", "opts": ["A: Feeder → Voltage Drop, Dist → Current", "B: Feeder → Current Capacity, Dist → Voltage Drop", "C: Dono → Color", "D: Dono → Frequency"], "ans": 1, "exp": "Feeder mein koi tapping nahi (Current capacity); Distributor mein har ghar tapping (Voltage drop ±6%)."}, {"q": "66/11 kV Substation mein Isolator kab operate kiya jaata hai?", "opts": ["A: Fault current par", "B: Full load par", "C: Sirf No-Load (CB khulne ke baad)", "D: Rainy season mein"], "ans": 2, "exp": "Isolator mein arc-quenching nahi hoti — load par kholne se khatarnak arc flash/accident ho sakta hai!"}, {"q": "11 kV / 400 V Distribution Transformer Secondary side Star (Y) kyun hoti hai?", "opts": ["A: Color match", "B: Neutral wire nikalne ko (230 V 1φ ke liye)", "C: DC banane ko", "D: Loss badhane ko"], "ans": 1, "exp": "Δ–Y transformer ke Star secondary neutral se ghar ko 230 V 1φ aur motors ko 400 V 3φ dono milte hain."}, {"q": "Voltage girne se bulb peela/dim ho jaana (supply still ON) kya kehlata hai?", "opts": ["A: Blackout", "B: Brownout", "C: Black Start", "D: SCRAM"], "ans": 1, "exp": "Brownout = voltage sag/dip (lights dim); Blackout = poora zero-power outage."}, {"q": "Total Blackout ke baad bina external grid ke pehle kaunse plants start (Black Start) karte hain?", "opts": ["A: Large Thermal", "B: Nuclear", "C: Hydro / Diesel DG (Self-start)", "D: Street Lights"], "ans": 2, "exp": "Hydro aur DG units ko minimal auxiliary power chahiye, isliye unse Crank Path energize kiya jaata hai."}, {"q": "India mein grid frequency 50 Hz balance rakhne wala National control hub kaunsa hai?", "opts": ["A: BESCOM", "B: NLDC (with 5 RLDCs & SLDCs)", "C: Coal India", "D: PV Inverter"], "ans": 1, "exp": "NLDC (National Load Dispatch Centre) 5 RLDCs aur SLDCs ke saath milkar grid control karta hai."}]}};
+    const uqState = { active: "u1", qIdx: 0, qScore: 0, qAns: false, qDone: false };
 
     function renderUnitQuiz() {
       const pack = UNIT_QUIZZES[uqState.active];
@@ -6386,12 +7670,1340 @@ const SYL_DIAGRAMS = {
       if (S.view === "syllabus" && syl.unit === "labs") resizeLabCanvases();
     });
 
+
+    /* =====================================================================
+       v9 SECURE COMPLETE ENGINE (100% Local • Zero New Server/Auth Risk)
+       ===================================================================== */
+
+    /* --- 1. LIGHT / CLASSROOM PROJECTOR MODE --- */
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light-mode", isLight);
+      const tb = document.getElementById("btnThemeToggle");
+      if (tb) {
+        tb.textContent = isLight ? "🌙" : "☀";
+        tb.title = isLight ? "Switch to Dark Mode" : "Switch to Light / Projector Mode";
+      }
+      try { localStorage.setItem(THEME_KEY, isLight ? "light" : "dark"); } catch {}
+    }
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "light") applyTheme("light");
+    } catch {}
+    document.getElementById("btnThemeToggle").onclick = () => {
+      applyTheme(document.body.classList.contains("light-mode") ? "dark" : "light");
+    };
+
+    /* --- 2. PRINTABLE A4 PDF MODE --- */
+    let printTimer = null;
+    function clearPrintMode() {
+      document.body.classList.remove("print-cheat", "print-syl", "print-check");
+      if (printTimer) { clearTimeout(printTimer); printTimer = null; }
+    }
+    window.addEventListener("afterprint", clearPrintMode);
+    function triggerPrint(modeClass) {
+      clearPrintMode();
+      document.body.classList.add(modeClass);
+      printTimer = setTimeout(clearPrintMode, 6000);
+      try { window.print(); } catch { showErr("Print is browser mein support nahi hua."); clearPrintMode(); }
+    }
+    document.getElementById("btnPrintCheat").onclick = () => triggerPrint("print-cheat");
+    document.getElementById("btnPrintSyl").onclick = () => {
+      if (["game","labs","calc","label","cards","quiz","cheat","check"].includes(syl.unit)) {
+        syl.unit = "all"; renderSyllabusView();
+      }
+      triggerPrint("print-syl");
+    };
+    document.getElementById("btnPrintCheck").onclick = () => triggerPrint("print-check");
+
+    /* --- 3. DAILY STREAK & TARGET TRACKER (5 actions/day) --- */
+    const STREAK_TARGET = 5;
+    function renderStreakChip() {
+      const el = document.getElementById("streakChip");
+      if (!el) return;
+      const today = getLocalDateStr();
+      const yestD = new Date(); yestD.setDate(yestD.getDate() - 1);
+      const yest = getLocalDateStr(yestD);
+      const tCnt = syl.streak.todayDate === today ? syl.streak.todayCount : 0;
+      const activeStreak = (syl.streak.lastDate === today || syl.streak.lastDate === yest) ? syl.streak.count : 0;
+      const hit = tCnt >= STREAK_TARGET;
+      el.classList.toggle("hit", hit);
+      el.textContent = hit
+        ? `🔥 ${activeStreak}d Streak • Aaj: ${tCnt}/${STREAK_TARGET} ✓`
+        : `🔥 ${activeStreak}d • Aaj: ${tCnt}/${STREAK_TARGET}`;
+    }
+    function bumpStreak() {
+      const today = getLocalDateStr();
+      const yestD = new Date(); yestD.setDate(yestD.getDate() - 1);
+      const yest = getLocalDateStr(yestD);
+      if (syl.streak.todayDate !== today) {
+        syl.streak.todayDate = today;
+        syl.streak.todayCount = 0;
+      }
+      syl.streak.todayCount = Math.min(500, syl.streak.todayCount + 1);
+      if (syl.streak.lastDate !== today) {
+        syl.streak.count = syl.streak.lastDate === yest ? Math.min(9999, syl.streak.count + 1) : 1;
+        syl.streak.lastDate = today;
+      }
+      saveStreak(syl.streak);
+      renderStreakChip();
+    }
+
+    /* --- 4. HARDENED LOCAL BACKUP & RESTORE JSON --- */
+    document.getElementById("btnExportBackup").onclick = () => {
+      const cleanNotes = {};
+      for (let i = 1; i <= 52; i++) {
+        const k = String(i);
+        if (syl.notes[k]) cleanNotes[k] = syl.notes[k];
+      }
+      const payload = {
+        app: "eee101-hub",
+        schema: 2,
+        exportedAt: new Date().toISOString(),
+        done: [...syl.done].sort((a,b) => a-b),
+        doubts: [...syl.doubts].sort((a,b) => a-b),
+        fcGot: [...fcState.got].sort((a,b) => a-b),
+        fcAgain: [...fcState.again].sort((a,b) => a-b),
+        notes: cleanNotes,
+        streak: syl.streak,
+        game: (typeof gm !== "undefined") ? { xp: gm.xp, bestBlitz: gm.bestBlitz, defeatedBosses: [...gm.defeatedBosses], savedCases: [...gm.savedCases] } : undefined
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `eee101-backup-${getLocalDateStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showOk("Backup JSON download ho gayi!");
+    };
+
+    document.getElementById("inpImportBackup").onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      if (file.size > 200 * 1024) return showErr("Backup file bahut badi hai (max 200 KB allowed).");
+      try {
+        const txt = await file.text();
+        const obj = JSON.parse(txt);
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return showErr("Invalid JSON format.");
+        if (obj.app !== "eee101-hub" || (obj.schema !== 1 && obj.schema !== 2)) return showErr("Yeh valid EEE101 Hub backup file nahi hai.");
+
+        const sanitizeInts = (arr, maxN) => {
+          const s = new Set();
+          if (Array.isArray(arr)) {
+            for (let i = 0; i < Math.min(arr.length, maxN + 5); i++) {
+              const v = arr[i];
+              if (Number.isInteger(v) && v >= 1 && v <= maxN) s.add(v);
+            }
+          }
+          return s;
+        };
+        syl.done = sanitizeInts(obj.done, 52);
+        syl.doubts = sanitizeInts(obj.doubts, 52);
+        fcState.got = sanitizeInts(obj.fcGot, ALL_FLASHCARDS.length);
+        fcState.again = sanitizeInts(obj.fcAgain, ALL_FLASHCARDS.length);
+        const restoredNotes = Object.create(null);
+        if (obj.notes && typeof obj.notes === "object" && !Array.isArray(obj.notes)) {
+          for (let i = 1; i <= 52; i++) {
+            const k = String(i);
+            if (Object.prototype.hasOwnProperty.call(obj.notes, k) && typeof obj.notes[k] === "string") {
+              const c = obj.notes[k].trim().slice(0, 400);
+              if (c) restoredNotes[k] = c;
+            }
+          }
+        }
+        syl.notes = restoredNotes;
+        if (obj.streak && typeof obj.streak === "object" && !Array.isArray(obj.streak)) {
+          const okDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+          syl.streak = {
+            count: Number.isInteger(obj.streak.count) && obj.streak.count >= 0 && obj.streak.count <= 9999 ? obj.streak.count : 0,
+            lastDate: okDate(obj.streak.lastDate) ? obj.streak.lastDate : "",
+            todayDate: okDate(obj.streak.todayDate) ? obj.streak.todayDate : getLocalDateStr(),
+            todayCount: Number.isInteger(obj.streak.todayCount) && obj.streak.todayCount >= 0 && obj.streak.todayCount <= 500 ? obj.streak.todayCount : 0
+          };
+        }
+        saveSylDone(syl.done);
+        saveIntSet(DOUBT_KEY, syl.doubts);
+        saveIntSet(FC_GOT_KEY, fcState.got);
+        saveIntSet(FC_AGN_KEY, fcState.again);
+        saveNotes(syl.notes);
+        saveStreak(syl.streak);
+        if (obj.game && typeof obj.game === "object" && !Array.isArray(obj.game) && typeof gm !== "undefined") {
+          if (Number.isInteger(obj.game.xp) && obj.game.xp >= 0 && obj.game.xp <= 100000) gm.xp = obj.game.xp;
+          if (Number.isInteger(obj.game.bestBlitz) && obj.game.bestBlitz >= 0 && obj.game.bestBlitz <= 5000) gm.bestBlitz = obj.game.bestBlitz;
+          if (Array.isArray(obj.game.defeatedBosses)) {
+            const validB = new Set(["b1","b2","b3","b4","b5","b6"]);
+            gm.defeatedBosses = new Set(obj.game.defeatedBosses.filter(x => typeof x === "string" && validB.has(x)));
+          }
+          if (Array.isArray(obj.game.savedCases)) {
+            const validC = new Set(["fd1","fd2","fd3","fd4","fd5","fd6","fd7","fd8"]);
+            gm.savedCases = new Set(obj.game.savedCases.filter(x => typeof x === "string" && validC.has(x)));
+          }
+          saveGameState(); renderGameHUD();
+        }
+        buildFCDeck(); renderFlashcard();
+        updateSylProgressHeader(); renderSylChecklist(); if (S.view === "syllabus") renderSyllabusView();
+        showOk(`Backup restored! ${syl.done.size} Done, ${syl.doubts.size} Doubts, ${Object.keys(syl.notes).length} Notes.`);
+      } catch {
+        showErr("Backup file padh nahi paye — file corrupted ya galat format ki hai.");
+      }
+    };
+
+    /* --- 5. EXTRA CALCULATORS: SOLAR ROOFTOP SIZING + 3-PHASE LINE LOSS --- */
+    function updateExtraCalcs() {
+      const g = (id, fb, mn = 0) => {
+        const el = document.getElementById(id);
+        const v = el ? parseFloat(el.value) : NaN;
+        return Number.isFinite(v) ? Math.max(mn, v) : fb;
+      };
+      // Solar Rooftop Sizing
+      const load = g("srLoad", 5, 0.1);
+      const psh = Math.max(0.5, g("srPSH", 4.5, 0.5));
+      const eff = Math.min(0.95, Math.max(0.3, g("srEff", 75, 30) / 100));
+      const pw = Math.max(50, g("srPanelW", 540, 50));
+      const days = g("srBackDays", 0, 0);
+      const sysV = Math.max(12, g("srSysV", 48, 12));
+      const dod = Math.min(0.95, Math.max(0.2, g("srDoD", 80, 20) / 100));
+
+      const pvKw = load / (psh * eff);
+      const nPanels = Math.ceil((pvKw * 1000) / pw);
+      const invKva = Math.ceil((pvKw * 1.25) * 10) / 10;
+      const batAh = days > 0 ? Math.ceil((load * 1000 * days) / (sysV * dod * eff)) : 0;
+
+      document.getElementById("srKpiGrid").innerHTML = [
+        ["PV Array", `${pvKw.toFixed(2)} kW`, "Req. Capacity"],
+        ["Panels Needed", `${nPanels} nos`, `${pw} W each`],
+        ["Inverter Size", `~${invKva.toFixed(1)} kVA`, "+25% margin"],
+        ["Battery Bank", days > 0 ? `${batAh} Ah` : "Not Needed", days > 0 ? `${sysV} V • ${days}d` : "On-Grid mode"]
+      ].map(k => `<div class="calc-kpi"><div class="k-lbl">${k[0]}</div><div class="k-val">${k[1]}</div><div class="k-sub">${k[2]}</div></div>`).join("");
+      document.getElementById("srStepsBox").textContent =
+        `PV = ${load} / (${psh} × ${eff.toFixed(2)}) = ${pvKw.toFixed(2)} kW → Panels = ceil(${Math.round(pvKw*1000)} / ${pw}) = ${nPanels}` +
+        (days > 0 ? ` | Battery = (${load}×1000×${days}) / (${sysV}×${dod.toFixed(2)}×${eff.toFixed(2)}) ≈ ${batAh} Ah` : ` | On-Grid: Battery optional`);
+
+      // 3-Phase Line Drop & I²R Loss
+      const P_mw = g("tlPow", 10, 0.05);
+      const VL_kv = Math.max(0.4, g("tlVL", 132, 0.4));
+      const pf = Math.min(1, Math.max(0.4, g("tlPF", 0.85, 0.4)));
+      const R = g("tlR", 2.0, 0);
+      const X = g("tlX", 4.0, 0);
+      const sinP = Math.sqrt(Math.max(0, 1 - pf * pf));
+
+      const IL = (P_mw * 1e6) / (Math.sqrt(3) * VL_kv * 1e3 * pf);
+      const lossKw = (3 * IL * IL * R) / 1000;
+      const lossPct = (lossKw / (P_mw * 1000)) * 100;
+      const dV = Math.sqrt(3) * IL * (R * pf + X * sinP); // Line-to-line approx drop (V)
+      const regPct = (dV / (VL_kv * 1000)) * 100;
+      const vrKv = Math.max(0, VL_kv - dV / 1000);
+
+      document.getElementById("tlKpiGrid").innerHTML = [
+        ["Line Current I_L", `${IL.toFixed(1)} A`, "P / (√3·V·pf)"],
+        ["3φ I²R Loss", `${lossKw.toFixed(1)} kW`, `${lossPct.toFixed(2)}% of P`],
+        ["Volt Drop ΔV", `${(dV/1000).toFixed(2)} kV`, `Reg ~${regPct.toFixed(2)}%`],
+        ["Receiving V_R", `${vrKv.toFixed(2)} kV`, "Approx. V_L - ΔV"]
+      ].map(k => `<div class="calc-kpi"><div class="k-lbl">${k[0]}</div><div class="k-val">${k[1]}</div><div class="k-sub">${k[2]}</div></div>`).join("");
+      document.getElementById("tlStepsBox").textContent =
+        `I_L = ${P_mw}e6 / (√3 × ${VL_kv}e3 × ${pf}) = ${IL.toFixed(2)} A | 3φ Loss = 3×I²×R = ${lossKw.toFixed(2)} kW | ΔV ≈ √3·I(R·cosφ+X·sinφ) = ${Math.round(dV)} V`;
+    }
+    ["srLoad","srPSH","srEff","srPanelW","srBackDays","srSysV","srDoD","tlPow","tlVL","tlPF","tlR","tlX"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.oninput = updateExtraCalcs;
+    });
+
+    /* --- 6. TAP-TO-LABEL INTERACTIVE DIAGRAM GAME --- */
+    const LABEL_GAMES = [{"id": "lbl_hydro", "name": "Hydro Plant", "vb": "0 0 640 220", "baseSvg": "<rect width=\"640\" height=\"220\" rx=\"12\" fill=\"#080e1d\"/>\n      <text x=\"320\" y=\"19\" fill=\"#7dd3fc\" font-size=\"11.5\" font-weight=\"800\" text-anchor=\"middle\">HYDRO PLANT — TAP THE RIGHT NUMBERED PIN</text>\n      <rect x=\"20\" y=\"56\" width=\"144\" height=\"84\" fill=\"rgba(56,189,248,0.28)\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/>\n      <text x=\"92\" y=\"102\" fill=\"#bae6fd\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\">RESERVOIR</text>\n      <polygon points=\"164,42 192,42 208,144 164,144\" fill=\"#475569\" stroke=\"#94a3b8\" stroke-width=\"1.5\"/>\n      <line x1=\"164\" y1=\"88\" x2=\"176\" y2=\"116\" stroke=\"#f59e0b\" stroke-width=\"3.5\"/>\n      <path d=\"M192 98 H320\" stroke=\"#38bdf8\" stroke-width=\"10\"/>\n      <rect x=\"302\" y=\"38\" width=\"36\" height=\"68\" fill=\"#0f172a\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n      <rect x=\"304\" y=\"62\" width=\"32\" height=\"42\" fill=\"rgba(56,189,248,0.55)\"/>\n      <line x1=\"338\" y1=\"98\" x2=\"454\" y2=\"152\" stroke=\"#64748b\" stroke-width=\"12\"/>\n      <line x1=\"338\" y1=\"98\" x2=\"454\" y2=\"152\" stroke=\"#38bdf8\" stroke-width=\"6\"/>\n      <rect x=\"444\" y=\"122\" width=\"122\" height=\"58\" rx=\"8\" fill=\"#0f172a\" stroke=\"#34d399\" stroke-width=\"1.8\"/>\n      <circle cx=\"482\" cy=\"151\" r=\"17\" fill=\"#0284c7\" stroke=\"#e0f2fe\" stroke-width=\"1.6\"/>\n      <rect x=\"518\" y=\"136\" width=\"36\" height=\"30\" rx=\"5\" fill=\"#1e1b4b\" stroke=\"#fbbf24\"/>\n      <text x=\"536\" y=\"155\" fill=\"#fde68a\" font-size=\"8.5\" font-weight=\"800\" text-anchor=\"middle\">GEN</text>\n      <rect x=\"456\" y=\"182\" width=\"160\" height=\"22\" rx=\"4\" fill=\"rgba(56,189,248,0.28)\" stroke=\"#38bdf8\"/>", "pins": [{"n": 1, "x": 182, "y": 54, "name": "Dam", "hint": "Stores water behind it & creates Head (H)"}, {"n": 2, "x": 152, "y": 112, "name": "Trash Rack", "hint": "Screen blocking leaves/logs before tunnel"}, {"n": 3, "x": 320, "y": 52, "name": "Surge Tank", "hint": "Absorbs Water Hammer shock!"}, {"n": 4, "x": 402, "y": 118, "name": "Penstock", "hint": "Steep steel pipe carrying high-speed water jet"}, {"n": 5, "x": 482, "y": 151, "name": "Hydro Turbine", "hint": "Pelton / Francis / Kaplan water wheel"}, {"n": 6, "x": 536, "y": 193, "name": "Draft Tube → Tail Race", "hint": "Recovers pressure & sends water back to river"}]}, {"id": "lbl_thermal", "name": "Thermal Plant", "vb": "0 0 640 218", "baseSvg": "<rect width=\"640\" height=\"218\" rx=\"12\" fill=\"#080e1d\"/>\n      <text x=\"320\" y=\"19\" fill=\"#fed7aa\" font-size=\"11.5\" font-weight=\"800\" text-anchor=\"middle\">THERMAL (COAL) PLANT — TAP THE RIGHT NUMBERED PIN</text>\n      <rect x=\"18\" y=\"64\" width=\"76\" height=\"48\" rx=\"7\" fill=\"#1e293b\" stroke=\"#94a3b8\" stroke-width=\"1.6\"/>\n      <path d=\"M94 88 H128\" stroke=\"#94a3b8\" stroke-width=\"2.5\"/>\n      <rect x=\"128\" y=\"50\" width=\"122\" height=\"76\" rx=\"9\" fill=\"#2d140a\" stroke=\"#f97316\" stroke-width=\"2\"/>\n      <path d=\"M210 50 V34 H284\" stroke=\"#cbd5e1\" stroke-width=\"2.2\"/>\n      <rect x=\"284\" y=\"26\" width=\"84\" height=\"30\" rx=\"6\" fill=\"#0f2942\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/>\n      <path d=\"M250 86 H310\" stroke=\"#fbbf24\" stroke-width=\"4\"/>\n      <rect x=\"310\" y=\"64\" width=\"96\" height=\"48\" rx=\"7\" fill=\"#0f172a\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/>\n      <text x=\"358\" y=\"92\" fill=\"#7dd3fc\" font-size=\"9\" font-weight=\"800\" text-anchor=\"middle\">TURBINE</text>\n      <path d=\"M406 88 H446\" stroke=\"#cbd5e1\" stroke-width=\"4\"/>\n      <rect x=\"446\" y=\"64\" width=\"86\" height=\"48\" rx=\"7\" fill=\"#1e1b4b\" stroke=\"#818cf8\" stroke-width=\"1.8\"/>\n      <text x=\"489\" y=\"92\" fill=\"#c7d2fe\" font-size=\"9\" font-weight=\"800\" text-anchor=\"middle\">ALT → GRID</text>\n      <path d=\"M358 112 V146\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n      <rect x=\"302\" y=\"146\" width=\"112\" height=\"42\" rx=\"7\" fill=\"#0f2942\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/>\n      <path d=\"M414 167 H470\" stroke=\"#38bdf8\" stroke-width=\"2.2\"/>\n      <rect x=\"470\" y=\"140\" width=\"98\" height=\"52\" rx=\"7\" fill=\"#1e293b\" stroke=\"#cbd5e1\" stroke-width=\"1.8\"/>\n      <path d=\"M302 167 H188 V126\" fill=\"none\" stroke=\"#34d399\" stroke-width=\"2.2\"/>", "pins": [{"n": 1, "x": 56, "y": 88, "name": "Pulverizer (Coal Mill)", "hint": "Crushes coal lumps into fine powder"}, {"n": 2, "x": 188, "y": 88, "name": "Boiler Furnace", "hint": "Burns coal powder to boil water into steam"}, {"n": 3, "x": 326, "y": 41, "name": "ESP (Flue Gas Filter)", "hint": "Catches fly ash before chimney stack"}, {"n": 4, "x": 280, "y": 86, "name": "Superheater Steam Line", "hint": "Carries DRY superheated steam to turbine"}, {"n": 5, "x": 358, "y": 167, "name": "Condenser", "hint": "Turns exhaust steam back into water"}, {"n": 6, "x": 519, "y": 166, "name": "Cooling Tower", "hint": "Cools condenser cooling water"}]}, {"id": "lbl_nuclear", "name": "Nuclear PWR", "vb": "0 0 640 210", "baseSvg": "<rect width=\"640\" height=\"210\" rx=\"12\" fill=\"#080e1d\"/>\n      <text x=\"320\" y=\"19\" fill=\"#c7d2fe\" font-size=\"11.5\" font-weight=\"800\" text-anchor=\"middle\">NUCLEAR REACTOR (PWR) — TAP THE RIGHT NUMBERED PIN</text>\n      <rect x=\"24\" y=\"42\" width=\"246\" height=\"142\" rx=\"14\" fill=\"none\" stroke=\"#64748b\" stroke-width=\"6\" stroke-dasharray=\"8,4\"/>\n      <rect x=\"44\" y=\"64\" width=\"96\" height=\"98\" rx=\"10\" fill=\"#131e36\" stroke=\"#818cf8\" stroke-width=\"2\"/>\n      <rect x=\"64\" y=\"96\" width=\"8\" height=\"50\" fill=\"#34d399\"/><rect x=\"86\" y=\"96\" width=\"8\" height=\"50\" fill=\"#34d399\"/><rect x=\"108\" y=\"96\" width=\"8\" height=\"50\" fill=\"#34d399\"/>\n      <rect x=\"75\" y=\"60\" width=\"6\" height=\"32\" fill=\"#fb7185\"/><rect x=\"97\" y=\"60\" width=\"6\" height=\"32\" fill=\"#fb7185\"/>\n      <path d=\"M140 88 H186 V140 H140\" fill=\"none\" stroke=\"#f97316\" stroke-width=\"4.5\"/>\n      <rect x=\"180\" y=\"66\" width=\"76\" height=\"94\" rx=\"8\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n      <path d=\"M256 84 H352\" stroke=\"#38bdf8\" stroke-width=\"3.5\"/>\n      <rect x=\"352\" y=\"62\" width=\"106\" height=\"48\" rx=\"8\" fill=\"#0f172a\" stroke=\"#38bdf8\" stroke-width=\"1.8\"/>\n      <text x=\"405\" y=\"90\" fill=\"#7dd3fc\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">TURBINE</text>\n      <path d=\"M458 86 H496\" stroke=\"#cbd5e1\" stroke-width=\"3.5\"/>\n      <rect x=\"496\" y=\"62\" width=\"108\" height=\"48\" rx=\"8\" fill=\"#1e1b4b\" stroke=\"#818cf8\" stroke-width=\"1.8\"/>\n      <text x=\"550\" y=\"90\" fill=\"#c7d2fe\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\">ALT → GRID</text>", "pins": [{"n": 1, "x": 68, "y": 134, "name": "Fuel Rods (U-235)", "hint": "Undergoes controlled nuclear fission"}, {"n": 2, "x": 114, "y": 134, "name": "Moderator (D₂O)", "hint": "Slows down fast neutrons"}, {"n": 3, "x": 88, "y": 64, "name": "Control Rods (Boron/Cd)", "hint": "Absorbs neutrons to regulate or SCRAM"}, {"n": 4, "x": 162, "y": 112, "name": "Primary Coolant", "hint": "Carries core heat under high pressure"}, {"n": 5, "x": 218, "y": 112, "name": "Steam Generator", "hint": "Heat exchanger keeping turbine rad-free"}, {"n": 6, "x": 268, "y": 176, "name": "Biological Shield", "hint": "Thick concrete blocking radiation"}]}, {"id": "lbl_biogas", "name": "Biogas Plant", "vb": "0 0 640 200", "baseSvg": "<rect width=\"640\" height=\"200\" rx=\"12\" fill=\"#080e1d\"/>\n      <text x=\"320\" y=\"20\" fill=\"#6ee7b7\" font-size=\"11.5\" font-weight=\"800\" text-anchor=\"middle\">BIOGAS PLANT (FIXED DOME / KVIC) — TAP THE RIGHT PIN</text>\n      <rect x=\"40\" y=\"88\" width=\"90\" height=\"62\" rx=\"8\" fill=\"#2d1f0d\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n      <line x1=\"130\" y1=\"126\" x2=\"180\" y2=\"126\" stroke=\"#f59e0b\" stroke-width=\"8\"/>\n      <path d=\"M180 166 V100 A140 52 0 0 1 460 100 V166 Z\" fill=\"#1e293b\" stroke=\"#34d399\" stroke-width=\"2.5\"/>\n      <line x1=\"186\" y1=\"112\" x2=\"454\" y2=\"112\" stroke=\"#fde047\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/>\n      <line x1=\"320\" y1=\"48\" x2=\"320\" y2=\"28\" stroke=\"#fde047\" stroke-width=\"3\"/>\n      <line x1=\"460\" y1=\"126\" x2=\"510\" y2=\"126\" stroke=\"#34d399\" stroke-width=\"8\"/>\n      <rect x=\"510\" y=\"88\" width=\"90\" height=\"62\" rx=\"8\" fill=\"#06281c\" stroke=\"#34d399\" stroke-width=\"2\"/>", "pins": [{"n": 1, "x": 85, "y": 118, "name": "Slurry Mixing Inlet", "hint": "Cow dung + water mixed here"}, {"n": 2, "x": 320, "y": 140, "name": "Anaerobic Digester", "hint": "Bacteria break waste without oxygen"}, {"n": 3, "x": 320, "y": 82, "name": "Biogas Holder (CH₄+CO₂)", "hint": "Stores ~55–65% Methane gas"}, {"n": 4, "x": 320, "y": 40, "name": "Gas Outlet Pipe", "hint": "Carries clean fuel to stove/gen"}, {"n": 5, "x": 555, "y": 118, "name": "Spent Slurry Outlet", "hint": "Rich organic fertilizer for farms"}]}, {"id": "lbl_sub66", "name": "66/11 kV SLD", "vb": "0 0 640 200", "baseSvg": "<rect width=\"640\" height=\"200\" rx=\"12\" fill=\"#080e1d\"/>\n      <text x=\"320\" y=\"20\" fill=\"#7dd3fc\" font-size=\"11.5\" font-weight=\"800\" text-anchor=\"middle\">66 / 11 kV SUBSTATION (L-P-I-C-CT-B) — TAP THE RIGHT PIN</text>\n      <text x=\"36\" y=\"102\" fill=\"#a5b4fc\" font-size=\"9\" font-weight=\"800\" text-anchor=\"middle\">66 kV</text>\n      <line x1=\"60\" y1=\"98\" x2=\"540\" y2=\"98\" stroke=\"#818cf8\" stroke-width=\"3.5\"/>\n      <rect x=\"86\" y=\"114\" width=\"24\" height=\"30\" fill=\"#0f172a\" stroke=\"#fb7185\" stroke-width=\"2\"/>\n      <line x1=\"98\" y1=\"98\" x2=\"98\" y2=\"114\" stroke=\"#fb7185\" stroke-width=\"2.2\"/>\n      <circle cx=\"176\" cy=\"126\" r=\"12\" fill=\"#0f172a\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n      <line x1=\"176\" y1=\"98\" x2=\"176\" y2=\"114\" stroke=\"#38bdf8\" stroke-width=\"2.2\"/>\n      <line x1=\"238\" y1=\"98\" x2=\"262\" y2=\"76\" stroke=\"#fbbf24\" stroke-width=\"3.5\"/>\n      <rect x=\"306\" y=\"80\" width=\"38\" height=\"36\" rx=\"5\" fill=\"#06281c\" stroke=\"#34d399\" stroke-width=\"2.2\"/>\n      <circle cx=\"404\" cy=\"98\" r=\"15\" fill=\"#0f172a\" stroke=\"#f59e0b\" stroke-width=\"2.2\"/>\n      <line x1=\"454\" y1=\"54\" x2=\"454\" y2=\"144\" stroke=\"#818cf8\" stroke-width=\"5\"/>\n      <circle cx=\"514\" cy=\"98\" r=\"16\" fill=\"#0f172a\" stroke=\"#f59e0b\" stroke-width=\"2.2\"/>\n      <circle cx=\"538\" cy=\"98\" r=\"16\" fill=\"#0f172a\" stroke=\"#38bdf8\" stroke-width=\"2.2\"/>\n      <text x=\"594\" y=\"102\" fill=\"#6ee7b7\" font-size=\"9\" font-weight=\"800\" text-anchor=\"middle\">11 kV →</text>", "pins": [{"n": 1, "x": 98, "y": 156, "name": "LA (Lightning Arrester)", "hint": "First guard: diverts surges to earth"}, {"n": 2, "x": 176, "y": 156, "name": "PT / CVT", "hint": "Steps high voltage down to 110 V"}, {"n": 3, "x": 250, "y": 64, "name": "Isolator", "hint": "Open strictly on NO-LOAD only!"}, {"n": 4, "x": 325, "y": 62, "name": "CB (SF₆ / VCB)", "hint": "Breaks fault current & quenches arc"}, {"n": 5, "x": 404, "y": 62, "name": "CT", "hint": "Steps current down to 5 A / 1 A"}, {"n": 6, "x": 526, "y": 60, "name": "Power Tx (66/11 kV)", "hint": "Steps down voltage to 11 kV bus"}]}];
+    const lblState = { gIdx: 0, order: [], curPos: 0, solved: new Set(), tries: 0 };
+
+    function initLabelGame(idx) {
+      lblState.gIdx = (idx + LABEL_GAMES.length) % LABEL_GAMES.length;
+      const g = LABEL_GAMES[lblState.gIdx];
+      lblState.order = g.pins.map(p => p.n);
+      for (let i = lblState.order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [lblState.order[i], lblState.order[j]] = [lblState.order[j], lblState.order[i]];
+      }
+      lblState.curPos = 0;
+      lblState.solved = new Set();
+      lblState.tries = 0;
+      const fb = document.getElementById("lblFeedback");
+      if (fb) fb.className = "ok-banner";
+      renderLabelGame();
+    }
+
+    function guessLabelPin(pinN) {
+      const g = LABEL_GAMES[lblState.gIdx];
+      if (lblState.curPos >= lblState.order.length) return;
+      if (lblState.solved.has(pinN)) return;
+      const targetN = lblState.order[lblState.curPos];
+      const fb = document.getElementById("lblFeedback");
+      lblState.tries++;
+      if (pinN === targetN) {
+        lblState.solved.add(pinN);
+        bumpStreak();
+        if (typeof bumpComboAndXP === "function") bumpComboAndXP(10, true);
+        const foundPin = g.pins.find(p => p.n === pinN);
+        fb.className = "ok-banner show";
+        fb.textContent = `✅ Sahi! Pin #${pinN} = ${foundPin.name} — ${foundPin.hint}`;
+        lblState.curPos++;
+        if (lblState.curPos >= lblState.order.length && typeof fireConfetti === "function") { fireConfetti(); awardXP(30, "Diagram Clear!"); }
+        renderLabelGame();
+      } else {
+        fb.className = "err-banner show";
+        fb.textContent = `${typeof pickReaction === "function" ? pickReaction(false) : "✖"} Pin #${pinN} galat hai — dubara try karo!`;
+        if (typeof bumpComboAndXP === "function") bumpComboAndXP(0, false);
+        const b = document.querySelector(`.lbl-num-btn[data-pn="${pinN}"]`);
+        if (b) { b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 500); }
+      }
+    }
+
+    function renderLabelGame() {
+      const g = LABEL_GAMES[lblState.gIdx];
+      document.getElementById("lblDiagBar").innerHTML = LABEL_GAMES.map((x, i) => `
+        <button class="syl-u-btn ${i === lblState.gIdx ? "active" : ""}" data-lgi="${i}" type="button">${x.name}</button>`).join("");
+      document.querySelectorAll("#lblDiagBar .syl-u-btn").forEach(b => b.onclick = () => initLabelGame(Number(b.dataset.lgi)));
+
+      document.getElementById("lblScoreStat").textContent = `${lblState.solved.size} / ${g.pins.length} Found`;
+      const done = lblState.curPos >= lblState.order.length;
+      if (done) {
+        document.getElementById("lblTargetName").textContent = `🎉 Diagram Complete! (${g.pins.length}/${g.pins.length} in ${lblState.tries} taps)`;
+        document.getElementById("lblTargetHint").textContent = "Shabash! Next Diagram try karo ya Replay dabao.";
+      } else {
+        const target = g.pins.find(p => p.n === lblState.order[lblState.curPos]);
+        document.getElementById("lblTargetName").textContent = target.name;
+        document.getElementById("lblTargetHint").textContent = `Hint: ${target.hint}`;
+      }
+
+      const pinsSvg = g.pins.map(p => {
+        const ok = lblState.solved.has(p.n);
+        const fill = ok ? "#059669" : "#f59e0b";
+        const stroke = ok ? "#a7f3d0" : "#fef3c7";
+        return `<g class="lbl-pin" data-pn="${p.n}" transform="translate(${p.x},${p.y})">
+          <circle r="13" fill="${fill}" stroke="${stroke}" stroke-width="2.2"/>
+          <text y="4" fill="#04121d" font-size="11" font-weight="900" text-anchor="middle">${ok ? "✓" : p.n}</text>
+        </g>`;
+      }).join("");
+      document.getElementById("lblSvgWrap").innerHTML = `<svg viewBox="${g.vb}" width="100%" xmlns="http://www.w3.org/2000/svg">${g.baseSvg}${pinsSvg}</svg>`;
+      document.querySelectorAll("#lblSvgWrap .lbl-pin").forEach(el => el.onclick = () => guessLabelPin(Number(el.dataset.pn)));
+
+      document.getElementById("lblNumRow").innerHTML = g.pins.map(p => `
+        <button class="lbl-num-btn ${lblState.solved.has(p.n) ? "solved" : ""}" data-pn="${p.n}" type="button">${lblState.solved.has(p.n) ? `✓ #${p.n}` : `#${p.n}`}</button>`).join("");
+      document.querySelectorAll("#lblNumRow .lbl-num-btn").forEach(b => b.onclick = () => guessLabelPin(Number(b.dataset.pn)));
+
+      document.getElementById("lblFoundList").innerHTML = g.pins.map(p => {
+        const ok = lblState.solved.has(p.n);
+        return `<div class="lbl-found-item ${ok ? "done" : ""}"><b>#${p.n}:</b> ${ok ? `${esc(p.name)} — ${esc(p.hint)}` : "???"}</div>`;
+      }).join("");
+    }
+    document.getElementById("btnLblReset").onclick = () => initLabelGame(lblState.gIdx);
+    document.getElementById("btnLblNext").onclick = () => initLabelGame(lblState.gIdx + 1);
+
+    /* --- 7. QUIZ ARENA: MODE TABS + MATCH GAME + 20-MIN MOCK + PASS-AND-PLAY BATTLE --- */
+    let mockTimerInt = null, mockEndAt = 0;
+    let btlTimerInt = null, btlEndAt = 0;
+
+    function stopQuizTimers() {
+      if (mockTimerInt) { clearInterval(mockTimerInt); mockTimerInt = null; }
+      if (btlTimerInt) { clearInterval(btlTimerInt); btlTimerInt = null; }
+      if (typeof blitzTimerInt !== "undefined" && blitzTimerInt) { clearInterval(blitzTimerInt); blitzTimerInt = null; }
+    }
+
+    document.querySelectorAll(".qz-mode-btn").forEach(b => b.onclick = () => {
+      stopQuizTimers();
+      document.querySelectorAll(".qz-mode-btn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll(".qz-pane").forEach(p => p.classList.toggle("active", p.id === `qz-pane-${b.dataset.qm}`));
+      if (b.dataset.qm === "chap") renderUnitQuiz();
+      if (b.dataset.qm === "match") renderMatchGame();
+      if (b.dataset.qm === "battle") renderBattleNameInputs();
+    });
+
+    /* 7A. Match-the-Pair Game */
+    const MATCH_SETS = [{"title": "Set A: Turbines, Cycles & Plants", "pairs": [["Pelton Wheel", "High Head (>~300 m)"], ["Kaplan Turbine", "Low Head (<~60 m)"], ["Rankine Cycle", "Steam / Thermal Plant"], ["Brayton Cycle", "Gas Turbine Plant"], ["ESP", "Blocks Fly Ash Smoke"], ["Surge Tank", "Water Hammer Safety"]]}, {"title": "Set B: Unit-IV & Unit-V Formulas", "pairs": [["Diversity Factor (DivF)", "Always ≥ 1"], ["Demand Factor (DF)", "MD / Connected Load (≤1)"], ["Load Factor (LF)", "Avg Demand / MD (≤1)"], ["KVIC Biogas Drum", "Constant Gas Pressure"], ["Briquetting", "Dense Agro-Waste Blocks"], ["Fuel Cell Exhaust", "Clean H₂O + Heat"]]}, {"title": "Set C: Substation & Grid Terms", "pairs": [["Isolator", "Operate Only No-Load"], ["Lightning Arrester", "Diverts Surge to Earth"], ["CT / PT Secondary", "5A (or 1A) / 110V"], ["Radial Scheme", "Cheapest, 1-Path Flow"], ["Brownout", "Voltage Dip (Dim Light)"], ["Black Start Unit", "Self-Start Hydro / DG"]]}];
+    const mt = { sIdx: 0, left: [], right: [], selL: null, matched: new Set(), moves: 0 };
+
+    function shuffleCopy(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function initMatchSet(idx) {
+      mt.sIdx = idx;
+      const pairs = MATCH_SETS[idx].pairs.map((p, i) => ({ id: i, l: p[0], r: p[1] }));
+      mt.left = shuffleCopy(pairs);
+      mt.right = shuffleCopy(pairs);
+      mt.selL = null;
+      mt.matched = new Set();
+      mt.moves = 0;
+      const bn = document.getElementById("matchBanner");
+      if (bn) bn.className = "ok-banner";
+      renderMatchGame();
+    }
+    function renderMatchGame() {
+      document.getElementById("matchSetBtns").innerHTML = MATCH_SETS.map((s, i) => `
+        <button class="btn btn-sm ${i === mt.sIdx ? "btn-primary" : ""}" data-ms="${i}" type="button">Set ${String.fromCharCode(65+i)}</button>`).join("");
+      document.querySelectorAll("#matchSetBtns button").forEach(b => b.onclick = () => initMatchSet(Number(b.dataset.ms)));
+      document.getElementById("matchTitle").textContent = MATCH_SETS[mt.sIdx].title;
+      document.getElementById("matchStat").textContent = `Matched: ${mt.matched.size} / ${MATCH_SETS[mt.sIdx].pairs.length} • Moves: ${mt.moves}`;
+
+      document.getElementById("matchLeft").innerHTML = mt.left.map(it => `
+        <button class="match-item ${mt.matched.has(it.id) ? "matched" : (mt.selL === it.id ? "selected" : "")}" data-ml="${it.id}" type="button">${esc(it.l)}</button>`).join("");
+      document.getElementById("matchRight").innerHTML = mt.right.map(it => `
+        <button class="match-item ${mt.matched.has(it.id) ? "matched" : ""}" data-mr="${it.id}" type="button">${esc(it.r)}</button>`).join("");
+
+      document.querySelectorAll("#matchLeft .match-item").forEach(b => b.onclick = () => {
+        const id = Number(b.dataset.ml);
+        if (mt.matched.has(id)) return;
+        mt.selL = id;
+        renderMatchGame();
+      });
+      document.querySelectorAll("#matchRight .match-item").forEach(b => b.onclick = () => {
+        const id = Number(b.dataset.mr);
+        if (mt.matched.has(id) || mt.selL === null) return;
+        mt.moves++;
+        if (mt.selL === id) {
+          mt.matched.add(id); mt.selL = null; bumpStreak();
+          if (typeof bumpComboAndXP === "function") bumpComboAndXP(10, true);
+          renderMatchGame();
+          if (mt.matched.size === MATCH_SETS[mt.sIdx].pairs.length) {
+            const bn = document.getElementById("matchBanner");
+            bn.className = "ok-banner show";
+            bn.textContent = `🎉 Shabash JE Sahab! Saare pairs ${mt.moves} moves mein clear (+30 XP)!`;
+            if (typeof fireConfetti === "function") { fireConfetti(); awardXP(30, "Match Clear!"); }
+          }
+        } else {
+          b.classList.add("wrong"); if (typeof bumpComboAndXP === "function") bumpComboAndXP(0, false);
+          setTimeout(() => b.classList.remove("wrong"), 320);
+        }
+      });
+    }
+    document.getElementById("btnMatchReset").onclick = () => initMatchSet(mt.sIdx);
+
+    /* Helper: Build full 76-MCQ Question Pool with Unit tag */
+    function buildFullQPool() {
+      const pool = [];
+      ["u1","u2","u3","u4","u5","u6"].forEach(k => {
+        const uNum = k.toUpperCase().replace("U","Unit-");
+        UNIT_QUIZZES[k].items.forEach(it => pool.push({ ...it, unit: uNum }));
+      });
+      PP_QUIZ.forEach(it => pool.push({ ...it, unit: "Plants Sim" }));
+      TX_QUIZ.forEach(it => pool.push({ ...it, unit: "Transformer" }));
+      return pool;
+    }
+
+    /* 7B. 20-Minute Timed Mock Test */
+    const mk = { qs: [], ans: [], idx: 0 };
+    function fmtMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+    }
+    function startMockTest() {
+      stopQuizTimers();
+      mk.qs = shuffleCopy(buildFullQPool()).slice(0, 20);
+      mk.ans = new Array(mk.qs.length).fill(-1);
+      mk.idx = 0;
+      mockEndAt = Date.now() + 20 * 60 * 1000;
+      document.getElementById("mockIntro").style.display = "none";
+      document.getElementById("mockResult").style.display = "none";
+      document.getElementById("mockRun").style.display = "block";
+      mockTimerInt = setInterval(() => {
+        const rem = (mockEndAt - Date.now()) / 1000;
+        document.getElementById("mockTimerPill").textContent = `⏱ ${fmtMMSS(rem)}`;
+        if (rem <= 0) submitMockTest();
+      }, 500);
+      renderMockQ();
+    }
+    function renderMockQ() {
+      const it = mk.qs[mk.idx];
+      document.getElementById("mockQCounter").textContent = `Q ${mk.idx + 1} / ${mk.qs.length} • ${it.unit}`;
+      document.getElementById("mockNavStrip").innerHTML = mk.qs.map((_, i) => `
+        <button class="mock-q-pill ${i === mk.idx ? "current" : (mk.ans[i] >= 0 ? "answered" : "")}" data-mi="${i}" type="button">${i+1}</button>`).join("");
+      document.querySelectorAll("#mockNavStrip .mock-q-pill").forEach(b => b.onclick = () => { mk.idx = Number(b.dataset.mi); renderMockQ(); });
+      document.getElementById("mockQBody").innerHTML = `<p style="font-size:14px;font-weight:800;margin:6px 0 10px;">${esc(it.q)}</p>` +
+        it.opts.map((o, i) => `<button class="quiz-opt ${mk.ans[mk.idx] === i ? "correct" : ""}" data-mo="${i}" type="button">${esc(o)}</button>`).join("");
+      document.querySelectorAll("#mockQBody .quiz-opt").forEach(b => b.onclick = () => {
+        mk.ans[mk.idx] = Number(b.dataset.mo);
+        renderMockQ();
+      });
+    }
+    function submitMockTest() {
+      stopQuizTimers();
+      bumpStreak();
+      let score = 0;
+      const byUnit = Object.create(null);
+      mk.qs.forEach((q, i) => {
+        if (!byUnit[q.unit]) byUnit[q.unit] = { ok: 0, tot: 0 };
+        byUnit[q.unit].tot++;
+        if (mk.ans[i] === q.ans) { score++; byUnit[q.unit].ok++; }
+      });
+      const weak = Object.entries(byUnit).filter(([, v]) => v.ok / v.tot < 0.6).map(([k]) => k);
+      const pct = Math.round((score / mk.qs.length) * 100);
+      const unitRows = Object.entries(byUnit).map(([u, v]) => `<tr><td><b>${esc(u)}</b></td><td>${v.ok} / ${v.tot}</td><td>${Math.round(v.ok/v.tot*100)}%</td></tr>`).join("");
+      const revRows = mk.qs.map((q, i) => {
+        const ok = mk.ans[i] === q.ans;
+        return `<div class="syl-viva-item"><div class="syl-viva-q">${ok ? "✅" : "❌"} Q${i+1} (${esc(q.unit)}): ${esc(q.q)}</div><div class="syl-viva-a">Ans: ${esc(q.opts[q.ans])} — ${esc(q.exp)}</div></div>`;
+      }).join("");
+      document.getElementById("mockRun").style.display = "none";
+      const res = document.getElementById("mockResult");
+      res.style.display = "block";
+      if (typeof awardXP === "function") awardXP(20 + score * 5, "Mock Complete!");
+      if (pct >= 60 && typeof fireConfetti === "function") fireConfetti();
+      res.innerHTML = `<div style="text-align:center;margin-bottom:10px;">
+        <div style="font-size:34px;font-weight:900;color:var(--emerald);">${score} / ${mk.qs.length} (${pct}%)</div>
+        <div style="font-size:12.5px;color:var(--amber);font-weight:800;">${weak.length ? `🔁 Revise these weak units: ${esc(weak.join(", "))}` : "🏆 Shabash! All units strong!"}</div>
+      </div>
+      <div class="syl-table-wrap"><table class="syl-table"><thead><tr><th>Unit</th><th>Score</th><th>Accuracy</th></tr></thead><tbody>${unitRows}</tbody></table></div>
+      <details class="syl-viva" style="margin-top:8px;"><summary>📖 View Full Answer Review (20 Qs)</summary>${revRows}</details>
+      <button class="btn btn-primary btn-full" id="btnMockAgain" type="button" style="margin-top:10px;">↺ Take New Mock Test</button>`;
+      document.getElementById("btnMockAgain").onclick = startMockTest;
+    }
+    document.getElementById("btnMockStart").onclick = startMockTest;
+    document.getElementById("btnMockPrev").onclick = () => { if (mk.idx > 0) { mk.idx--; renderMockQ(); } };
+    document.getElementById("btnMockNext").onclick = () => { if (mk.idx < mk.qs.length - 1) { mk.idx++; renderMockQ(); } };
+    document.getElementById("btnMockSubmit").onclick = submitMockTest;
+
+    /* 7C. Pass-and-Play Quiz Battle (1 Phone, 2–4 Players, 10s Timer) */
+    const bt = { players: [], rounds: 3, pool: [], turnIdx: 0, totalTurns: 0, qObj: null, answered: false };
+
+    function renderBattleNameInputs() {
+      const n = Math.min(4, Math.max(2, Number(document.getElementById("btlCount").value) || 2));
+      const wrap = document.getElementById("btlNamesWrap");
+      wrap.innerHTML = Array.from({ length: n }, (_, i) => `
+        <div class="field"><label for="btlName${i}">Player ${i+1} Name</label><input id="btlName${i}" type="text" maxlength="18" value="Player ${i+1}" /></div>`).join("");
+    }
+    document.getElementById("btlCount").onchange = renderBattleNameInputs;
+
+    function startBattle() {
+      stopQuizTimers();
+      const n = Math.min(4, Math.max(2, Number(document.getElementById("btlCount").value) || 2));
+      bt.rounds = Number(document.getElementById("btlRounds").value) === 5 ? 5 : 3;
+      bt.players = Array.from({ length: n }, (_, i) => {
+        const raw = (document.getElementById(`btlName${i}`)?.value || `Player ${i+1}`).trim().slice(0, 18);
+        return { name: raw || `Player ${i+1}`, score: 0 };
+      });
+      bt.totalTurns = n * bt.rounds;
+      bt.pool = shuffleCopy(buildFullQPool()).slice(0, bt.totalTurns);
+      bt.turnIdx = 0;
+      document.getElementById("battleSetup").style.display = "none";
+      document.getElementById("battleEnd").style.display = "none";
+      showBattleHandoff();
+    }
+    function showBattleHandoff() {
+      stopQuizTimers();
+      if (bt.turnIdx >= bt.totalTurns) { finishBattle(); return; }
+      const pIdx = bt.turnIdx % bt.players.length;
+      const rnd = Math.floor(bt.turnIdx / bt.players.length) + 1;
+      document.getElementById("battlePlay").style.display = "none";
+      document.getElementById("battleHandoff").style.display = "block";
+      document.getElementById("btlPassName").textContent = bt.players[pIdx].name;
+      document.getElementById("btlPassInfo").textContent = `Round ${rnd} / ${bt.rounds} • 10s rapid fire (+time bonus!)`;
+    }
+    function runBattleTurn() {
+      const pIdx = bt.turnIdx % bt.players.length;
+      bt.qObj = bt.pool[bt.turnIdx];
+      bt.answered = false;
+      document.getElementById("battleHandoff").style.display = "none";
+      document.getElementById("battlePlay").style.display = "block";
+      document.getElementById("btlTurnLbl").textContent = `${bt.players[pIdx].name}'s Turn`;
+      document.getElementById("btlLiveScores").innerHTML = bt.players.map((pl, i) => `
+        <div class="battle-sc-card ${i === pIdx ? "active" : ""}"><b>${esc(pl.name)}</b><span>${pl.score}</span></div>`).join("");
+      const body = document.getElementById("btlQBody");
+      body.innerHTML = `<p style="font-size:14px;font-weight:800;margin:0 0 10px;">${esc(bt.qObj.q)}</p>` +
+        bt.qObj.opts.map((o, i) => `<button class="quiz-opt" data-bo="${i}" type="button">${esc(o)}</button>`).join("") +
+        `<div class="ok-banner" id="btlExp"></div>` +
+        `<div style="text-align:right;margin-top:8px;"><button class="btn btn-sm btn-primary" id="btlNextBtn" style="display:none;" type="button">Next Player ▶</button></div>`;
+      btlEndAt = Date.now() + 10000;
+      document.getElementById("btlTimerPill").textContent = "⏱ 10s";
+      btlTimerInt = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((btlEndAt - Date.now()) / 1000));
+        document.getElementById("btlTimerPill").textContent = `⏱ ${rem}s`;
+        if (rem <= 0 && !bt.answered) handleBattleAnswer(-1);
+      }, 250);
+      body.querySelectorAll(".quiz-opt").forEach(b => b.onclick = () => handleBattleAnswer(Number(b.dataset.bo)));
+      document.getElementById("btlNextBtn").onclick = () => { bt.turnIdx++; showBattleHandoff(); };
+    }
+    function handleBattleAnswer(pick) {
+      if (bt.answered) return;
+      bt.answered = true;
+      const rem = Math.max(0, Math.ceil((btlEndAt - Date.now()) / 1000));
+      stopQuizTimers();
+      const pIdx = bt.turnIdx % bt.players.length;
+      const correct = pick === bt.qObj.ans;
+      if (correct) {
+        bt.players[pIdx].score += 10 + Math.min(5, Math.ceil(rem / 2));
+        bumpStreak();
+        if (typeof bumpComboAndXP === "function") bumpComboAndXP(8, true);
+      }
+      document.querySelectorAll("#btlQBody .quiz-opt").forEach((b, i) => {
+        b.disabled = true;
+        if (i === bt.qObj.ans) b.classList.add("correct");
+        else if (i === pick) b.classList.add("wrong");
+      });
+      const ex = document.getElementById("btlExp");
+      ex.className = correct ? "ok-banner show" : "err-banner show";
+      if (!correct && typeof bumpComboAndXP === "function") bumpComboAndXP(0, false);
+      ex.textContent = pick === -1 ? `⌛ Time Up! Sahi: ${bt.qObj.opts[bt.qObj.ans]}` : (correct ? `✅ Sahi! +${10 + Math.min(5, Math.ceil(rem/2))} pts` : `✖ Galat! Sahi: ${bt.qObj.opts[bt.qObj.ans]}`);
+      document.getElementById("btlLiveScores").innerHTML = bt.players.map((pl, i) => `
+        <div class="battle-sc-card ${i === pIdx ? "active" : ""}"><b>${esc(pl.name)}</b><span>${pl.score}</span></div>`).join("");
+      document.getElementById("btlNextBtn").style.display = "inline-flex";
+    }
+    function finishBattle() {
+      const sorted = bt.players.slice().sort((a,b) => b.score - a.score);
+      const top = sorted[0].score;
+      const winners = sorted.filter(p => p.score === top).map(p => p.name);
+      document.getElementById("battlePlay").style.display = "none";
+      if (typeof fireConfetti === "function") { fireConfetti(); awardXP(25, "Battle Finished!"); }
+      const end = document.getElementById("battleEnd");
+      end.style.display = "block";
+      end.innerHTML = `<div style="font-size:28px;margin-bottom:4px;">🏆</div>
+        <div style="font-size:18px;font-weight:900;color:var(--amber);margin-bottom:10px;">${winners.length > 1 ? `Tie: ${esc(winners.join(" & "))}!` : `Winner: ${esc(winners[0])}!`}</div>
+        <div class="syl-table-wrap"><table class="syl-table"><thead><tr><th>Rank</th><th>Player</th><th>Points</th></tr></thead><tbody>${sorted.map((p,i) => `<tr><td>#${i+1}</td><td><b>${esc(p.name)}</b></td><td>${p.score}</td></tr>`).join("")}</tbody></table></div>
+        <button class="btn btn-primary btn-full" id="btnBattleAgain" type="button" style="margin-top:10px;">↺ New Battle</button>`;
+      document.getElementById("btnBattleAgain").onclick = () => {
+        end.style.display = "none";
+        document.getElementById("battleSetup").style.display = "block";
+      };
+    }
+    document.getElementById("btnBattleStart").onclick = startBattle;
+    document.getElementById("btnBattleReady").onclick = runBattleTurn;
+
+
+    /* =====================================================================
+       v10 GAME MODE ENGINE (XP • COMBO • SFX • RAIN • CONFETTI • WHEEL
+       • FAULT DETECTIVE • 60s T/F BLITZ • BOSS FIGHT • 1-MIN REELS)
+       100% Local & Offline — Zero External Calls / Zero Security Risk!
+       ===================================================================== */
+    const GAME_KEY = "eee101_game_v1";
+    const RANKS = [
+      { min: 0,    lvl: 1, name: "Helper" },
+      { min: 80,   lvl: 2, name: "Wireman" },
+      { min: 200,  lvl: 3, name: "Lineman" },
+      { min: 380,  lvl: 4, name: "JE Sahab" },
+      { min: 620,  lvl: 5, name: "AE Sahab" },
+      { min: 950,  lvl: 6, name: "Grid Master" },
+      { min: 1400, lvl: 7, name: "Bijli Legend" }
+    ];
+    const OK_LINES = [
+      "🔥 Kya baat JE Sahab, bijli vibhag ready!",
+      "⚡ Bijli daud gayi dimaag mein!",
+      "🚀 Ekdum kadak jawab, boss!",
+      "🏆 Examiner bhi taali bajayega!",
+      "✨ Solid! Full marks vibe aa rahi hai!"
+    ];
+    const BAD_LINES = [
+      "💀 Arre bhai, DC lagakar transformer phoonk diya!",
+      "😂 Line trip ho gayi yaar, ek baar phir!",
+      "⚠ MCB gir gayi! Dhyan se padh ke try karo.",
+      "🔌 Fuse ud gaya! Sahi concept neeche dekho:",
+      "😅 Shock lag gaya kya? Next time pakka sahi!"
+    ];
+    function pickReaction(ok) {
+      const arr = ok ? OK_LINES : BAD_LINES;
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function loadGameState() {
+      const fb = { xp: 0, sfxOn: true, bestBlitz: 0, defeatedBosses: new Set(), savedCases: new Set() };
+      try {
+        const raw = localStorage.getItem(GAME_KEY);
+        const o = raw ? JSON.parse(raw) : null;
+        if (!o || typeof o !== "object") return fb;
+        const validB = new Set(["b1","b2","b3","b4","b5","b6"]);
+        const validC = new Set(["fd1","fd2","fd3","fd4","fd5","fd6","fd7","fd8"]);
+        return {
+          xp: Number.isInteger(o.xp) && o.xp >= 0 && o.xp <= 100000 ? o.xp : 0,
+          sfxOn: o.sfxOn !== false,
+          bestBlitz: Number.isInteger(o.bestBlitz) && o.bestBlitz >= 0 && o.bestBlitz <= 5000 ? o.bestBlitz : 0,
+          defeatedBosses: new Set(Array.isArray(o.defeatedBosses) ? o.defeatedBosses.filter(x => typeof x === "string" && validB.has(x)) : []),
+          savedCases: new Set(Array.isArray(o.savedCases) ? o.savedCases.filter(x => typeof x === "string" && validC.has(x)) : [])
+        };
+      } catch { return fb; }
+    }
+    const gm = loadGameState();
+    let comboCnt = 0;
+    const scratchClaimed = new Set();
+
+    function saveGameState() {
+      try {
+        localStorage.setItem(GAME_KEY, JSON.stringify({
+          xp: gm.xp,
+          sfxOn: gm.sfxOn,
+          bestBlitz: gm.bestBlitz,
+          defeatedBosses: [...gm.defeatedBosses],
+          savedCases: [...gm.savedCases]
+        }));
+      } catch {}
+    }
+
+    function getRank(xp) {
+      let cur = RANKS[0], next = RANKS[1] || null;
+      for (let i = 0; i < RANKS.length; i++) {
+        if (xp >= RANKS[i].min) { cur = RANKS[i]; next = RANKS[i + 1] || null; }
+      }
+      return { cur, next };
+    }
+
+    /* --- Web Audio Synth (SFX + Offline Focus Rain) --- */
+    let actx = null;
+    let rainNode = null, rainGain = null, rainOn = false;
+    function getAudioCtx() {
+      if (!actx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) actx = new Ctx();
+      }
+      if (actx && actx.state === "suspended") { actx.resume().catch(() => {}); }
+      return actx;
+    }
+    function sfx(type) {
+      if (!gm.sfxOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const tone = (freq, dur, wave, vol, startOff = 0, slideTo = 0) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + startOff);
+          if (slideTo > 0) osc.frequency.exponentialRampToValueAtTime(slideTo, now + startOff + dur);
+          g.gain.setValueAtTime(0.001, now + startOff);
+          g.gain.linearRampToValueAtTime(vol, now + startOff + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + startOff + dur);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + startOff); osc.stop(now + startOff + dur + 0.02);
+        };
+        if (type === "ok") { tone(523, 0.14, "triangle", 0.16, 0); tone(784, 0.18, "triangle", 0.16, 0.08); vibrate(25); }
+        else if (type === "combo") { tone(587, 0.12, "triangle", 0.15, 0); tone(784, 0.12, "triangle", 0.15, 0.07); tone(1046, 0.22, "triangle", 0.18, 0.14); vibrate([20, 20, 30]); }
+        else if (type === "bad") { tone(230, 0.18, "sawtooth", 0.12, 0, 140); tone(165, 0.28, "sawtooth", 0.12, 0.12, 105); vibrate(90); }
+        else if (type === "click") { tone(660, 0.05, "sine", 0.07, 0); vibrate(10); }
+        else if (type === "tick") { tone(920, 0.03, "square", 0.04, 0); }
+        else if (type === "win") { [523,659,784,1046].forEach((f,i) => tone(f, 0.22, "triangle", 0.16, i*0.09)); vibrate([30,30,50,30,70]); }
+      } catch {}
+    }
+    function vibrate(pat) {
+      try { if (gm.sfxOn && navigator.vibrate) navigator.vibrate(pat); } catch {}
+    }
+    function toggleRain(forceOff = false) {
+      if (forceOff || rainOn) {
+        try { if (rainNode) { rainNode.stop(); rainNode.disconnect(); rainNode = null; } } catch {}
+        rainOn = false;
+      } else {
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return showErr("Audio is browser mein support nahi hua.");
+          const bufLen = ctx.sampleRate * 2;
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < bufLen; i++) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (last + (0.04 * white)) / 1.04;
+            last = data[i];
+          }
+          rainNode = ctx.createBufferSource();
+          rainNode.buffer = buf;
+          rainNode.loop = true;
+          const flt = ctx.createBiquadFilter();
+          flt.type = "lowpass"; flt.frequency.value = 900;
+          rainGain = ctx.createGain(); rainGain.gain.value = 0.22;
+          rainNode.connect(flt); flt.connect(rainGain); rainGain.connect(ctx.destination);
+          rainNode.start();
+          rainOn = true;
+        } catch { showErr("Rain ambient sound start nahi hua."); }
+      }
+      const rb = document.getElementById("btnRainToggle");
+      if (rb) { rb.classList.toggle("on", rainOn); rb.textContent = rainOn ? "🌧 ON" : "🌧 Rain"; }
+    }
+
+    /* --- 15-Min Focus Sprint Timer --- */
+    let sprintInt = null, sprintEnd = 0;
+    function stopSprint() {
+      if (sprintInt) { clearInterval(sprintInt); sprintInt = null; }
+      const b = document.getElementById("btnSprintToggle");
+      if (b) { b.classList.remove("sprint-on"); b.textContent = "⏱ 15m"; }
+    }
+    function toggleSprint() {
+      if (sprintInt) { stopSprint(); return; }
+      sprintEnd = Date.now() + 15 * 60 * 1000;
+      const b = document.getElementById("btnSprintToggle");
+      b.classList.add("sprint-on");
+      sfx("click");
+      showOk("15-Min Focus Sprint chalu! Complete par +75 XP milega.");
+      sprintInt = setInterval(() => {
+        const rem = Math.max(0, Math.floor((sprintEnd - Date.now()) / 1000));
+        b.textContent = `⏱ ${Math.floor(rem/60)}:${String(rem%60).padStart(2,"0")}`;
+        if (rem <= 0) {
+          stopSprint();
+          fireConfetti();
+          awardXP(75, "15m Sprint Complete!");
+        }
+      }, 1000);
+    }
+    function stopGameAtmosphere() {
+      toggleRain(true);
+      stopSprint();
+      if (typeof reelsOpen !== "undefined" && reelsOpen) closeReelsMode();
+    }
+
+    /* --- Floating +XP, Confetti, Blackout Flash, Screen Shake --- */
+    function popXP(txt, color = "#fde047") {
+      const layer = document.getElementById("xpPopLayer");
+      if (!layer) return;
+      const el = document.createElement("div");
+      el.className = "xp-pop";
+      el.style.color = color;
+      el.textContent = txt;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+    function triggerShake() {
+      const sh = document.querySelector(".app-shell");
+      if (!sh) return;
+      sh.classList.remove("shake-hit");
+      void sh.offsetWidth;
+      sh.classList.add("shake-hit");
+      setTimeout(() => sh.classList.remove("shake-hit"), 400);
+    }
+    function triggerBlackout(subTxt) {
+      const el = document.getElementById("blackoutFlash");
+      const sub = document.getElementById("blackoutSub");
+      if (!el) return;
+      if (sub) sub.textContent = subTxt || "Arre bhai line trip ho gayi!";
+      el.classList.remove("show");
+      void el.offsetWidth;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1300);
+    }
+
+    let confParts = [], confRAF = null;
+    function fireConfetti() {
+      const c = document.getElementById("confettiCanvas");
+      if (!c) return;
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const ctx = c.getContext("2d");
+      const cols = ["#fbbf24","#34d399","#38bdf8","#f472b6","#a78bfa","#fb7185"];
+      for (let i = 0; i < 65; i++) {
+        confParts.push({
+          x: c.width * (0.2 + Math.random() * 0.6),
+          y: c.height * 0.25,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -4 - Math.random() * 7,
+          sz: 5 + Math.random() * 6,
+          col: cols[i % cols.length],
+          rot: Math.random() * 6.28,
+          vr: (Math.random() - 0.5) * 0.25,
+          life: 1
+        });
+      }
+      if (confRAF) return;
+      const step = () => {
+        ctx.clearRect(0, 0, c.width, c.height);
+        confParts = confParts.filter(p => p.life > 0.03);
+        confParts.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.26; p.rot += p.vr; p.life -= 0.013;
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(-p.sz/2, -p.sz/2, p.sz, p.sz * 0.65);
+          ctx.restore();
+        });
+        if (confParts.length) confRAF = requestAnimationFrame(step);
+        else { confRAF = null; ctx.clearRect(0, 0, c.width, c.height); }
+      };
+      confRAF = requestAnimationFrame(step);
+    }
+
+    function renderGameHUD() {
+      const { cur, next } = getRank(gm.xp);
+      const lvlEl = document.getElementById("hudLvlPill");
+      const fillEl = document.getElementById("hudXpFill");
+      const txtEl = document.getElementById("hudXpTxt");
+      const cmbEl = document.getElementById("hudCombo");
+      const sfxEl = document.getElementById("btnSfxToggle");
+      if (lvlEl) lvlEl.textContent = `Lv.${cur.lvl} ${cur.name}`;
+      if (next) {
+        const pct = Math.min(100, Math.round(((gm.xp - cur.min) / (next.min - cur.min)) * 100));
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (txtEl) txtEl.textContent = `${gm.xp}/${next.min} XP`;
+      } else {
+        if (fillEl) fillEl.style.width = "100%";
+        if (txtEl) txtEl.textContent = `${gm.xp} XP (MAX)`;
+      }
+      if (cmbEl) {
+        cmbEl.classList.toggle("show", comboCnt >= 2);
+        cmbEl.textContent = `🔥 ×${Math.min(5, comboCnt)} COMBO`;
+      }
+      if (sfxEl) {
+        sfxEl.classList.toggle("on", gm.sfxOn);
+        sfxEl.textContent = gm.sfxOn ? "🔊 SFX" : "🔇 SFX";
+      }
+      const gzBest = document.getElementById("gzBestStat");
+      if (gzBest) gzBest.textContent = `Blitz Best: ${gm.bestBlitz} • Bosses: ${gm.defeatedBosses.size}/6`;
+    }
+
+    function awardXP(pts, label, playSound = true) {
+      if (pts <= 0) return;
+      const before = getRank(gm.xp).cur.lvl;
+      gm.xp = Math.min(100000, gm.xp + pts);
+      const after = getRank(gm.xp).cur;
+      saveGameState();
+      renderGameHUD();
+      popXP(`+${pts} XP ${label ? "• " + label : ""}`, "#fde047");
+      if (after.lvl > before) {
+        sfx("win"); fireConfetti();
+        showOk(`🎉 LEVEL UP! Ab tum ban gaye: Lv.${after.lvl} ${after.name}!`);
+      } else if (playSound) {
+        sfx("ok");
+      }
+    }
+
+    function bumpComboAndXP(basePts, isCorrect) {
+      if (isCorrect) {
+        comboCnt++;
+        const mult = comboCnt >= 5 ? 2 : comboCnt >= 3 ? 1.5 : 1;
+        const pts = Math.round(basePts * mult);
+        const before = getRank(gm.xp).cur.lvl;
+        gm.xp = Math.min(100000, gm.xp + pts);
+        const after = getRank(gm.xp).cur;
+        saveGameState(); renderGameHUD();
+        popXP(comboCnt >= 2 ? `+${pts} XP 🔥×${Math.min(5, comboCnt)}` : `+${pts} XP`, comboCnt >= 3 ? "#34d399" : "#fde047");
+        if (after.lvl > before) {
+          sfx("win"); fireConfetti();
+          showOk(`🎉 LEVEL UP! Lv.${after.lvl} ${after.name}!`);
+        } else {
+          sfx(comboCnt >= 3 ? "combo" : "ok");
+        }
+      } else {
+        comboCnt = 0;
+        renderGameHUD();
+        sfx("bad");
+        triggerShake();
+      }
+    }
+
+    document.getElementById("btnSfxToggle").onclick = () => {
+      gm.sfxOn = !gm.sfxOn; saveGameState(); renderGameHUD();
+      if (gm.sfxOn) sfx("ok");
+    };
+    document.getElementById("btnRainToggle").onclick = () => toggleRain(false);
+    document.getElementById("btnSprintToggle").onclick = toggleSprint;
+    document.getElementById("btnOpenGameZone").onclick = () => {
+      sfx("click"); syl.unit = "game"; renderSyllabusView();
+    };
+
+    /* --- GAME ZONE TAB SWITCHING --- */
+    let activeGZ = "wheel";
+    function switchGZTab(tab) {
+      activeGZ = tab;
+      stopQuizTimers();
+      document.querySelectorAll(".gz-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.gz === tab));
+      document.querySelectorAll(".gz-pane").forEach(p => p.classList.toggle("active", p.id === `gz-pane-${tab}`));
+      if (tab === "wheel") drawWheel(wheelAngle);
+      if (tab === "det") renderDetectiveCase();
+      if (tab === "boss") renderBossGrid();
+    }
+    document.querySelectorAll(".gz-tab-btn").forEach(b => b.onclick = () => { sfx("click"); switchGZTab(b.dataset.gz); });
+    function renderGameZone() { renderGameHUD(); switchGZTab(activeGZ); }
+
+    /* --- 1. SPIN & REVISE WHEEL --- */
+    const WHEEL_SLICES = [
+      { label: "⚡ 60s Blitz",    col: "#ec4899", act: () => switchGZTab("blitz") },
+      { label: "🕵 Fault Crisis", col: "#ef4444", act: () => switchGZTab("det") },
+      { label: "👹 Boss Fight",   col: "#8b5cf6", act: () => switchGZTab("boss") },
+      { label: "🏷 Label Game",   col: "#0ea5e9", act: () => { syl.unit = "label"; renderSyllabusView(); } },
+      { label: "📱 1m Reels",     col: "#10b981", act: () => openReelsMode(Math.floor(Math.random() * SYL_SESSIONS.length)) },
+      { label: "🔗 Match Pair",   col: "#f59e0b", act: () => { syl.unit = "quiz"; renderSyllabusView(); document.querySelector('.qz-mode-btn[data-qm="match"]').click(); } },
+      { label: "🃏 Flashcards",   col: "#06b6d4", act: () => { syl.unit = "cards"; renderSyllabusView(); } },
+      { label: "🎁 +25 XP Gift",  col: "#22c55e", act: () => { fireConfetti(); awardXP(25, "Lucky Wheel!"); } }
+    ];
+    let wheelAngle = 0, wheelSpinning = false, lastWheelIdx = -1;
+    function drawWheel(ang) {
+      const c = document.getElementById("wheelCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d"), cx = c.width/2, cy = c.height/2, r = 148;
+      const arc = (Math.PI * 2) / WHEEL_SLICES.length;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+      WHEEL_SLICES.forEach((sl, i) => {
+        const a0 = i * arc, a1 = a0 + arc;
+        ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,a0,a1); ctx.closePath();
+        ctx.fillStyle = sl.col; ctx.fill();
+        ctx.strokeStyle = "#070b14"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.save();
+        ctx.rotate(a0 + arc/2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 11.5px sans-serif";
+        ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 3;
+        ctx.fillText(sl.label, r - 12, 4);
+        ctx.restore();
+      });
+      ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.fillStyle = "#0f172a"; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = "#fbbf24"; ctx.stroke();
+      ctx.fillStyle = "#fde68a"; ctx.font = "900 12px sans-serif"; ctx.textAlign = "center"; ctx.fillText("GO", 0, 4);
+      ctx.restore();
+    }
+    document.getElementById("btnSpinWheel").onclick = () => {
+      if (wheelSpinning) return;
+      wheelSpinning = true;
+      const resEl = document.getElementById("wheelResult");
+      const goBtn = document.getElementById("btnWheelGo");
+      resEl.className = "ok-banner"; goBtn.style.display = "none";
+      const totalRot = Math.PI * (8 + Math.random() * 6);
+      const startAng = wheelAngle, dur = 2600, t0 = performance.now();
+      let prevSeg = -1;
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        wheelAngle = startAng + totalRot * ease;
+        drawWheel(wheelAngle);
+        const norm = ((Math.PI * 1.5 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+        const seg = Math.floor(norm / ((Math.PI * 2) / WHEEL_SLICES.length));
+        if (seg !== prevSeg) { prevSeg = seg; sfx("tick"); }
+        if (p < 1) requestAnimationFrame(tick);
+        else {
+          wheelSpinning = false;
+          lastWheelIdx = seg;
+          const pick = WHEEL_SLICES[seg];
+          sfx("win");
+          resEl.className = "ok-banner show";
+          resEl.textContent = `🎯 Wheel landed on: ${pick.label}!`;
+          if (seg === 7) { pick.act(); }
+          else { goBtn.style.display = "inline-flex"; goBtn.textContent = `🚀 Open ${pick.label}!`; goBtn.onclick = pick.act; }
+        }
+      };
+      requestAnimationFrame(tick);
+    };
+    document.getElementById("btnRandomDare").onclick = () => {
+      const s = SYL_SESSIONS[Math.floor(Math.random() * SYL_SESSIONS.length)];
+      document.getElementById("randomDareTxt").textContent = `S${s.n} (${s.short}): ${s.trick || s.short}`;
+      awardXP(5, "Trick Unlocked!");
+    };
+
+    /* --- 2. FAULT DETECTIVE CRISIS MISSIONS --- */
+    const DETECTIVE_CASES = [{"id": "fd1", "title": "66 kV Maintenance Bay Emergency", "alert": "🚨 ALERT: Engineer ko 66 kV feeder line par kaam karna hai. Line par abhi FULL LOAD chal raha hai!", "question": "Sabse pehle kaunsi switch khologe?", "opts": ["Pehle Isolator kholo (visible break ke liye)", "Pehle Circuit Breaker (CB) OPEN karo, phir Isolator OPEN karo", "Seedhe haath se LA (Lightning Arrester) hatao"], "ans": 1, "winMsg": "Line safe isolate ho gayi! CB arc bujhaata hai, phir NO-LOAD par Isolator visible break deta hai.", "failMsg": "BADA DHAMAKA! Full load par Isolator kholte hi khatarnak flashover arc lag gaya!"}, {"id": "fd2", "title": "1-Phase Transformer DC Trap", "alert": "🚨 ALERT: Lab mein kisi naye intern ne galti se Transformer primary ko 230 V DC supply se jod diya hai!", "question": "Kya hoga aur turant kya action loge?", "opts": ["Tension mat lo — output double (460 V) ho jaayega", "X_L = 0 Ω hone se Primary jal jaayegi — TURANT SUPPLY KAATO!", "Secondary side par ek extra bulb laga do"], "ans": 1, "winMsg": "Transformer bach gaya! DC par f=0 Hz → dΦ/dt=0 → E₂=0 V aur coil smoke hone se pehle disconnect!", "failMsg": "DHUAA! Transformer primary winding jal gayi aur E₂ phir bhi ZERO volt raha!"}, {"id": "fd3", "title": "Hydro Gate Emergency Shutoff", "alert": "🚨 ALERT: Turbine trip hui aur Hydro intake gate achanak tezi se band hua! Penstock pipe mein zabardast pressure wave aa rahi hai!", "question": "Kaunsa hissa pipe ko phatne se bachayega?", "opts": ["Surge Tank (pressure shock upar chadhakar absorb karega)", "Trash Rack (patte-lakdi wala filter)", "ESP (fly ash plate)"], "ans": 0, "winMsg": "Penstock bach gaya! Surge Tank ne Water Hammer ka poora jhatka sokh liya!", "failMsg": "PIPE BURST! Water Hammer pressure se penstock crack ho gaya!"}, {"id": "fd4", "title": "Storm 26 m/s at Wind Farm", "alert": "🚨 ALERT: Coastal wind farm par 26 m/s ki bhayanak aandhi (Cut-Out >25 m/s) aa gayi hai! Blades tez ghoom rahe hain!", "question": "Turbine ko tootne se kaise bachayenge?", "opts": ["Yaw se hawa ki taraf aur zor se ghuma do", "Pitch Control se blades feather karo + Cut-Out Brake lagao", "Gearbox ka tel nikal do"], "ans": 1, "winMsg": "Turbine safely ruk gayi! Pitch feathering aur disc brake ne aandhi se blades bacha liye!", "failMsg": "OVERSPEED CRASH! Blades damage ho gaye aur nacelle hill gaya!"}, {"id": "fd5", "title": "Rooftop Solar & Lineman Safety", "alert": "🚨 ALERT: Gali mein maintenance ke liye DISCOM ne grid supply cut kar di hai. Ek ghar mein On-Grid Solar laga hai!", "question": "Lineman ko shock lagne se kaun bachayega?", "opts": ["MPPT tracker battery charge kar dega", "Anti-Islanding Relay turant inverter ko grid se kaat dega", "Net Meter khud fuse phoonk dega"], "ans": 1, "winMsg": "Lineman surakshit! Grid band hote hi Anti-Islanding relay ne back-feed rok diya!", "failMsg": "SHOCK HAZARD! Back-feed se dead wire mein wapas 230 V aa gaya!"}, {"id": "fd6", "title": "Total Regional Grid Blackout", "alert": "🚨 ALERT: Poora sheher 0 V par hai! Thermal aur Nuclear units bina auxiliary power ke khud start nahi ho sakti!", "question": "Grid restart (Black Start) sabse pehle kis unit se karoge?", "opts": ["Hydro ya Diesel DG set (self-start capability)", "Large Coal Thermal boiler", "Grid-Tie Solar inverter bina battery"], "ans": 0, "winMsg": "Sheher roshan! Hydro/DG ne aux bus chalaya → bade plants sync hue → hospitals pehle ON!", "failMsg": "BLACKOUT JAARI! Thermal/Grid-tie bina grid reference ya aux supply ke start hi nahi hui!"}, {"id": "fd7", "title": "Thermal Chimney Black Smoke", "alert": "🚨 ALERT: Pollution board ne warning bheji hai — Thermal plant ki chimni se mote fly ash (raakh) ke baadal nikal rahe hain!", "question": "Kaunsa unit fault mein hai jise turant check karoge?", "opts": ["Condenser Cooling Tower", "ESP (Electrostatic Precipitator)", "Governor valve"], "ans": 1, "winMsg": "Aasmaan saaf! ESP ki high-voltage plates theek hote hi fly ash pakdi gayi!", "failMsg": "PENALTY! Pollution board ne plant notice thama diya — raakh rokne wala asli guard ESP hai!"}, {"id": "fd8", "title": "Reactor Core Heating Up Fast", "alert": "🚨 ALERT: Nuclear PWR reactor mein neutrons ki ginti tezi se badh rahi hai — temperature limit ke paas pahunch gaya!", "question": "Chain reaction ko TURANT band (SCRAM) karne ke liye kya giraoge?", "opts": ["Boron / Cadmium Control Rods core mein gira do", "Aur zyada U-235 fuel rods daal do", "Heavy Water (D₂O) hata kar steel plates bhar do"], "ans": 0, "winMsg": "Reactor SAFE! Boron/Cadmium rods ne neutrons absorb kar liye aur chain reaction ruk gayi!", "failMsg": "CRITICAL ALARM! Reactor power aur badh gayi — control rods hi neutron absorber hain!"}];
+    const det = { idx: 0, answered: false };
+    function renderDetectiveCase() {
+      const c = DETECTIVE_CASES[det.idx];
+      document.getElementById("detProg").textContent = `Mission ${det.idx + 1} / ${DETECTIVE_CASES.length}`;
+      document.getElementById("detScore").textContent = `Saved: ${gm.savedCases.size} / ${DETECTIVE_CASES.length}`;
+      det.answered = false;
+      const body = document.getElementById("detBody");
+      body.innerHTML = `<div style="font-size:15px;font-weight:900;color:var(--cyan);">🕵 ${esc(c.title)} ${gm.savedCases.has(c.id) ? "✅" : ""}</div>
+        <div class="det-alert">${esc(c.alert)}</div>
+        <p style="font-size:13.5px;font-weight:800;margin:0 0 9px;">${esc(c.question)}</p>` +
+        c.opts.map((o, i) => `<button class="quiz-opt" data-do="${i}" type="button">${esc(o)}</button>`).join("") +
+        `<div class="ok-banner" id="detFb"></div>
+        <div style="display:flex;justify-content:space-between;gap:6px;margin-top:8px;">
+          <button class="btn btn-sm" id="btnDetPrev" type="button">◀ Prev</button>
+          <button class="btn btn-sm btn-primary" id="btnDetNext" type="button">Next Mission ▶</button>
+        </div>`;
+      body.querySelectorAll(".quiz-opt").forEach(b => b.onclick = () => {
+        if (det.answered) return; det.answered = true;
+        const pick = Number(b.dataset.do), ok = pick === c.ans;
+        body.querySelectorAll(".quiz-opt").forEach((x,i) => {
+          x.disabled = true;
+          if (i === c.ans) x.classList.add("correct"); else if (i === pick) x.classList.add("wrong");
+        });
+        const fb = document.getElementById("detFb");
+        if (ok) {
+          fb.className = "ok-banner show";
+          fb.textContent = `🏆 MISSION SAVED! ${c.winMsg}`;
+          const first = !gm.savedCases.has(c.id);
+          gm.savedCases.add(c.id);
+          saveGameState();
+          bumpComboAndXP(first ? 30 : 12, true);
+          if (first) fireConfetti();
+          document.getElementById("detScore").textContent = `Saved: ${gm.savedCases.size} / ${DETECTIVE_CASES.length}`;
+        } else {
+          fb.className = "err-banner show";
+          fb.textContent = `💥 ${c.failMsg}`;
+          bumpComboAndXP(0, false);
+          triggerBlackout(c.failMsg);
+        }
+      });
+      document.getElementById("btnDetPrev").onclick = () => { det.idx = (det.idx + DETECTIVE_CASES.length - 1) % DETECTIVE_CASES.length; renderDetectiveCase(); };
+      document.getElementById("btnDetNext").onclick = () => { det.idx = (det.idx + 1) % DETECTIVE_CASES.length; renderDetectiveCase(); };
+    }
+
+    /* --- 3. 60-SECOND TRUE/FALSE BLITZ (3 HEARTS) --- */
+    const TF_BLITZ = [{"q": "India ke National Grid ki nominal frequency 60 Hz hoti hai.", "ans": false, "exp": "India mein 50 Hz chalti hai (60 Hz USA/Japan mein hoti hai)."}, {"q": "Large Hydroelectric renewable source hone par bhi conventional category mein rakha jaata hai.", "ans": true, "exp": "Bahut purane samay se use ho raha hai, isliye conventional gina jaata hai."}, {"q": "Low Head (<60 m) hydro plant ke liye Pelton Wheel best turbine hai.", "ans": false, "exp": "Pelton High Head (>~300 m) ke liye hai; Low Head par Kaplan lagti hai."}, {"q": "Surge Tank hydro plant mein Water Hammer pressure shock absorb karta hai.", "ans": true, "exp": "Achanak gate band hone par penstock phatne se bachata hai."}, {"q": "Thermal Coal power plant ki typical overall efficiency ~80–90% hoti hai.", "ans": false, "exp": "Thermal sirf ~30–40% hoti hai; Hydro ~80–90% hoti hai."}, {"q": "ESP (Electrostatic Precipitator) chimney se fly ash bahar nikalne se rokta hai.", "ans": true, "exp": "High-voltage charged plates flue gas ki raakh pakad leti hain."}, {"q": "Thermal steam power plant Brayton cycle par kaam karta hai.", "ans": false, "exp": "Steam/Thermal = Rankine Cycle; Gas Turbine = Brayton Cycle."}, {"q": "Nuclear reactor mein Moderator (D₂O/Graphite) fast neutrons ko slow karta hai.", "ans": true, "exp": "Slow neutrons fission chain reaction ko chalaye rakhte hain."}, {"q": "Emergency SCRAM ke waqt Control Rods reactor se bahar nikal li jaati hain.", "ans": false, "exp": "Boron/Cadmium Control Rods core ke ANDAR girai jaati hain taaki neutrons absorb hon!"}, {"q": "Diesel DG set mein steam turbine ki jagah 4-stroke CI piston engine chalta hai.", "ans": true, "exp": "Diesel plant mein koi turbine ya spark plug nahi hota."}, {"q": "AMF panel main light jaate hi Diesel Generator ko automatically start karta hai.", "ans": true, "exp": "Auto Mains Failure panel hospitals/banks mein seconds mein backup deta hai."}, {"q": "Simple Gas Turbine mein HRSG (CCGT) lagane se efficiency ghat kar 15% reh jaati hai.", "ans": false, "exp": "Ulta! HRSG waste exhaust heat se bonus steam banakar ~33% se ~50–60% badhata hai."}, {"q": "Ek single silicon Solar PV cell lagbhag 12 V DC banati hai.", "ans": false, "exp": "Ek cell sirf ~0.5–0.6 V banati hai! 36–72 cells jodkar module banta hai."}, {"q": "Solar panels ko SERIES mein jodne par Voltage (V) badhta hai.", "ans": true, "exp": "Trick S-V, P-I: Series = Voltage↑, Parallel = Current↑."}, {"q": "On-Grid solar inverter mein Anti-Islanding relay power cut par back-feed rokta hai.", "ans": true, "exp": "Lineman ko electric shock se bachane ke liye grid katte hi OFF ho jaata hai."}, {"q": "Hawa ki speed (v) 2 guna karne par Wind power sirf 2 guna badhti hai.", "ans": false, "exp": "P = ½ρAv³Cp → speed 2× = power 2³ = 8 guna!"}, {"q": "Wind turbine ki theoretical max Betz Limit (Cp) lagbhag 59.3% hai.", "ans": true, "exp": "Koi bhi wind turbine ~59.3% se zyada hawa ki energy nahi nikal sakti."}, {"q": "VAWT (Vertical Axis Wind Turbine) mein Yaw Mechanism zaroori hota hai.", "ans": false, "exp": "VAWT kisi bhi disha se hawa pakadta hai, isliye Yaw nahi chahiye."}, {"q": "Biogas mein mukhya jwalansheel gas Methane (CH₄ ~55–65%) hoti hai.", "ans": true, "exp": "Anaerobic digestion (bina oxygen) se CH₄ + CO₂ banti hai."}, {"q": "KVIC floating drum biogas model mein constant gas pressure milta hai.", "ans": true, "exp": "Floating steel drum ka wazan pressure constant rakhta hai."}, {"q": "Fuel Cell mein H₂ aur O₂ ke milne se khatarnak kaala dhuaan nikalta hai.", "ans": false, "exp": "Sirf saaf paani (H₂O) + heat + DC electricity! Zero smoke."}, {"q": "Diversity Factor (DivF) ki value hamesha 1 se kam hoti hai.", "ans": false, "exp": "Exam ka sabse bada trap! DivF = ΣMD / Group MD HAMESHA ≥ 1 hota hai!"}, {"q": "Load Factor (LF) aur Demand Factor (DF) dono aam taur par ≤ 1 hote hain.", "ans": true, "exp": "LF = Avg/MD ≤ 1 aur DF = MD/CL ≤ 1."}, {"q": "High Load Factor hone se per-unit (₹/kWh) cost kam hoti hai.", "ans": true, "exp": "Fixed cost zyada units mein bant jaati hai → bill sasta!"}, {"q": "Transmission voltage 11 kV se 132 kV (12×) karne par I²R loss 12× kam hota hai.", "ans": false, "exp": "Loss ∝ 1/V² → 12² = 144× kam!"}, {"q": "HVDC line mein Skin Effect aur reactive power loss zero/nahi hote.", "ans": true, "exp": "DC frequency = 0 Hz, isliye skin effect aur line inductance/capacitance steady loss nahi."}, {"q": "Radial distribution scheme sabse sasti par sabse kam reliable hoti hai.", "ans": true, "exp": "Ek hi raasta hone se fault aane par aage ke sabhi ghar band."}, {"q": "Substation mein Isolator ko hamesha FULL LOAD par kholna chahiye.", "ans": false, "exp": "KABHI NAHI! Isolator mein arc-quenching nahi hota; pehle CB OPEN, phir NO-LOAD par Isolator!"}, {"q": "CT secondary circuit ko chalte waqt open-circuit chhodna khatarnak hota hai.", "ans": true, "exp": "High dangerous voltage ban sakta hai — CT secondary ko short/instrument connected rakhte hain."}, {"q": "Brownout ka matlab poore region ki bijli 100% zero ho jaana hai.", "ans": false, "exp": "Brownout = voltage sag/dip (lights dim); poora zero hona Blackout kehlata hai."}, {"q": "Black Start ke liye Hydro ya Diesel DG unit use hoti hain.", "ans": true, "exp": "Ye bina external grid power ke khud (self-start) ho sakti hain."}, {"q": "Single-phase Transformer ko DC battery lagane se output voltage double ho jaata hai.", "ans": false, "exp": "f=0 Hz par dΦ/dt=0 → E₂=0 V aur heavy DC current Primary winding ko jala dega!"}];
+    let blitzTimerInt = null, blitzEndAt = 0;
+    const bz = { pool: [], idx: 0, score: 0, hearts: 3, right: 0 };
+    function startBlitz() {
+      stopQuizTimers();
+      bz.pool = shuffleCopy(TF_BLITZ);
+      bz.idx = 0; bz.score = 0; bz.hearts = 3; bz.right = 0;
+      blitzEndAt = Date.now() + 60000;
+      document.getElementById("blitzIntro").style.display = "none";
+      document.getElementById("blitzEnd").style.display = "none";
+      document.getElementById("blitzRun").style.display = "block";
+      document.getElementById("blitzFb").className = "ok-banner";
+      renderBlitzQ();
+      blitzTimerInt = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((blitzEndAt - Date.now()) / 1000));
+        document.getElementById("blitzTimer").textContent = `⏱ ${rem}s`;
+        if (rem <= 0) finishBlitz("⌛ Time Up!");
+      }, 250);
+    }
+    function renderBlitzQ() {
+      document.getElementById("blitzHearts").textContent = "❤️".repeat(bz.hearts) + "🖤".repeat(Math.max(0, 3 - bz.hearts));
+      document.getElementById("blitzScore").textContent = `Score: ${bz.score}`;
+      if (bz.idx >= bz.pool.length) { bz.pool = shuffleCopy(TF_BLITZ); bz.idx = 0; }
+      document.getElementById("blitzStmt").textContent = bz.pool[bz.idx].q;
+    }
+    function answerBlitz(choice) {
+      if (!blitzTimerInt) return;
+      const it = bz.pool[bz.idx];
+      const ok = choice === it.ans;
+      const fb = document.getElementById("blitzFb");
+      if (ok) {
+        bz.right++;
+        const add = 10 + Math.min(15, comboCnt * 3);
+        bz.score += add;
+        bumpComboAndXP(8, true);
+        fb.className = "ok-banner show";
+        fb.textContent = `✅ +${add} pts! ${it.exp}`;
+      } else {
+        bz.hearts--;
+        bumpComboAndXP(0, false);
+        fb.className = "err-banner show";
+        fb.textContent = `✖ Galat! Sahi tha ${it.ans ? "TRUE" : "FALSE"} — ${it.exp}`;
+      }
+      bz.idx++;
+      if (bz.hearts <= 0) finishBlitz("💔 All Hearts Lost!");
+      else renderBlitzQ();
+    }
+    function finishBlitz(reason) {
+      stopQuizTimers();
+      const newBest = bz.score > gm.bestBlitz;
+      if (newBest) { gm.bestBlitz = bz.score; saveGameState(); fireConfetti(); }
+      renderGameHUD();
+      document.getElementById("blitzRun").style.display = "none";
+      const end = document.getElementById("blitzEnd");
+      end.style.display = "block";
+      end.innerHTML = `<div style="font-size:32px;margin-bottom:4px;">${newBest ? "🏆" : "⚡"}</div>
+        <div style="font-size:15px;font-weight:900;color:var(--amber);">${reason} ${newBest ? "• NEW RECORD!" : ""}</div>
+        <div style="font-size:34px;font-weight:900;color:var(--emerald);margin:4px 0;">${bz.score} pts</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">${bz.right} sahi jawab • Best: ${gm.bestBlitz} pts</div>
+        <button class="btn btn-primary btn-full" id="btnBlitzAgain" type="button">↺ Phir Se Blitz Khelo!</button>`;
+      document.getElementById("btnBlitzAgain").onclick = startBlitz;
+    }
+    document.getElementById("btnBlitzStart").onclick = startBlitz;
+    document.getElementById("btnBlitzTrue").onclick = () => answerBlitz(true);
+    document.getElementById("btnBlitzFalse").onclick = () => answerBlitz(false);
+
+    /* --- 4. UNIT BOSS FIGHT (6 BOSSES) --- */
+    const BOSSES = [{"id": "b1", "uq": "u1", "name": "Boiler Beast", "icon": "🔥", "unit": "Unit-I", "hp": 100, "desc": "Thermal & Hydro ka dhuan-dhar rakshas!"}, {"id": "b2", "uq": "u2", "name": "Reactor Golem", "icon": "☢", "unit": "Unit-II", "hp": 100, "desc": "Nuclear, Diesel & Gas ka guardian!"}, {"id": "b3", "uq": "u3", "name": "Storm Turbine", "icon": "🌪", "unit": "Unit-III", "hp": 100, "desc": "Solar & Wind ki tez aandhi!"}, {"id": "b4", "uq": "u4", "name": "Bio-Golem", "icon": "🧪", "unit": "Unit-IV", "hp": 100, "desc": "Biogas, MSW & Fuel Cell beast!"}, {"id": "b5", "uq": "u5", "name": "Tariff Demon", "icon": "💸", "unit": "Unit-V", "hp": 100, "desc": "Load Curve & DivF numerical trapper!"}, {"id": "b6", "uq": "u6", "name": "Blackout Overlord", "icon": "⚡", "unit": "Unit-VI", "hp": 120, "desc": "Final Boss: Substation & Grid Master!"}];
+    const bs = { cur: null, bHp: 100, pHp: 100, pool: [], idx: 0, answered: false };
+    function renderBossGrid() {
+      document.getElementById("bossSelect").style.display = "block";
+      document.getElementById("bossFight").style.display = "none";
+      document.getElementById("bossResult").style.display = "none";
+      document.getElementById("bossGrid").innerHTML = BOSSES.map(b => `
+        <button class="boss-tile ${gm.defeatedBosses.has(b.id) ? "beat" : ""}" data-bid="${b.id}" type="button">
+          <span class="bi">${b.icon}</span>
+          <b style="font-size:12.5px;display:block;">${esc(b.name)}</b>
+          <span style="font-size:10px;color:var(--cyan);font-weight:800;">${b.unit} • ${b.hp} HP</span>
+          <span style="font-size:9.5px;color:${gm.defeatedBosses.has(b.id) ? "var(--emerald)" : "var(--muted)"};display:block;margin-top:2px;">${gm.defeatedBosses.has(b.id) ? "🏆 DEFEATED" : "Tap to Fight"}</span>
+        </button>`).join("");
+      document.querySelectorAll("#bossGrid .boss-tile").forEach(btn => btn.onclick = () => startBoss(btn.dataset.bid));
+    }
+    function startBoss(bid) {
+      const b = BOSSES.find(x => x.id === bid);
+      if (!b) return;
+      bs.cur = b; bs.bHp = b.hp; bs.pHp = 100; bs.idx = 0; bs.answered = false;
+      bs.pool = shuffleCopy(UNIT_QUIZZES[b.uq].items);
+      document.getElementById("bossSelect").style.display = "none";
+      document.getElementById("bossResult").style.display = "none";
+      document.getElementById("bossFight").style.display = "block";
+      sfx("click");
+      renderBossRound();
+    }
+    function renderBossRound() {
+      const b = bs.cur;
+      bs.answered = false;
+      if (bs.idx >= bs.pool.length) { bs.pool = shuffleCopy(UNIT_QUIZZES[b.uq].items); bs.idx = 0; }
+      const q = bs.pool[bs.idx];
+      document.getElementById("bossArenaTitle").textContent = `${b.icon} ${b.name} (${b.unit})`;
+      document.getElementById("bossHpTxt").textContent = `${Math.max(0, bs.bHp)} / ${b.hp} HP`;
+      document.getElementById("bossHpFill").style.width = `${Math.max(0, (bs.bHp / b.hp) * 100)}%`;
+      document.getElementById("playerHpTxt").textContent = `${Math.max(0, bs.pHp)} / 100`;
+      document.getElementById("playerHpFill").style.width = `${Math.max(0, bs.pHp)}%`;
+      const body = document.getElementById("bossQBody");
+      body.innerHTML = `<p style="font-size:14px;font-weight:800;margin:0 0 9px;">${esc(q.q)}</p>` +
+        q.opts.map((o,i) => `<button class="quiz-opt" data-bo="${i}" type="button">${esc(o)}</button>`).join("") +
+        `<div class="ok-banner" id="bossFb"></div>` +
+        `<div style="text-align:right;margin-top:8px;"><button class="btn btn-sm btn-primary" id="btnBossNext" style="display:none;" type="button">Next Attack ▶</button></div>`;
+      body.querySelectorAll(".quiz-opt").forEach(btn => btn.onclick = () => {
+        if (bs.answered) return; bs.answered = true;
+        const pick = Number(btn.dataset.bo), ok = pick === q.ans;
+        body.querySelectorAll(".quiz-opt").forEach((x,i) => {
+          x.disabled = true;
+          if (i === q.ans) x.classList.add("correct"); else if (i === pick) x.classList.add("wrong");
+        });
+        const fb = document.getElementById("bossFb");
+        if (ok) {
+          const crit = comboCnt >= 2;
+          const dmg = crit ? 35 : 25;
+          bs.bHp = Math.max(0, bs.bHp - dmg);
+          fb.className = "ok-banner show";
+          fb.textContent = `${crit ? "💥 CRITICAL HIT" : "⚔ HIT"} -${dmg} HP! ${q.exp}`;
+          bumpComboAndXP(12, true);
+        } else {
+          bs.pHp = Math.max(0, bs.pHp - 25);
+          fb.className = "err-banner show";
+          fb.textContent = `😵 ${b.name} ne -25 HP maara! ${q.exp}`;
+          bumpComboAndXP(0, false);
+        }
+        document.getElementById("bossHpTxt").textContent = `${bs.bHp} / ${b.hp} HP`;
+        document.getElementById("bossHpFill").style.width = `${(bs.bHp / b.hp) * 100}%`;
+        document.getElementById("playerHpTxt").textContent = `${bs.pHp} / 100`;
+        document.getElementById("playerHpFill").style.width = `${bs.pHp}%`;
+        const nxt = document.getElementById("btnBossNext");
+        if (bs.bHp <= 0 || bs.pHp <= 0) {
+          nxt.textContent = bs.bHp <= 0 ? "🏆 Claim Victory!" : "💀 View Result";
+          nxt.style.display = "inline-flex";
+          nxt.onclick = finishBoss;
+        } else {
+          nxt.style.display = "inline-flex";
+          nxt.onclick = () => { bs.idx++; renderBossRound(); };
+        }
+      });
+    }
+    function finishBoss() {
+      const win = bs.bHp <= 0;
+      document.getElementById("bossFight").style.display = "none";
+      const res = document.getElementById("bossResult");
+      res.style.display = "block";
+      if (win) {
+        const first = !gm.defeatedBosses.has(bs.cur.id);
+        gm.defeatedBosses.add(bs.cur.id);
+        saveGameState();
+        fireConfetti();
+        awardXP(first ? 100 : 35, "Boss Defeated!");
+        res.innerHTML = `<div style="font-size:44px;">🏆</div>
+          <h3 style="margin:6px 0;color:var(--emerald);">${esc(bs.cur.name)} DEFEATED!</h3>
+          <p style="font-size:13px;color:var(--muted);">Shabash! +${first ? 100 : 35} XP kamaya! Ab agla boss udaao.</p>
+          <button class="btn btn-primary" id="btnBossBack" type="button">↩ Boss Arena</button>`;
+      } else {
+        res.innerHTML = `<div style="font-size:44px;">💀</div>
+          <h3 style="margin:6px 0;color:var(--rose);">Tum Haar Gaye (0 HP)</h3>
+          <p style="font-size:13px;color:var(--muted);">Koi baat nahi — 1 baar ${bs.cur.unit} Reels dekh kar rematch karo!</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-amber" id="btnBossRetry" type="button">⚔ Rematch</button>
+            <button class="btn btn-sm" id="btnBossBack" type="button">↩ Boss Arena</button>
+          </div>`;
+        document.getElementById("btnBossRetry").onclick = () => startBoss(bs.cur.id);
+      }
+      document.getElementById("btnBossBack").onclick = renderBossGrid;
+    }
+    document.getElementById("btnBossExit").onclick = renderBossGrid;
+
+    /* --- 5. FULL-SCREEN 1-MIN REELS / STORY MODE --- */
+    let reelsOpen = false, reelsIdx = 0;
+    function openReelsMode(startIdx = 0) {
+      reelsIdx = (startIdx + SYL_SESSIONS.length) % SYL_SESSIONS.length;
+      reelsOpen = true;
+      document.getElementById("reelsOverlay").classList.add("open");
+      document.body.style.overflow = "hidden";
+      renderReel();
+    }
+    function closeReelsMode() {
+      reelsOpen = false;
+      stopVoice();
+      document.getElementById("reelsOverlay").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    function renderReel() {
+      const s = SYL_SESSIONS[reelsIdx];
+      document.getElementById("reelsCounter").textContent = `Reel ${reelsIdx + 1} / ${SYL_SESSIONS.length}`;
+      document.getElementById("reelsUnitPill").textContent = `Unit-${s.u} • S${s.n}`;
+      document.getElementById("reelsProgFill").style.width = `${Math.round(((reelsIdx + 1) / SYL_SESSIONS.length) * 100)}%`;
+      const diagSvg = (s.diag && SYL_DIAGRAMS[s.diag]) ? `<div class="syl-diag" style="margin:0;">${SYL_DIAGRAMS[s.diag]}</div>` : "";
+      const kws = (s.kw || []).slice(0, 4).map(k => `<span class="syl-kw-chip">${esc(k)}</span>`).join("");
+      const punch = (s.desi && s.desi[0]) ? s.desi[0] : s.short;
+      const vivaQ = (s.viva && s.viva[0]) ? s.viva[0] : null;
+      const body = document.getElementById("reelsStageBody");
+      body.scrollTop = 0;
+      body.innerHTML = `<div style="font-size:18px;font-weight:900;line-height:1.3;color:var(--text);">⚡ ${esc(s.short)}</div>
+        ${diagSvg}
+        <div class="reels-punch">👉 ${punch}</div>
+        ${s.trick ? `<div class="syl-trick-box" style="margin:0;"><strong>🧠 Desi Trick:</strong> ${s.trick}</div>` : ""}
+        ${kws ? `<div class="syl-kw-row" style="margin:0;">${kws}</div>` : ""}
+        ${vivaQ ? `<div class="syl-viva" style="margin:0;">
+          <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:4px;">❓ Quick Check: ${vivaQ.q}</div>
+          <div class="scratch-wrap" id="reelScratch"><div class="scratch-ans">Ans: ${vivaQ.a}</div><div class="scratch-foil">🪙 Tap / Ghiso Answer Dekhne Ke Liye</div></div>
+        </div>` : ""}`;
+      const rf = document.querySelector("#reelScratch .scratch-foil");
+      if (rf) {
+        const rv = () => {
+          const w = rf.closest(".scratch-wrap");
+          if (w && !w.classList.contains("scratched")) {
+            w.classList.add("scratched");
+            const rKey = `${s.n}-0`;
+            if (!scratchClaimed.has(rKey)) { scratchClaimed.add(rKey); awardXP(5, "Reel Viva!", false); }
+            sfx("click");
+          }
+        };
+        rf.onclick = rv;
+        rf.addEventListener("pointermove", (ev) => { if (ev.buttons === 1 || ev.pointerType === "touch") rv(); });
+      }
+      document.getElementById("btnReelsGot").textContent = syl.done.has(s.n) ? "✓ Done! Agla ▶" : "✅ Samajh Gaya (+10 XP)";
+    }
+    document.getElementById("btnOpenReels").onclick = () => {
+      const uMatch = ["1","2","3","4","5","6"].includes(syl.unit) ? SYL_SESSIONS.findIndex(x => String(x.u) === syl.unit) : 0;
+      sfx("click");
+      openReelsMode(uMatch >= 0 ? uMatch : 0);
+    };
+    document.getElementById("btnCloseReels").onclick = closeReelsMode;
+    document.getElementById("btnReelsPrev").onclick = () => { stopVoice(); reelsIdx = (reelsIdx + SYL_SESSIONS.length - 1) % SYL_SESSIONS.length; renderReel(); sfx("click"); };
+    document.getElementById("btnReelsNext").onclick = () => { stopVoice(); reelsIdx = (reelsIdx + 1) % SYL_SESSIONS.length; renderReel(); sfx("click"); };
+    document.getElementById("btnReelsGot").onclick = () => {
+      const s = SYL_SESSIONS[reelsIdx];
+      if (!syl.done.has(s.n)) {
+        syl.done.add(s.n); saveSylDone(syl.done); bumpStreak(); updateSylProgressHeader();
+        awardXP(10, "Reel Cleared!");
+      } else { sfx("ok"); }
+      reelsIdx = (reelsIdx + 1) % SYL_SESSIONS.length;
+      renderReel();
+    };
+    document.getElementById("btnReelsSpeak").onclick = () => {
+      const s = SYL_SESSIONS[reelsIdx];
+      speakText(s.voiceHi || `${s.short}. ${s.trick || ""}`, { langPref: "hi", fallbackText: s.short, label: `Reel S${s.n}` });
+    };
+    // Swipe left/right on Reels stage
+    let reelTouchX = 0;
+    document.getElementById("reelsStageBody").addEventListener("touchstart", e => {
+      if (e.touches && e.touches[0]) reelTouchX = e.touches[0].clientX;
+    }, { passive: true });
+    document.getElementById("reelsStageBody").addEventListener("touchend", e => {
+      if (!e.changedTouches || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - reelTouchX;
+      if (Math.abs(dx) > 65) {
+        stopVoice();
+        reelsIdx = dx < 0 ? (reelsIdx + 1) % SYL_SESSIONS.length : (reelsIdx + SYL_SESSIONS.length - 1) % SYL_SESSIONS.length;
+        renderReel(); sfx("click");
+      }
+    }, { passive: true });
+    document.addEventListener("keydown", e => {
+      if (!reelsOpen) return;
+      if (e.key === "Escape") closeReelsMode();
+      else if (e.key === "ArrowRight") { stopVoice(); reelsIdx = (reelsIdx + 1) % SYL_SESSIONS.length; renderReel(); sfx("click"); }
+      else if (e.key === "ArrowLeft") { stopVoice(); reelsIdx = (reelsIdx + SYL_SESSIONS.length - 1) % SYL_SESSIONS.length; renderReel(); sfx("click"); }
+    });
+    document.addEventListener("visibilitychange", () => { if (document.hidden && rainOn) toggleRain(true); });
+
     window.addEventListener("load", () => {
       resizePPCanvases(); resizeTXCanvases();
       renderSyllabusView(); updateEconCalc(); renderPP(); updatePPCalcs(); renderTX(); renderTXLosses();
       renderQuizGeneric(PP_QUIZ, pp, "ppQuizBody", "ppQuizProg", "ppQuizScore");
       renderQuizGeneric(TX_QUIZ, tx, "txQuizBody", "txQuizProg", "txQuizScore");
-      renderFlashcard(); renderUnitQuiz(); renderLabControls();
+      renderFlashcard(); renderUnitQuiz(); renderLabControls(); updateExtraCalcs(); initLabelGame(0); initMatchSet(0); renderBattleNameInputs(); renderStreakChip(); renderGameHUD(); drawWheel(0); renderDetectiveCase(); renderBossGrid();
       animate();
     });
   </script>
