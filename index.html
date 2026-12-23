@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="author" content="Aman Singh" />
-  <meta name="hub-build" content="v10-game-mode" />
+  <meta name="hub-build" content="v12-bugfix-complete" />
   <title>EEE101 Protected Simulator Hub | Created by Aman Singh</title>
   <style>
     /* ===== Design Tokens & Dark Obsidian Theme ===== */
@@ -61,10 +61,34 @@
       pointer-events: none;
       position: fixed;
       inset: 0;
-      z-index: 35;
+      z-index: 105;
       opacity: 0.085;
       overflow: hidden;
       background-repeat: repeat;
+    }
+    body.light-mode #watermarkLayer { opacity: 0.075; }
+    #printBlockMsg { display: none; }
+    /* Anti-copy deterrent for non-admin approved viewers (form fields stay editable) */
+    body.protected-viewer .app-shell,
+    body.protected-viewer #teachOverlay,
+    body.protected-viewer #reelsOverlay,
+    body.protected-viewer .scratch-ans {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body.protected-viewer input,
+    body.protected-viewer textarea,
+    body.protected-viewer select,
+    body.protected-viewer [contenteditable="true"] {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+    body.protected-viewer img,
+    body.protected-viewer svg {
+      -webkit-user-drag: none;
+      user-drag: none;
     }
 
     /* ===== Sticky Brand Header ===== */
@@ -1156,39 +1180,27 @@
     body.light-mode .split-bar { background: #cbd5e1; }
     body.light-mode .google-btn { border: 1px solid #cbd5e1; }
 
-    /* ===== PRINTABLE A4 PDF MODE (@media print) ===== */
+    /* ===== v11 ANTI-PRINT / NO-PDF PROTECTION (@media print) ===== */
     @media print {
-      @page { size: A4; margin: 12mm; }
-      html, body { background: #fff !important; color: #000 !important; }
-      .top-header, .hub-nav, .syl-top-card, .audio-bar, .podcast-bar, .syl-actions,
-      .doubt-btn, .syl-done-chk, #teachOverlay, #watermarkLayer, .no-print,
-      .btn, .qz-mode-tabs, .syl-note-box button, .syl-note-ta,
-      #globalErr, #globalOk, .sim-tabs { display: none !important; }
-      .app-shell { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      .card, .syl-card {
-        background: #fff !important; color: #000 !important;
-        border: 1px solid #999 !important; box-shadow: none !important;
-        break-inside: avoid; page-break-inside: avoid; margin-bottom: 10px !important;
+      @page { size: A4; margin: 16mm; }
+      html, body { background: #ffffff !important; color: #0f172a !important; margin: 0 !important; padding: 0 !important; }
+      .app-shell, #teachOverlay, #reelsOverlay, #watermarkLayer,
+      #confettiCanvas, #xpPopLayer, #blackoutFlash, #toastStack { display: none !important; visibility: hidden !important; }
+      #printBlockMsg {
+        display: flex !important;
+        visibility: visible !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        min-height: 75vh;
+        padding: 32px;
+        border: 3px solid #be123c;
+        border-radius: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
-      .syl-box.desi, .syl-box.exam, .syl-trick-box, .cs-formula, .cs-ff-item, .sym-card, .formula-box {
-        background: #f8fafc !important; color: #111 !important; border: 1px solid #94a3b8 !important;
-      }
-      .syl-kw-chip { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #64748b !important; }
-      .syl-table th, .syl-table td { color: #000 !important; border: 1px solid #94a3b8 !important; background: #fff !important; }
-      .syl-viva { display: block !important; }
-      details.syl-viva > *:not(summary) { display: block !important; }
-      .syl-diag, .syl-diag svg, .syl-diag svg * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-      body.print-cheat #view-syllabus > *:not(#syl-pane-cheat),
-      body.print-syl #view-syllabus > *:not(#syl-pane-list),
-      body.print-check #view-syllabus > *:not(#syl-pane-check) { display: none !important; }
-      body.print-cheat #syl-pane-cheat,
-      body.print-syl #syl-pane-list,
-      body.print-check #syl-pane-check { display: block !important; }
-      .creator-footer {
-        display: block !important; background: #fff !important; color: #000 !important;
-        border: 1px solid #94a3b8 !important; margin-top: 12px !important;
-      }
-      .creator-footer p, .creator-footer small { color: #000 !important; }
+      #printBlockMsg h2 { margin: 8px 0 6px; font-size: 22px; color: #9f1239; }
+      #printBlockMsg p { margin: 4px 0; font-size: 14px; color: #334155; }
     }
 
 
@@ -1659,13 +1671,32 @@
     body.light-mode #reelsOverlay { background: #f1f5f9; }
     body.light-mode .reels-punch { background: #fffbeb; color: #78350f; border-color: #f59e0b; }
 
-    /* Print mode: hide all game UI, overlays, confetti & reveal scratch answers! */
-    @media print {
-      .game-hud, .fun-cta-row, #reelsOverlay, #xpPopLayer, #confettiCanvas, #blackoutFlash,
-      #syl-pane-game, .scratch-foil { display: none !important; }
-      .scratch-wrap .scratch-ans { color: #000 !important; }
-      .scratch-wrap { border: 1px solid #94a3b8 !important; background: #fff !important; }
+
+
+    /* ===== v12 FIXED TOAST STACK (VISIBLE ABOVE TEACH & REELS OVERLAYS) ===== */
+    #toastStack {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100% - 24px), 740px);
+      z-index: 230;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
+    #toastStack .err-banner, #toastStack .ok-banner {
+      pointer-events: auto;
+      margin-bottom: 0;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #toastStack .err-banner { background: rgba(76, 5, 25, 0.95); }
+    #toastStack .ok-banner { background: rgba(6, 78, 59, 0.95); }
+    body.light-mode #toastStack .err-banner { background: #ffe4e6; color: #881337; }
+    body.light-mode #toastStack .ok-banner { background: #d1fae5; color: #064e3b; }
 
     /* Footer */
     .creator-footer {
@@ -1691,7 +1722,21 @@
     <div style="font-size:13px;color:#fecdd3;margin-top:4px;" id="blackoutSub">Arre bhai line trip ho gayi!</div>
   </div>
 
+  <!-- Print Block Notice (only visible if someone triggers browser Print / Save PDF) -->
+  <div id="printBlockMsg" aria-hidden="true">
+    <div style="font-size:48px;">🔒</div>
+    <h2>Printing &amp; PDF Saving Disabled</h2>
+    <p>Yeh content sirf <strong>EEE101 Protected Simulator Hub</strong> ke andar online padhne ke liye hai.</p>
+    <p>Owner: <strong>Aman Singh</strong></p>
+    <p id="printBlockUser" style="margin-top:10px;font-size:12px;color:#64748b;"></p>
+  </div>
+
   <div id="watermarkLayer" aria-hidden="true"></div>
+  <!-- Global Floating Toast Stack (above Teach & Reels overlays) -->
+  <div id="toastStack" aria-live="polite">
+    <div class="err-banner" id="globalErr"></div>
+    <div class="ok-banner" id="globalOk"></div>
+  </div>
 
   <div class="app-shell">
     <!-- ===== STICKY HEADER (Always Visible) ===== -->
@@ -1720,9 +1765,6 @@
       </nav>
     </header>
 
-    <!-- Global Notifications -->
-    <div class="err-banner" id="globalErr"></div>
-    <div class="ok-banner" id="globalOk"></div>
 
     <!-- Persistent Game HUD (XP, Level, Combo, SFX, Focus Rain, 15m Sprint) -->
     <div class="game-hud" id="gameHud">
@@ -1862,7 +1904,6 @@
           <button class="btn btn-sm btn-purple" id="btnDesiScript" type="button" title="Hinglish ya Devanagari Hindi notes">अ/A: Hinglish</button>
           <button class="btn btn-sm btn-emerald" id="btnPodcast" type="button">▶ पूरा यूनिट सुनो</button>
           <button class="btn btn-sm btn-amber" id="btnOpenTeach" type="button">🎤 Teach Mode</button>
-          <button class="btn btn-sm" id="btnPrintSyl" type="button">🖨 Print PDF</button>
           <button class="btn btn-sm btn-primary" id="btnCopyClassLink" type="button">🔗 Share Link</button>
         </div>
         <div class="podcast-bar" id="podcastBar">
@@ -2312,7 +2353,7 @@
       <!-- Sub-Pane: One-Page Pre-Exam Cheat Sheet -->
       <div id="syl-pane-cheat" class="syl-pane">
         <div class="card">
-          <div class="section-label"><span>⚡ ONE-PAGE EXAM CHEAT SHEET (30 MIN FINAL REVISION)</span><div style="display:flex;gap:6px;align-items:center;"><button class="btn btn-sm btn-primary" id="btnPrintCheat" type="button">🖨 Save A4 PDF</button><span style="color:var(--amber)">JUT EEE101</span></div></div>
+          <div class="section-label"><span>⚡ ONE-PAGE EXAM CHEAT SHEET (30 MIN FINAL REVISION)</span><span style="color:var(--amber)">JUT EEE101</span></div>
           <div class="cs-grid">
             <div class="cs-formula"><strong>Hydro Power</strong>P = η · ρ · g · Q · H &nbsp;(ρ=1000, g=9.81)<br>Pelton &gt;300m • Francis 60–300m • Kaplan &lt;60m</div>
             <div class="cs-formula"><strong>Wind Power</strong>P = ½ · ρ · A · v³ · Cₚ &nbsp;(Betz Cₚ ≤ 0.593)<br>2× Wind Speed = 2³ = <b>8× Power!</b></div>
@@ -2388,10 +2429,7 @@
         <div class="card">
           <div class="section-label">
             <span>📊 Unit-Wise Completion Progress</span>
-            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button class="btn btn-sm" id="btnPrintCheck" type="button">🖨 Print PDF</button>
-              <button class="btn btn-sm btn-rose" id="btnResetSylProg" type="button">Reset Progress</button>
-            </div>
+            <button class="btn btn-sm btn-rose" id="btnResetSylProg" type="button">Reset Progress</button>
           </div>
           <div id="sylUnitProgBars"></div>
         </div>
@@ -2413,7 +2451,7 @@
           </div>
         </div>
 
-        <div class="card no-print">
+        <div class="card">
           <div class="section-label"><span>💾 Safe Local Backup &amp; Restore (JSON)</span><span style="color:var(--emerald)">Zero Server Upload</span></div>
           <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">Apna <strong>Done</strong> ticks, <strong>Doubts</strong>, <strong>Flashcards</strong>, <strong>Personal Notes</strong> aur <strong>Streak</strong> file ke roop mein save karo ya naye phone par restore karo (strict validation ke saath — max 200 KB).</p>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -2868,7 +2906,7 @@
       updateDoc,
       deleteDoc,
       addDoc,
-      writeBatch,
+      runTransaction,
       collection,
       query,
       orderBy,
@@ -2981,9 +3019,17 @@
 
     function updateWatermark() {
       const wm = document.getElementById("watermarkLayer");
-      if (S.user && !S.isAdmin && S.isApproved && !S.hubLocked && (S.view === "power" || S.view === "tx")) {
+      const pbu = document.getElementById("printBlockUser");
+      const isProtectedViewer = Boolean(S.user && !S.isAdmin && S.isApproved && !S.hubLocked);
+      document.body.classList.toggle("protected-viewer", isProtectedViewer);
+      if (pbu) {
+        pbu.textContent = S.user ? `Licensed Viewer: ${S.user.displayName || S.user.email || S.user.uid}` : "";
+      }
+      if (isProtectedViewer && (S.view === "syllabus" || S.view === "power" || S.view === "tx")) {
+        const isLight = document.body.classList.contains("light-mode");
+        const ink = isLight ? "#0f172a" : "#e2e8f0";
         const label = `Created by Aman Singh • Licensed to: ${S.user.displayName || S.user.email || S.user.uid}`;
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="220"><text x="190" y="110" fill="#e2e8f0" font-size="13" font-weight="700" font-family="sans-serif" text-anchor="middle" transform="rotate(-24 190 110)">${esc(label)}</text></svg>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="220"><text x="190" y="110" fill="${ink}" font-size="13" font-weight="700" font-family="sans-serif" text-anchor="middle" transform="rotate(-24 190 110)">${esc(label)}</text></svg>`;
         wm.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
         wm.style.display = "block";
       } else {
@@ -3015,8 +3061,12 @@
       else if (v === "admin" && !S.isAdmin) v = "syllabus";
 
       if (teachOpen && v !== "syllabus") closeTeachMode(true);
-      if (typeof reelsOpen !== "undefined" && reelsOpen && v !== "syllabus") closeReelsMode();
-      if (S.view !== v) { stopVoice(); if (typeof stopQuizTimers === "function") stopQuizTimers(); }
+      if (typeof reelsOpen !== "undefined" && reelsOpen && v !== "syllabus") closeReelsMode(true);
+      if (S.view !== v) {
+        stopVoice();
+        if (typeof cancelWheelSpin === "function") cancelWheelSpin();
+        if (typeof stopQuizTimers === "function") stopQuizTimers(v === "login" || v === "gate");
+      }
       if (S.view === "power" && v !== "power") stopPPAuto(true);
 
       S.view = v;
@@ -3297,7 +3347,7 @@
       clearUnsubs(S.unsubsUser);
       clearUnsubs(S.unsubsAdmin);
       stopPPAuto();
-      if (typeof stopQuizTimers === "function") stopQuizTimers();
+      if (typeof stopQuizTimers === "function") stopQuizTimers(true);
       if (typeof stopGameAtmosphere === "function") stopGameAtmosphere();
       S.user = user;
       S.isAdmin = false;
@@ -3416,41 +3466,47 @@
       btn.disabled = true;
       try {
         const cRef = doc(db, "accessCodes", codeUpper);
-        const snap = await getDoc(cRef);
-        if (!snap.exists()) return showErr("Galat Access Code!");
-        const cd = snap.data();
-        if (cd.active !== true || (cd.maxUses > 0 && (cd.usedCount || 0) >= cd.maxUses)) {
-          return showErr("Yeh code disabled hai ya iski use limit poori ho chuki hai.");
-        }
-        const batch = writeBatch(db);
-        batch.set(doc(db, "approvedUsers", S.user.uid), {
-          uid: S.user.uid,
-          name: S.user.displayName || "Student",
-          email: S.user.email || "",
-          active: true,
-          status: "approved",
-          method: "code",
-          code: codeUpper,
-          approvedAt: serverTimestamp(),
-          approvedBy: "code"
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(cRef);
+          if (!snap.exists()) {
+            const er = new Error("CODE_INVALID"); er.isCodeErr = true; throw er;
+          }
+          const cd = snap.data();
+          if (cd.active !== true || (cd.maxUses > 0 && (cd.usedCount || 0) >= cd.maxUses)) {
+            const er = new Error("CODE_EXHAUSTED"); er.isCodeErr = true; throw er;
+          }
+          tx.set(doc(db, "approvedUsers", S.user.uid), {
+            uid: S.user.uid,
+            name: S.user.displayName || "Student",
+            email: S.user.email || "",
+            active: true,
+            status: "approved",
+            method: "code",
+            code: codeUpper,
+            approvedAt: serverTimestamp(),
+            approvedBy: "code"
+          });
+          tx.update(cRef, {
+            usedCount: increment(1),
+            lastUsedAt: serverTimestamp(),
+            lastUsedBy: S.user.uid
+          });
         });
-        batch.update(cRef, {
-          usedCount: increment(1),
-          lastUsedAt: serverTimestamp(),
-          lastUsedBy: S.user.uid
-        });
-        await batch.commit();
         document.getElementById("redeemCodeInput").value = "";
         showOk("Code verified! Hub unlock ho raha hai...");
       } catch (e) {
-        showErr("Redeem failed: " + (e?.code === "permission-denied" ? "Permission denied — updated Firestore Rules publish karein ya Aman Singh se check karwayein." : e.message));
+        if (e && e.isCodeErr) {
+          showErr(e.message === "CODE_INVALID" ? "Galat Access Code!" : "Yeh code disabled hai ya iski use limit poori ho chuki hai.");
+        } else {
+          showErr("Redeem failed: " + (e?.code === "permission-denied" ? "Permission denied — updated Firestore Rules publish karein ya Aman Singh se check karwayein." : e.message));
+        }
       } finally {
         btn.disabled = false;
       }
     };
 
-    document.getElementById("btnSignOutTop").onclick = () => { stopVoice(); if (typeof stopQuizTimers === "function") stopQuizTimers(); if (typeof stopGameAtmosphere === "function") stopGameAtmosphere(); signOut(auth); };
-    document.getElementById("btnGateSignOut").onclick = () => { stopVoice(); if (typeof stopQuizTimers === "function") stopQuizTimers(); if (typeof stopGameAtmosphere === "function") stopGameAtmosphere(); signOut(auth); };
+    document.getElementById("btnSignOutTop").onclick = () => { stopVoice(); if (typeof stopQuizTimers === "function") stopQuizTimers(true); if (typeof stopGameAtmosphere === "function") stopGameAtmosphere(); signOut(auth); };
+    document.getElementById("btnGateSignOut").onclick = () => { stopVoice(); if (typeof stopQuizTimers === "function") stopQuizTimers(true); if (typeof stopGameAtmosphere === "function") stopGameAtmosphere(); signOut(auth); };
     document.getElementById("btnCopyAdminUid").onclick = () => {
       if (S.user) copyText(S.user.uid);
     };
@@ -3807,6 +3863,8 @@
       const tSpk = document.getElementById("btnTeachSpeak");
       const tLng = document.getElementById("btnTeachLang");
       if (tSpk) tSpk.textContent = (isSpeaking && teachOpen) ? "⏹ Band" : "🔊 Suno";
+      const rSpk = document.getElementById("btnReelsSpeak");
+      if (rSpk) rSpk.textContent = (isSpeaking && typeof reelsOpen !== "undefined" && reelsOpen) ? "⏹" : "🔊";
       if (tLng) tLng.textContent = audio.langMode === "hi" ? "हिंदी" : "Eng";
     }
 
@@ -6456,6 +6514,7 @@ const SYL_DIAGRAMS = {
     const saveSylDone = (setObj) => saveIntSet(PROG_KEY, setObj);
 
     let teachOpen = false;
+    let lastSylRenderKey = "";
     const syl = {
       unit: "all",
       mode: "both",
@@ -6490,6 +6549,30 @@ const SYL_DIAGRAMS = {
       document.querySelectorAll(".syl-mode-btn[data-tm]").forEach(b => b.classList.toggle("active", b.dataset.tm === syl.mode));
       if (S.view === "syllabus") renderSyllabusView();
       if (teachOpen) renderTeachSlide();
+    }
+
+    function markSessionDone(sn, checked, xpAmt = 15, xpLabel = "Topic Done!") {
+      if (checked) {
+        const wasDone = syl.done.has(sn);
+        syl.done.add(sn);
+        saveSylDone(syl.done);
+        if (!wasDone) {
+          if (typeof bumpStreak === "function") bumpStreak();
+          if (typeof gm !== "undefined" && !gm.doneXpClaimed.has(sn)) {
+            gm.doneXpClaimed.add(sn);
+            if (typeof saveGameState === "function") saveGameState();
+            if (typeof awardXP === "function") awardXP(xpAmt, xpLabel);
+          } else if (typeof sfx === "function") {
+            sfx("ok");
+          }
+          if (syl.done.size % 10 === 0 || syl.done.size === SYL_SESSIONS.length) {
+            if (typeof fireConfetti === "function") fireConfetti();
+          }
+        }
+      } else {
+        syl.done.delete(sn);
+        saveSylDone(syl.done);
+      }
     }
 
     function updateSylProgressHeader() {
@@ -6583,14 +6666,23 @@ const SYL_DIAGRAMS = {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("active", syl.unit === k);
       });
-      if (syl.unit !== "quiz" && syl.unit !== "game" && typeof stopQuizTimers === "function") stopQuizTimers();
-      if (syl.unit === "game" && typeof renderGameZone === "function") { renderGameZone(); return; }
+      if (syl.unit !== "game" && typeof cancelWheelSpin === "function") cancelWheelSpin();
+      if (syl.unit !== "quiz" && syl.unit !== "game" && typeof stopQuizTimers === "function") stopQuizTimers(false);
+      if (syl.unit === "game" && typeof renderGameZone === "function") {
+        if (typeof pauseQuizOnlyIfMock === "function") pauseQuizOnlyIfMock();
+        renderGameZone(); return;
+      }
 
       if (syl.unit === "labs") { resizeLabCanvases(); renderLabControls(); return; }
       if (syl.unit === "calc") { updateEconCalc(); drawSylLoadCurve(); if (typeof updateExtraCalcs === "function") updateExtraCalcs(); return; }
       if (syl.unit === "label") { if (typeof renderLabelGame === "function") renderLabelGame(); return; }
       if (syl.unit === "cards") { renderFlashcard(); return; }
-      if (syl.unit === "quiz") { renderUnitQuiz(); return; }
+      if (syl.unit === "quiz") {
+        if (typeof resetBlitzUI === "function") resetBlitzUI();
+        renderUnitQuiz();
+        if (document.getElementById("qz-pane-mock")?.classList.contains("active") && typeof resumeMockTimer === "function") resumeMockTimer();
+        return;
+      }
       if (syl.unit === "cheat") { return; }
       if (syl.unit === "check") { renderSylChecklist(); return; }
 
@@ -6601,6 +6693,12 @@ const SYL_DIAGRAMS = {
         return;
       }
 
+      const renderKey = `${syl.unit}|${syl.search}`;
+      const openDetKeys = new Set();
+      if (renderKey === lastSylRenderKey) {
+        box.querySelectorAll("details[open][data-dkey]").forEach(el => openDetKeys.add(el.dataset.dkey));
+      }
+      lastSylRenderKey = renderKey;
       const activePodSn = (syl.podcastOn && syl.podcastList[syl.podcastIdx]) ? syl.podcastList[syl.podcastIdx].n : -1;
       box.innerHTML = filtered.map(s => {
         const isDone = syl.done.has(s.n);
@@ -6609,7 +6707,7 @@ const SYL_DIAGRAMS = {
         const simLabel = s.sim === "tx" ? "⚡ Open Transformer Sim" : (s.sim ? `⚡ Open ${s.sim.toUpperCase()} Live Sim` : "");
         const labLabels = { fc: "🔋 Live Fuel Cell Lab", hvdc: "⚡ Live HVDC Lab", dist: "🕸 Fault Simulator", sub: "🛡 Safety Switch Lab" };
         const vivaHtml = (s.viva && s.viva.length) ? `
-          <details class="syl-viva">
+          <details class="syl-viva" data-dkey="viva-${s.n}">
             <summary>🪙 Scratch &amp; Viva Check (${s.viva.length} Q) — +5 XP</summary>
             ${s.viva.map((v, vi) => `<div class="syl-viva-item">
               <div class="syl-viva-q">Q: ${v.q}</div>
@@ -6647,7 +6745,7 @@ const SYL_DIAGRAMS = {
               ${s.lab ? `<button class="btn btn-sm btn-purple syl-lab-btn" data-lab="${s.lab}" type="button">${labLabels[s.lab]}</button>` : ""}
             </div>
             ${vivaHtml}
-            <details class="syl-note-box">
+            <details class="syl-note-box" data-dkey="note-${s.n}">
               <summary>📝 Meri Personal Note ${syl.notes[String(s.n)] ? '<span style="color:var(--emerald)">(Saved ✓)</span>' : ''}</summary>
               <textarea class="syl-note-ta" maxlength="400" data-sn="${s.n}" placeholder="Apna 1-line class note ya yaad rakhne ki baat yahan likho (sirf is device mein save hogi)...">${esc(syl.notes[String(s.n)] || "")}</textarea>
               <div style="display:flex;gap:6px;margin-top:6px;">
@@ -6658,10 +6756,15 @@ const SYL_DIAGRAMS = {
           </article>`;
       }).join("");
 
+      if (openDetKeys.size) {
+        box.querySelectorAll("details[data-dkey]").forEach(el => {
+          if (openDetKeys.has(el.dataset.dkey)) el.open = true;
+        });
+      }
+
       box.querySelectorAll(".syl-chk-inp").forEach(inp => inp.onchange = () => {
         const sn = Number(inp.dataset.sn);
-        if (inp.checked) { syl.done.add(sn); if (typeof bumpStreak === "function") bumpStreak(); if (typeof awardXP === "function") awardXP(15, "Topic Done!"); if (syl.done.size % 10 === 0 || syl.done.size === 52) { if (typeof fireConfetti === "function") fireConfetti(); } } else syl.done.delete(sn);
-        saveSylDone(syl.done);
+        markSessionDone(sn, inp.checked, 15, "Topic Done!");
         renderSyllabusView();
       });
       box.querySelectorAll(".syl-dbt-btn").forEach(b => b.onclick = () => {
@@ -6699,6 +6802,7 @@ const SYL_DIAGRAMS = {
           const svKey = wrap.dataset.sv || "";
           if (svKey && typeof scratchClaimed !== "undefined" && !scratchClaimed.has(svKey)) {
             scratchClaimed.add(svKey);
+            if (typeof saveGameState === "function") saveGameState();
             if (typeof awardXP === "function") awardXP(5, "Scratch Reveal!", false);
           }
           if (typeof sfx === "function") sfx("click");
@@ -6741,8 +6845,7 @@ const SYL_DIAGRAMS = {
         </tr>`).join("");
       body.querySelectorAll(".chk-tbl-inp").forEach(inp => inp.onchange = () => {
         const sn = Number(inp.dataset.sn);
-        if (inp.checked) syl.done.add(sn); else syl.done.delete(sn);
-        saveSylDone(syl.done);
+        markSessionDone(sn, inp.checked, 15, "Topic Done!");
         updateSylProgressHeader();
         renderSylChecklist();
       });
@@ -6954,7 +7057,7 @@ const SYL_DIAGRAMS = {
       let firstInUnit = 0;
       if (syl.unit === "doubts") {
         firstInUnit = SYL_SESSIONS.findIndex(s => syl.doubts.has(s.n));
-      } else if (!["all","labs","calc","label","cards","quiz","cheat","check"].includes(syl.unit)) {
+      } else if (!["all","game","labs","calc","label","cards","quiz","cheat","check"].includes(syl.unit)) {
         firstInUnit = SYL_SESSIONS.findIndex(s => String(s.u) === syl.unit);
       }
       openTeachMode(Math.max(0, firstInUnit));
@@ -6964,8 +7067,7 @@ const SYL_DIAGRAMS = {
     document.getElementById("btnTeachNext").onclick = () => { stopTeachAuto(true); stopVoice(); showAudioNote("", "teachAudioNote"); syl.teachIdx = (syl.teachIdx + 1) % SYL_SESSIONS.length; renderTeachSlide(); };
     document.getElementById("btnTeachMark").onclick = () => {
       const s = SYL_SESSIONS[syl.teachIdx];
-      if (syl.done.has(s.n)) syl.done.delete(s.n); else syl.done.add(s.n);
-      saveSylDone(syl.done);
+      markSessionDone(s.n, !syl.done.has(s.n), 15, "Topic Done!");
       renderTeachSlide();
       updateSylProgressHeader();
     };
@@ -7372,10 +7474,11 @@ const SYL_DIAGRAMS = {
       if (labs.distMode === "rad") {
         const x0 = w * 0.14, x1 = w * 0.38, x2 = w * 0.62, x3 = w * 0.86;
         lDiCtx.strokeStyle = "#34d399"; lDiCtx.lineWidth = 3.5;
-        lDiCtx.beginPath(); lDiCtx.moveTo(x0, cy); lDiCtx.lineTo(x1 + 30, cy); lDiCtx.stroke();
+        const midFault = (x1 + x2) / 2;
+        lDiCtx.beginPath(); lDiCtx.moveTo(x0, cy); lDiCtx.lineTo(midFault, cy); lDiCtx.stroke();
         lDiCtx.strokeStyle = f ? "#fb7185" : "#34d399";
         lDiCtx.setLineDash(f ? [5, 5] : []);
-        lDiCtx.beginPath(); lDiCtx.moveTo(x1 + 30, cy); lDiCtx.lineTo(x3, cy); lDiCtx.stroke();
+        lDiCtx.beginPath(); lDiCtx.moveTo(midFault, cy); lDiCtx.lineTo(x3, cy); lDiCtx.stroke();
         lDiCtx.setLineDash([]);
         drawSS(x0, cy, "SS");
         drawHouse(x1, cy, true, "Home 1");
@@ -7390,11 +7493,13 @@ const SYL_DIAGRAMS = {
         lDiCtx.beginPath();
         lDiCtx.moveTo(lx, ty); lDiCtx.lineTo(lx, by); lDiCtx.lineTo(rx, by); lDiCtx.lineTo(rx, ty);
         lDiCtx.stroke();
-        // Top link with optional fault
+        // Top link: only left segment faulted (right side stays live green to feed Home 1!)
         lDiCtx.strokeStyle = f ? "#fb7185" : "#34d399";
         lDiCtx.setLineDash(f ? [6, 5] : []);
-        lDiCtx.beginPath(); lDiCtx.moveTo(lx, ty); lDiCtx.lineTo(rx, ty); lDiCtx.stroke();
+        lDiCtx.beginPath(); lDiCtx.moveTo(lx, ty); lDiCtx.lineTo(w * 0.5, ty); lDiCtx.stroke();
         lDiCtx.setLineDash([]);
+        lDiCtx.strokeStyle = "#34d399";
+        lDiCtx.beginPath(); lDiCtx.moveTo(w * 0.5, ty); lDiCtx.lineTo(rx, ty); lDiCtx.stroke();
         drawSS(lx, (ty + by) / 2, "S1");
         if (labs.distMode === "int") drawSS(rx, (ty + by) / 2, "S2");
         drawHouse(w * 0.5, ty, true, "Home 1");
@@ -7501,7 +7606,9 @@ const SYL_DIAGRAMS = {
         labs.subArcUntil = performance.now() + 2600;
         al.textContent = "🚨 DANGER! Load par Isolator mat kholo — ARC FLASH ho jayega! Pehle CB (Circuit Breaker) OPEN karo!";
         al.classList.add("show");
-        speakText("खतरा! लोड पर आइसोलेटर मत खोलो। पहले सर्किट ब्रेकर खोलो, वरना आर्क फ्लैश होगा।", { langPref: "hi", fallbackText: "Danger! Never open Isolator on load. Open Circuit Breaker first!", label: "Safety Alert" });
+        const hiAl = "खतरा! लोड पर आइसोलेटर मत खोलो। पहले सर्किट ब्रेकर खोलो, वरना आर्क फ्लैश होगा।";
+        const enAl = "Danger! Never open Isolator on load. Open Circuit Breaker first, otherwise arc flash will occur!";
+        speakText(audio.langMode === "hi" ? hiAl : enAl, { langPref: audio.langMode, fallbackText: enAl, label: "Safety Alert" });
         return;
       }
       al.classList.remove("show");
@@ -7617,7 +7724,17 @@ const SYL_DIAGRAMS = {
     document.getElementById("btnFCGot").onclick = () => {
       if (!fcState.order.length) return;
       const id = fcState.order[fcState.idx];
-      fcState.got.add(id); fcState.again.delete(id); if (typeof bumpStreak === "function") bumpStreak(); if (typeof awardXP === "function") awardXP(5, "Yaad Hua!", false); if (typeof sfx === "function") sfx("ok");
+      const wasGot = fcState.got.has(id);
+      fcState.got.add(id); fcState.again.delete(id);
+      if (!wasGot) {
+        if (typeof bumpStreak === "function") bumpStreak();
+        if (typeof gm !== "undefined" && !gm.fcXpClaimed.has(id)) {
+          gm.fcXpClaimed.add(id);
+          if (typeof saveGameState === "function") saveGameState();
+          if (typeof awardXP === "function") awardXP(5, "Yaad Hua!", false);
+        }
+      }
+      if (typeof sfx === "function") sfx("ok");
       saveIntSet(FC_GOT_KEY, fcState.got); saveIntSet(FC_AGN_KEY, fcState.again);
       if (fcState.deck === "again") { const prevIdx = fcState.idx; buildFCDeck(); fcState.idx = fcState.order.length ? Math.min(prevIdx, fcState.order.length - 1) : 0; } else fcState.idx = (fcState.idx + 1) % fcState.order.length;
       fcState.flipped = false; renderFlashcard();
@@ -7685,6 +7802,7 @@ const SYL_DIAGRAMS = {
         tb.title = isLight ? "Switch to Dark Mode" : "Switch to Light / Projector Mode";
       }
       try { localStorage.setItem(THEME_KEY, isLight ? "light" : "dark"); } catch {}
+      if (typeof updateWatermark === "function") updateWatermark();
     }
     try {
       const savedTheme = localStorage.getItem(THEME_KEY);
@@ -7694,27 +7812,51 @@ const SYL_DIAGRAMS = {
       applyTheme(document.body.classList.contains("light-mode") ? "dark" : "light");
     };
 
-    /* --- 2. PRINTABLE A4 PDF MODE --- */
-    let printTimer = null;
-    function clearPrintMode() {
-      document.body.classList.remove("print-cheat", "print-syl", "print-check");
-      if (printTimer) { clearTimeout(printTimer); printTimer = null; }
-    }
-    window.addEventListener("afterprint", clearPrintMode);
-    function triggerPrint(modeClass) {
-      clearPrintMode();
-      document.body.classList.add(modeClass);
-      printTimer = setTimeout(clearPrintMode, 6000);
-      try { window.print(); } catch { showErr("Print is browser mein support nahi hua."); clearPrintMode(); }
-    }
-    document.getElementById("btnPrintCheat").onclick = () => triggerPrint("print-cheat");
-    document.getElementById("btnPrintSyl").onclick = () => {
-      if (["game","labs","calc","label","cards","quiz","cheat","check"].includes(syl.unit)) {
-        syl.unit = "all"; renderSyllabusView();
+    /* --- 2. ANTI-PRINT / ANTI-SAVE / ANTI-COPY DETERRENTS (v11) --- */
+    const isEditableTarget = (el) => Boolean(el && el.closest && el.closest("input, textarea, select, [contenteditable='true']"));
+    const isNonAdminProtected = () => Boolean(S.user && !S.isAdmin && S.isApproved && !S.hubLocked);
+
+    window.addEventListener("beforeprint", () => {
+      showErr("🔒 Printing / Save as PDF disabled hai — yeh content sirf Hub ke andar online dekhne ke liye hai.");
+    });
+    document.addEventListener("keydown", (e) => {
+      const k = (e.key || "").toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && k === "p") {
+        e.preventDefault();
+        showErr("🔒 Print / Save PDF disabled hai!");
+        return;
       }
-      triggerPrint("print-syl");
-    };
-    document.getElementById("btnPrintCheck").onclick = () => triggerPrint("print-check");
+      if ((e.ctrlKey || e.metaKey) && k === "s" && isNonAdminProtected()) {
+        e.preventDefault();
+        showErr("🔒 Page save disabled hai!");
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (k === "c" || k === "x") && isNonAdminProtected() && !isEditableTarget(e.target)) {
+        e.preventDefault();
+        showErr("🔒 Protected content copy karna allowed nahi hai.");
+      }
+    });
+    document.addEventListener("contextmenu", (e) => {
+      if (isNonAdminProtected() && !isEditableTarget(e.target)) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener("copy", (e) => {
+      if (isNonAdminProtected() && !isEditableTarget(e.target)) {
+        e.preventDefault();
+        showErr("🔒 Protected content copy karna allowed nahi hai.");
+      }
+    });
+    document.addEventListener("cut", (e) => {
+      if (isNonAdminProtected() && !isEditableTarget(e.target)) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener("dragstart", (e) => {
+      if (isNonAdminProtected() && !isEditableTarget(e.target)) {
+        e.preventDefault();
+      }
+    });
 
     /* --- 3. DAILY STREAK & TARGET TRACKER (5 actions/day) --- */
     const STREAK_TARGET = 5;
@@ -7766,7 +7908,19 @@ const SYL_DIAGRAMS = {
         fcAgain: [...fcState.again].sort((a,b) => a-b),
         notes: cleanNotes,
         streak: syl.streak,
-        game: (typeof gm !== "undefined") ? { xp: gm.xp, bestBlitz: gm.bestBlitz, defeatedBosses: [...gm.defeatedBosses], savedCases: [...gm.savedCases] } : undefined
+        game: (typeof gm !== "undefined") ? {
+          xp: gm.xp,
+          bestBlitz: gm.bestBlitz,
+          defeatedBosses: [...gm.defeatedBosses],
+          savedCases: [...gm.savedCases],
+          scratchClaimed: [...gm.scratchClaimed],
+          doneXpClaimed: [...gm.doneXpClaimed],
+          fcXpClaimed: [...gm.fcXpClaimed],
+          dareDate: gm.dareDate,
+          dareCount: gm.dareCount,
+          wheelGiftDate: gm.wheelGiftDate,
+          wheelGiftCount: gm.wheelGiftCount
+        } : undefined
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -7842,8 +7996,25 @@ const SYL_DIAGRAMS = {
             const validC = new Set(["fd1","fd2","fd3","fd4","fd5","fd6","fd7","fd8"]);
             gm.savedCases = new Set(obj.game.savedCases.filter(x => typeof x === "string" && validC.has(x)));
           }
+          if (Array.isArray(obj.game.scratchClaimed)) {
+            gm.scratchClaimed = new Set(obj.game.scratchClaimed.filter(x => typeof x === "string" && /^([1-9]|[1-4]\d|5[0-2])-\d{1,2}$/.test(x)).slice(0, 300));
+            scratchClaimed.clear(); gm.scratchClaimed.forEach(k => scratchClaimed.add(k));
+          }
+          if (Array.isArray(obj.game.doneXpClaimed)) {
+            gm.doneXpClaimed = new Set(obj.game.doneXpClaimed.filter(x => Number.isInteger(x) && x >= 1 && x <= 52));
+          }
+          if (Array.isArray(obj.game.fcXpClaimed)) {
+            gm.fcXpClaimed = new Set(obj.game.fcXpClaimed.filter(x => Number.isInteger(x) && x >= 1 && x <= ALL_FLASHCARDS.length));
+          }
+          const okD = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+          if (okD(obj.game.dareDate)) gm.dareDate = obj.game.dareDate;
+          if (Number.isInteger(obj.game.dareCount) && obj.game.dareCount >= 0 && obj.game.dareCount <= 50) gm.dareCount = obj.game.dareCount;
+          if (okD(obj.game.wheelGiftDate)) gm.wheelGiftDate = obj.game.wheelGiftDate;
+          if (Number.isInteger(obj.game.wheelGiftCount) && obj.game.wheelGiftCount >= 0 && obj.game.wheelGiftCount <= 50) gm.wheelGiftCount = obj.game.wheelGiftCount;
           saveGameState(); renderGameHUD();
         }
+        if (typeof stopQuizTimers === "function") stopQuizTimers(true);
+        if (typeof cancelWheelSpin === "function") cancelWheelSpin();
         buildFCDeck(); renderFlashcard();
         updateSylProgressHeader(); renderSylChecklist(); if (S.view === "syllabus") renderSyllabusView();
         showOk(`Backup restored! ${syl.done.size} Done, ${syl.doubts.size} Doubts, ${Object.keys(syl.notes).length} Notes.`);
@@ -8003,19 +8174,83 @@ const SYL_DIAGRAMS = {
     let mockTimerInt = null, mockEndAt = 0;
     let btlTimerInt = null, btlEndAt = 0;
 
-    function stopQuizTimers() {
+    function clearOnlyQuizIntervals() {
       if (mockTimerInt) { clearInterval(mockTimerInt); mockTimerInt = null; }
       if (btlTimerInt) { clearInterval(btlTimerInt); btlTimerInt = null; }
       if (typeof blitzTimerInt !== "undefined" && blitzTimerInt) { clearInterval(blitzTimerInt); blitzTimerInt = null; }
     }
+    function pauseQuizOnlyIfMock() {
+      if (mockTimerInt) {
+        mk.remMs = Math.max(0, mockEndAt - Date.now());
+        clearInterval(mockTimerInt); mockTimerInt = null;
+        mk.paused = true;
+      }
+    }
+    function resumeMockTimer() {
+      if (!mk.active || mockTimerInt) return;
+      if (mk.remMs <= 0) { submitMockTest(); return; }
+      mockEndAt = Date.now() + mk.remMs;
+      mk.paused = false;
+      document.getElementById("mockTimerPill").textContent = `⏱ ${fmtMMSS(mk.remMs / 1000)}`;
+      mockTimerInt = setInterval(() => {
+        const rem = (mockEndAt - Date.now()) / 1000;
+        mk.remMs = Math.max(0, rem * 1000);
+        document.getElementById("mockTimerPill").textContent = `⏱ ${fmtMMSS(rem)}`;
+        if (rem <= 0) submitMockTest();
+      }, 500);
+    }
+    function resetBlitzUI() {
+      if (typeof blitzTimerInt !== "undefined" && blitzTimerInt) { clearInterval(blitzTimerInt); blitzTimerInt = null; }
+      const br = document.getElementById("blitzRun"), bi = document.getElementById("blitzIntro"), be = document.getElementById("blitzEnd");
+      if (br && br.style.display === "block") {
+        br.style.display = "none";
+        if (be) be.style.display = "none";
+        if (bi) bi.style.display = "block";
+      }
+    }
+    function stopQuizTimers(hardReset = false) {
+      if (typeof cancelWheelSpin === "function") cancelWheelSpin();
+      if (hardReset) {
+        clearOnlyQuizIntervals();
+        mk.active = false; mk.paused = false; mk.remMs = 0;
+        const mr = document.getElementById("mockRun"), mi = document.getElementById("mockIntro"), mres = document.getElementById("mockResult");
+        if (mr) mr.style.display = "none";
+        if (mres) mres.style.display = "none";
+        if (mi) mi.style.display = "block";
+
+        bt.inPlay = false; bt.answered = false;
+        const bp = document.getElementById("battlePlay"), bh = document.getElementById("battleHandoff"), bsEl = document.getElementById("battleSetup"), bend = document.getElementById("battleEnd");
+        if (bp) bp.style.display = "none";
+        if (bh) bh.style.display = "none";
+        if (bend) bend.style.display = "none";
+        if (bsEl) bsEl.style.display = "block";
+
+        resetBlitzUI();
+        return;
+      }
+      // Soft pause on tab/view switch so nothing freezes dead!
+      pauseQuizOnlyIfMock();
+      resetBlitzUI();
+      if (btlTimerInt) {
+        clearInterval(btlTimerInt); btlTimerInt = null;
+        if (bt.inPlay && !bt.answered) showBattleHandoff();
+      }
+    }
 
     document.querySelectorAll(".qz-mode-btn").forEach(b => b.onclick = () => {
-      stopQuizTimers();
+      const target = b.dataset.qm;
+      if (target !== "mock") pauseQuizOnlyIfMock();
+      if (target !== "battle" && btlTimerInt) {
+        clearInterval(btlTimerInt); btlTimerInt = null;
+        if (bt.inPlay && !bt.answered) showBattleHandoff();
+      }
+      resetBlitzUI();
       document.querySelectorAll(".qz-mode-btn").forEach(x => x.classList.toggle("active", x === b));
-      document.querySelectorAll(".qz-pane").forEach(p => p.classList.toggle("active", p.id === `qz-pane-${b.dataset.qm}`));
-      if (b.dataset.qm === "chap") renderUnitQuiz();
-      if (b.dataset.qm === "match") renderMatchGame();
-      if (b.dataset.qm === "battle") renderBattleNameInputs();
+      document.querySelectorAll(".qz-pane").forEach(p => p.classList.toggle("active", p.id === `qz-pane-${target}`));
+      if (target === "chap") renderUnitQuiz();
+      if (target === "match") renderMatchGame();
+      if (target === "mock" && mk.active) resumeMockTimer();
+      if (target === "battle" && !bt.inPlay) renderBattleNameInputs();
     });
 
     /* 7A. Match-the-Pair Game */
@@ -8095,25 +8330,23 @@ const SYL_DIAGRAMS = {
     }
 
     /* 7B. 20-Minute Timed Mock Test */
-    const mk = { qs: [], ans: [], idx: 0 };
+    const mk = { qs: [], ans: [], idx: 0, active: false, paused: false, remMs: 0 };
     function fmtMMSS(sec) {
       const s = Math.max(0, Math.floor(sec));
       return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
     }
     function startMockTest() {
-      stopQuizTimers();
+      if (mockTimerInt) { clearInterval(mockTimerInt); mockTimerInt = null; }
       mk.qs = shuffleCopy(buildFullQPool()).slice(0, 20);
       mk.ans = new Array(mk.qs.length).fill(-1);
       mk.idx = 0;
-      mockEndAt = Date.now() + 20 * 60 * 1000;
+      mk.active = true;
+      mk.paused = false;
+      mk.remMs = 20 * 60 * 1000;
       document.getElementById("mockIntro").style.display = "none";
       document.getElementById("mockResult").style.display = "none";
       document.getElementById("mockRun").style.display = "block";
-      mockTimerInt = setInterval(() => {
-        const rem = (mockEndAt - Date.now()) / 1000;
-        document.getElementById("mockTimerPill").textContent = `⏱ ${fmtMMSS(rem)}`;
-        if (rem <= 0) submitMockTest();
-      }, 500);
+      resumeMockTimer();
       renderMockQ();
     }
     function renderMockQ() {
@@ -8130,8 +8363,10 @@ const SYL_DIAGRAMS = {
       });
     }
     function submitMockTest() {
-      stopQuizTimers();
-      bumpStreak();
+      if (mockTimerInt) { clearInterval(mockTimerInt); mockTimerInt = null; }
+      mk.active = false; mk.paused = false; mk.remMs = 0;
+      const answeredCnt = mk.ans.filter(x => x >= 0).length;
+      if (answeredCnt > 0) bumpStreak();
       let score = 0;
       const byUnit = Object.create(null);
       mk.qs.forEach((q, i) => {
@@ -8149,8 +8384,10 @@ const SYL_DIAGRAMS = {
       document.getElementById("mockRun").style.display = "none";
       const res = document.getElementById("mockResult");
       res.style.display = "block";
-      if (typeof awardXP === "function") awardXP(20 + score * 5, "Mock Complete!");
-      if (pct >= 60 && typeof fireConfetti === "function") fireConfetti();
+      const mockXp = (answeredCnt >= 5 ? 20 : 0) + (score * 5);
+      if (mockXp > 0 && typeof awardXP === "function") awardXP(mockXp, answeredCnt >= 5 ? "Mock Complete!" : "Mock Score!");
+      if (answeredCnt === 0) showErr("Koi sawal attempt nahi kiya — XP ke liye kam se kam 1 sahi jawab (bonus ke liye 5+ attempt) zaroori hai.");
+      if (answeredCnt >= 5 && pct >= 60 && typeof fireConfetti === "function") fireConfetti();
       res.innerHTML = `<div style="text-align:center;margin-bottom:10px;">
         <div style="font-size:34px;font-weight:900;color:var(--emerald);">${score} / ${mk.qs.length} (${pct}%)</div>
         <div style="font-size:12.5px;color:var(--amber);font-weight:800;">${weak.length ? `🔁 Revise these weak units: ${esc(weak.join(", "))}` : "🏆 Shabash! All units strong!"}</div>
@@ -8166,7 +8403,7 @@ const SYL_DIAGRAMS = {
     document.getElementById("btnMockSubmit").onclick = submitMockTest;
 
     /* 7C. Pass-and-Play Quiz Battle (1 Phone, 2–4 Players, 10s Timer) */
-    const bt = { players: [], rounds: 3, pool: [], turnIdx: 0, totalTurns: 0, qObj: null, answered: false };
+    const bt = { players: [], rounds: 3, pool: [], turnIdx: 0, totalTurns: 0, qObj: null, answered: false, inPlay: false };
 
     function renderBattleNameInputs() {
       const n = Math.min(4, Math.max(2, Number(document.getElementById("btlCount").value) || 2));
@@ -8177,7 +8414,8 @@ const SYL_DIAGRAMS = {
     document.getElementById("btlCount").onchange = renderBattleNameInputs;
 
     function startBattle() {
-      stopQuizTimers();
+      if (btlTimerInt) { clearInterval(btlTimerInt); btlTimerInt = null; }
+      bt.inPlay = true;
       const n = Math.min(4, Math.max(2, Number(document.getElementById("btlCount").value) || 2));
       bt.rounds = Number(document.getElementById("btlRounds").value) === 5 ? 5 : 3;
       bt.players = Array.from({ length: n }, (_, i) => {
@@ -8192,7 +8430,7 @@ const SYL_DIAGRAMS = {
       showBattleHandoff();
     }
     function showBattleHandoff() {
-      stopQuizTimers();
+      if (btlTimerInt) { clearInterval(btlTimerInt); btlTimerInt = null; }
       if (bt.turnIdx >= bt.totalTurns) { finishBattle(); return; }
       const pIdx = bt.turnIdx % bt.players.length;
       const rnd = Math.floor(bt.turnIdx / bt.players.length) + 1;
@@ -8229,7 +8467,7 @@ const SYL_DIAGRAMS = {
       if (bt.answered) return;
       bt.answered = true;
       const rem = Math.max(0, Math.ceil((btlEndAt - Date.now()) / 1000));
-      stopQuizTimers();
+      if (btlTimerInt) { clearInterval(btlTimerInt); btlTimerInt = null; }
       const pIdx = bt.turnIdx % bt.players.length;
       const correct = pick === bt.qObj.ans;
       if (correct) {
@@ -8251,6 +8489,8 @@ const SYL_DIAGRAMS = {
       document.getElementById("btlNextBtn").style.display = "inline-flex";
     }
     function finishBattle() {
+      bt.inPlay = false;
+      if (btlTimerInt) { clearInterval(btlTimerInt); btlTimerInt = null; }
       const sorted = bt.players.slice().sort((a,b) => b.score - a.score);
       const top = sorted[0].score;
       const winners = sorted.filter(p => p.score === top).map(p => p.name);
@@ -8305,35 +8545,60 @@ const SYL_DIAGRAMS = {
       return arr[Math.floor(Math.random() * arr.length)];
     }
 
+    const DARE_DAILY_CAP = 5;
+    const WHEEL_GIFT_CAP = 3;
     function loadGameState() {
-      const fb = { xp: 0, sfxOn: true, bestBlitz: 0, defeatedBosses: new Set(), savedCases: new Set() };
+      const today = getLocalDateStr();
+      const fb = {
+        xp: 0, sfxOn: true, bestBlitz: 0,
+        defeatedBosses: new Set(), savedCases: new Set(),
+        scratchClaimed: new Set(), doneXpClaimed: new Set(), fcXpClaimed: new Set(),
+        dareDate: today, dareCount: 0,
+        wheelGiftDate: today, wheelGiftCount: 0
+      };
       try {
         const raw = localStorage.getItem(GAME_KEY);
         const o = raw ? JSON.parse(raw) : null;
         if (!o || typeof o !== "object") return fb;
         const validB = new Set(["b1","b2","b3","b4","b5","b6"]);
         const validC = new Set(["fd1","fd2","fd3","fd4","fd5","fd6","fd7","fd8"]);
+        const okDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
         return {
           xp: Number.isInteger(o.xp) && o.xp >= 0 && o.xp <= 100000 ? o.xp : 0,
           sfxOn: o.sfxOn !== false,
           bestBlitz: Number.isInteger(o.bestBlitz) && o.bestBlitz >= 0 && o.bestBlitz <= 5000 ? o.bestBlitz : 0,
           defeatedBosses: new Set(Array.isArray(o.defeatedBosses) ? o.defeatedBosses.filter(x => typeof x === "string" && validB.has(x)) : []),
-          savedCases: new Set(Array.isArray(o.savedCases) ? o.savedCases.filter(x => typeof x === "string" && validC.has(x)) : [])
+          savedCases: new Set(Array.isArray(o.savedCases) ? o.savedCases.filter(x => typeof x === "string" && validC.has(x)) : []),
+          scratchClaimed: new Set(Array.isArray(o.scratchClaimed) ? o.scratchClaimed.filter(x => typeof x === "string" && /^([1-9]|[1-4]\d|5[0-2])-\d{1,2}$/.test(x)).slice(0, 300) : []),
+          doneXpClaimed: new Set(Array.isArray(o.doneXpClaimed) ? o.doneXpClaimed.filter(x => Number.isInteger(x) && x >= 1 && x <= 52) : []),
+          fcXpClaimed: new Set(Array.isArray(o.fcXpClaimed) ? o.fcXpClaimed.filter(x => Number.isInteger(x) && x >= 1 && x <= ALL_FLASHCARDS.length) : []),
+          dareDate: okDate(o.dareDate) ? o.dareDate : today,
+          dareCount: Number.isInteger(o.dareCount) && o.dareCount >= 0 && o.dareCount <= 50 ? o.dareCount : 0,
+          wheelGiftDate: okDate(o.wheelGiftDate) ? o.wheelGiftDate : today,
+          wheelGiftCount: Number.isInteger(o.wheelGiftCount) && o.wheelGiftCount >= 0 && o.wheelGiftCount <= 50 ? o.wheelGiftCount : 0
         };
       } catch { return fb; }
     }
     const gm = loadGameState();
     let comboCnt = 0;
-    const scratchClaimed = new Set();
+    const scratchClaimed = gm.scratchClaimed;
 
     function saveGameState() {
+      gm.scratchClaimed = scratchClaimed;
       try {
         localStorage.setItem(GAME_KEY, JSON.stringify({
           xp: gm.xp,
           sfxOn: gm.sfxOn,
           bestBlitz: gm.bestBlitz,
           defeatedBosses: [...gm.defeatedBosses],
-          savedCases: [...gm.savedCases]
+          savedCases: [...gm.savedCases],
+          scratchClaimed: [...scratchClaimed],
+          doneXpClaimed: [...gm.doneXpClaimed],
+          fcXpClaimed: [...gm.fcXpClaimed],
+          dareDate: gm.dareDate,
+          dareCount: gm.dareCount,
+          wheelGiftDate: gm.wheelGiftDate,
+          wheelGiftCount: gm.wheelGiftCount
         }));
       } catch {}
     }
@@ -8444,7 +8709,8 @@ const SYL_DIAGRAMS = {
     function stopGameAtmosphere() {
       toggleRain(true);
       stopSprint();
-      if (typeof reelsOpen !== "undefined" && reelsOpen) closeReelsMode();
+      if (typeof cancelWheelSpin === "function") cancelWheelSpin();
+      if (typeof reelsOpen !== "undefined" && reelsOpen) closeReelsMode(true);
     }
 
     /* --- Floating +XP, Confetti, Blackout Flash, Screen Shake --- */
@@ -8599,7 +8865,8 @@ const SYL_DIAGRAMS = {
     let activeGZ = "wheel";
     function switchGZTab(tab) {
       activeGZ = tab;
-      stopQuizTimers();
+      if (tab !== "wheel") cancelWheelSpin();
+      if (tab !== "blitz") resetBlitzUI();
       document.querySelectorAll(".gz-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.gz === tab));
       document.querySelectorAll(".gz-pane").forEach(p => p.classList.toggle("active", p.id === `gz-pane-${tab}`));
       if (tab === "wheel") drawWheel(wheelAngle);
@@ -8618,13 +8885,26 @@ const SYL_DIAGRAMS = {
       { label: "📱 1m Reels",     col: "#10b981", act: () => openReelsMode(Math.floor(Math.random() * SYL_SESSIONS.length)) },
       { label: "🔗 Match Pair",   col: "#f59e0b", act: () => { syl.unit = "quiz"; renderSyllabusView(); document.querySelector('.qz-mode-btn[data-qm="match"]').click(); } },
       { label: "🃏 Flashcards",   col: "#06b6d4", act: () => { syl.unit = "cards"; renderSyllabusView(); } },
-      { label: "🎁 +25 XP Gift",  col: "#22c55e", act: () => { fireConfetti(); awardXP(25, "Lucky Wheel!"); } }
+      { label: "🎁 +25 XP", col: "#22c55e", act: () => {
+          const today = getLocalDateStr();
+          if (gm.wheelGiftDate !== today) { gm.wheelGiftDate = today; gm.wheelGiftCount = 0; }
+          if (gm.wheelGiftCount < WHEEL_GIFT_CAP) {
+            gm.wheelGiftCount++; saveGameState();
+            fireConfetti(); awardXP(25, `Lucky (${gm.wheelGiftCount}/${WHEEL_GIFT_CAP})`);
+          } else {
+            showOk(`🎁 Lucky Wheel! (Aaj ka Gift XP ${WHEEL_GIFT_CAP}/${WHEEL_GIFT_CAP} poora ho chuka hai — Blitz/Boss khelo!)`);
+          }
+        } }
     ];
-    let wheelAngle = 0, wheelSpinning = false, lastWheelIdx = -1;
+    let wheelAngle = 0, wheelSpinning = false, wheelRAF = null, lastWheelIdx = -1;
+    function cancelWheelSpin() {
+      if (wheelRAF !== null) { cancelAnimationFrame(wheelRAF); wheelRAF = null; }
+      wheelSpinning = false;
+    }
     function drawWheel(ang) {
       const c = document.getElementById("wheelCanvas");
       if (!c) return;
-      const ctx = c.getContext("2d"), cx = c.width/2, cy = c.height/2, r = 148;
+      const ctx = c.getContext("2d"), cx = c.width/2, cy = c.height/2, r = 154;
       const arc = (Math.PI * 2) / WHEEL_SLICES.length;
       ctx.clearRect(0, 0, c.width, c.height);
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
@@ -8637,12 +8917,12 @@ const SYL_DIAGRAMS = {
         ctx.rotate(a0 + arc/2);
         ctx.textAlign = "right";
         ctx.fillStyle = "#fff";
-        ctx.font = "900 11.5px sans-serif";
+        ctx.font = "900 11px sans-serif";
         ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 3;
-        ctx.fillText(sl.label, r - 12, 4);
+        ctx.fillText(sl.label, r - 10, 4, r - 36);
         ctx.restore();
       });
-      ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.fillStyle = "#0f172a"; ctx.fill();
+      ctx.beginPath(); ctx.arc(0,0,20,0,Math.PI*2); ctx.fillStyle = "#0f172a"; ctx.fill();
       ctx.lineWidth = 4; ctx.strokeStyle = "#fbbf24"; ctx.stroke();
       ctx.fillStyle = "#fde68a"; ctx.font = "900 12px sans-serif"; ctx.textAlign = "center"; ctx.fillText("GO", 0, 4);
       ctx.restore();
@@ -8657,6 +8937,7 @@ const SYL_DIAGRAMS = {
       const startAng = wheelAngle, dur = 2600, t0 = performance.now();
       let prevSeg = -1;
       const tick = (now) => {
+        if (!wheelSpinning) return;
         const p = Math.min(1, (now - t0) / dur);
         const ease = 1 - Math.pow(1 - p, 3);
         wheelAngle = startAng + totalRot * ease;
@@ -8664,8 +8945,9 @@ const SYL_DIAGRAMS = {
         const norm = ((Math.PI * 1.5 - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
         const seg = Math.floor(norm / ((Math.PI * 2) / WHEEL_SLICES.length));
         if (seg !== prevSeg) { prevSeg = seg; sfx("tick"); }
-        if (p < 1) requestAnimationFrame(tick);
+        if (p < 1) wheelRAF = requestAnimationFrame(tick);
         else {
+          wheelRAF = null;
           wheelSpinning = false;
           lastWheelIdx = seg;
           const pick = WHEEL_SLICES[seg];
@@ -8676,12 +8958,20 @@ const SYL_DIAGRAMS = {
           else { goBtn.style.display = "inline-flex"; goBtn.textContent = `🚀 Open ${pick.label}!`; goBtn.onclick = pick.act; }
         }
       };
-      requestAnimationFrame(tick);
+      wheelRAF = requestAnimationFrame(tick);
     };
     document.getElementById("btnRandomDare").onclick = () => {
       const s = SYL_SESSIONS[Math.floor(Math.random() * SYL_SESSIONS.length)];
       document.getElementById("randomDareTxt").textContent = `S${s.n} (${s.short}): ${s.trick || s.short}`;
-      awardXP(5, "Trick Unlocked!");
+      const today = getLocalDateStr();
+      if (gm.dareDate !== today) { gm.dareDate = today; gm.dareCount = 0; }
+      if (gm.dareCount < DARE_DAILY_CAP) {
+        gm.dareCount++; saveGameState();
+        awardXP(5, `Trick ${gm.dareCount}/${DARE_DAILY_CAP}`);
+      } else {
+        sfx("click");
+        showOk(`🎲 Nayi trick unlocked! (Aaj ka Trick XP ${DARE_DAILY_CAP}/${DARE_DAILY_CAP} poora ho chuka hai)`);
+      }
     };
 
     /* --- 2. FAULT DETECTIVE CRISIS MISSIONS --- */
@@ -8735,7 +9025,7 @@ const SYL_DIAGRAMS = {
     let blitzTimerInt = null, blitzEndAt = 0;
     const bz = { pool: [], idx: 0, score: 0, hearts: 3, right: 0 };
     function startBlitz() {
-      stopQuizTimers();
+      if (blitzTimerInt) { clearInterval(blitzTimerInt); blitzTimerInt = null; }
       bz.pool = shuffleCopy(TF_BLITZ);
       bz.idx = 0; bz.score = 0; bz.hearts = 3; bz.right = 0;
       blitzEndAt = Date.now() + 60000;
@@ -8779,7 +9069,7 @@ const SYL_DIAGRAMS = {
       else renderBlitzQ();
     }
     function finishBlitz(reason) {
-      stopQuizTimers();
+      if (blitzTimerInt) { clearInterval(blitzTimerInt); blitzTimerInt = null; }
       const newBest = bz.score > gm.bestBlitz;
       if (newBest) { gm.bestBlitz = bz.score; saveGameState(); fireConfetti(); }
       renderGameHUD();
@@ -8848,7 +9138,7 @@ const SYL_DIAGRAMS = {
         });
         const fb = document.getElementById("bossFb");
         if (ok) {
-          const crit = comboCnt >= 2;
+          const crit = (comboCnt + 1) >= 2;
           const dmg = crit ? 35 : 25;
           bs.bHp = Math.max(0, bs.bHp - dmg);
           fb.className = "ok-banner show";
@@ -8913,11 +9203,12 @@ const SYL_DIAGRAMS = {
       document.body.style.overflow = "hidden";
       renderReel();
     }
-    function closeReelsMode() {
+    function closeReelsMode(skipRender = false) {
       reelsOpen = false;
       stopVoice();
       document.getElementById("reelsOverlay").classList.remove("open");
       document.body.style.overflow = "";
+      if (!skipRender && S.view === "syllabus") renderSyllabusView();
     }
     function renderReel() {
       const s = SYL_SESSIONS[reelsIdx];
@@ -8937,7 +9228,7 @@ const SYL_DIAGRAMS = {
         ${kws ? `<div class="syl-kw-row" style="margin:0;">${kws}</div>` : ""}
         ${vivaQ ? `<div class="syl-viva" style="margin:0;">
           <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:4px;">❓ Quick Check: ${vivaQ.q}</div>
-          <div class="scratch-wrap" id="reelScratch"><div class="scratch-ans">Ans: ${vivaQ.a}</div><div class="scratch-foil">🪙 Tap / Ghiso Answer Dekhne Ke Liye</div></div>
+          <div class="scratch-wrap ${scratchClaimed.has(`${s.n}-0`) ? "scratched" : ""}" id="reelScratch"><div class="scratch-ans">Ans: ${vivaQ.a}</div><div class="scratch-foil" role="button" tabindex="0">🪙 Tap / Ghiso Answer Dekhne Ke Liye</div></div>
         </div>` : ""}`;
       const rf = document.querySelector("#reelScratch .scratch-foil");
       if (rf) {
@@ -8946,11 +9237,12 @@ const SYL_DIAGRAMS = {
           if (w && !w.classList.contains("scratched")) {
             w.classList.add("scratched");
             const rKey = `${s.n}-0`;
-            if (!scratchClaimed.has(rKey)) { scratchClaimed.add(rKey); awardXP(5, "Reel Viva!", false); }
+            if (!scratchClaimed.has(rKey)) { scratchClaimed.add(rKey); saveGameState(); awardXP(5, "Reel Viva!", false); }
             sfx("click");
           }
         };
         rf.onclick = rv;
+        rf.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); rv(); } };
         rf.addEventListener("pointermove", (ev) => { if (ev.buttons === 1 || ev.pointerType === "touch") rv(); });
       }
       document.getElementById("btnReelsGot").textContent = syl.done.has(s.n) ? "✓ Done! Agla ▶" : "✅ Samajh Gaya (+10 XP)";
@@ -8960,31 +9252,36 @@ const SYL_DIAGRAMS = {
       sfx("click");
       openReelsMode(uMatch >= 0 ? uMatch : 0);
     };
-    document.getElementById("btnCloseReels").onclick = closeReelsMode;
+    document.getElementById("btnCloseReels").onclick = () => closeReelsMode(false);
     document.getElementById("btnReelsPrev").onclick = () => { stopVoice(); reelsIdx = (reelsIdx + SYL_SESSIONS.length - 1) % SYL_SESSIONS.length; renderReel(); sfx("click"); };
     document.getElementById("btnReelsNext").onclick = () => { stopVoice(); reelsIdx = (reelsIdx + 1) % SYL_SESSIONS.length; renderReel(); sfx("click"); };
     document.getElementById("btnReelsGot").onclick = () => {
       const s = SYL_SESSIONS[reelsIdx];
       if (!syl.done.has(s.n)) {
-        syl.done.add(s.n); saveSylDone(syl.done); bumpStreak(); updateSylProgressHeader();
-        awardXP(10, "Reel Cleared!");
+        markSessionDone(s.n, true, 10, "Reel Cleared!");
+        updateSylProgressHeader();
       } else { sfx("ok"); }
       reelsIdx = (reelsIdx + 1) % SYL_SESSIONS.length;
       renderReel();
     };
     document.getElementById("btnReelsSpeak").onclick = () => {
-      const s = SYL_SESSIONS[reelsIdx];
-      speakText(s.voiceHi || `${s.short}. ${s.trick || ""}`, { langPref: "hi", fallbackText: s.short, label: `Reel S${s.n}` });
+      if (audio.speaking && reelsOpen) { stopVoice(); return; }
+      speakSylSession(SYL_SESSIONS[reelsIdx]);
     };
-    // Swipe left/right on Reels stage
-    let reelTouchX = 0;
-    document.getElementById("reelsStageBody").addEventListener("touchstart", e => {
-      if (e.touches && e.touches[0]) reelTouchX = e.touches[0].clientX;
+    // Swipe left/right on Reels stage (safe against vertical scroll & scratch foil)
+    let reelTouchX = 0, reelTouchY = 0, reelTouchIgnore = false;
+    const reelsStageEl = document.getElementById("reelsStageBody");
+    reelsStageEl.addEventListener("touchstart", e => {
+      if (!reelsOpen || !e.touches || !e.touches[0]) return;
+      reelTouchIgnore = Boolean(e.target && e.target.closest && e.target.closest(".scratch-wrap, .scratch-foil, .syl-table-wrap, button, input, select, textarea"));
+      reelTouchX = e.touches[0].clientX;
+      reelTouchY = e.touches[0].clientY;
     }, { passive: true });
-    document.getElementById("reelsStageBody").addEventListener("touchend", e => {
-      if (!e.changedTouches || !e.changedTouches[0]) return;
+    reelsStageEl.addEventListener("touchend", e => {
+      if (!reelsOpen || reelTouchIgnore || !e.changedTouches || !e.changedTouches[0]) return;
       const dx = e.changedTouches[0].clientX - reelTouchX;
-      if (Math.abs(dx) > 65) {
+      const dy = e.changedTouches[0].clientY - reelTouchY;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.45) {
         stopVoice();
         reelsIdx = dx < 0 ? (reelsIdx + 1) % SYL_SESSIONS.length : (reelsIdx + SYL_SESSIONS.length - 1) % SYL_SESSIONS.length;
         renderReel(); sfx("click");
@@ -8992,7 +9289,7 @@ const SYL_DIAGRAMS = {
     }, { passive: true });
     document.addEventListener("keydown", e => {
       if (!reelsOpen) return;
-      if (e.key === "Escape") closeReelsMode();
+      if (e.key === "Escape") closeReelsMode(false);
       else if (e.key === "ArrowRight") { stopVoice(); reelsIdx = (reelsIdx + 1) % SYL_SESSIONS.length; renderReel(); sfx("click"); }
       else if (e.key === "ArrowLeft") { stopVoice(); reelsIdx = (reelsIdx + SYL_SESSIONS.length - 1) % SYL_SESSIONS.length; renderReel(); sfx("click"); }
     });
